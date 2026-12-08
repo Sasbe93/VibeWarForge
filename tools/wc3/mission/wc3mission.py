@@ -520,7 +520,9 @@ class Mission(wc3water.MeleeW):
             s.tree=s.tree&~s.rockc   # rock cells (edge rocks, interior outcrops) never carry a tree as well
             s.eblock=s.egen['block']&~s.egen['trees']
         if s.WALLS=='rock':   # cave: solid cells are raised rock walls (baked unwalkable), no trees
-            s.rockc=s.rockc|s.tree; s.tree=np.zeros_like(s.tree)
+            _fg=getattr(s,'fungus',None)   # optional harvestable cave growth (e.g. DTsh mushroom stands): cells kept as trees
+            if _fg is None: s.rockc=s.rockc|s.tree; s.tree=np.zeros_like(s.tree)
+            else: _fg=_fg&inner&~cwet&~keep; s.rockc=(s.rockc|s.tree)&~_fg; s.tree=_fg.copy()
         grove=s.tree&inner
         s.deck=np.zeros((N,N),bool)
         for br in s.bridges:   # bridge deck cells: walkable over the deep channel
