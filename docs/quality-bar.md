@@ -83,3 +83,22 @@ State these limits when you deliver.
   pipeline skeleton, not a reference. A full reference mission that passes the gate is still missing.
 - The ranked example (`tools/ranked/wc3/example_2p.py`) fails the ranked check (about 100 findings); use
   `docs/wc3-ranked-maps.md` and the ranked rules, not the example's look.
+
+## The owner's taste and how he tests
+
+The rules in `docs/rules/` come from the owner's play-tests. In short, this is what he expects:
+
+- **Classic Blizzard campaign standard** as the baseline: briefings and dialogue like the original campaigns, tech that
+  grows chapter by chapter, enemy bases that mine, build and attack, objectives that are clear and verified.
+- **Hard from the first mission, rising after that.** The enemy starts clearly stronger, owns several bases or outposts,
+  and the first fight comes before the main objective can be finished. "Too easy" has been the most common complaint.
+- **Varied, lovingly detailed maps:** several height levels with ramps, organic and asymmetric terrain, landscape at
+  the map edges, landmarks, decorative doodads in natural clusters, no large empty areas, and each mission visibly
+  different from the previous one (tileset, start position, mission type).
+- **Story told on the map:** memorable characters with flaws, a recurring antagonist, voiced lines that never overlap,
+  events that happen where the dialogue says, nothing spawned out of thin air, no spoilers in quest text.
+- **Dislikes:** unrequested extras, square terrain patches and straight shorelines, free melee-style naturals, attack
+  warnings by default, copied mechanics, padded waves, unexplained timers or buildings, and claims that were not tested.
+- **How he tests:** he plays every map himself on his own machine, on several difficulties, and opens it in the map
+  editor to look at it. He sends back screenshots, replays or logs. Static checks are not proof that a map works in
+  game: always say what was only checked statically. Praise is never the default; report problems first.

@@ -8,7 +8,7 @@ as your workspace (agents read this file from the workspace root), and run every
 ## Mandatory for every map, mission or campaign
 1. **Read before you build:** this file, `docs/lessons.md` (how agents got maps wrong before), `docs/wc3-mission-rules.md`
    (rule index: which rules a check enforces and which are judgement), `docs/quality-bar.md`
-   (what delivery quality means and what the tools cannot judge), then the guides for your task below.
+   (what delivery quality means and what the tools cannot judge), `docs/rules/` (every rule with why and how to verify; table: `docs/rules/traceability.md`), `docs/checklists/pre-build.md` and, before delivery, `docs/checklists/pre-delivery.md`; `docs/quality-system.md` explains the gate, then the guides for your task below.
 2. **Plan before you build:** campaign outline, then a design note from `templates/Design_Note_template.md` next to
    the map (`Design_Note_<map>.md`), with every line the template marks as required. The design note is part of
    the delivery.
