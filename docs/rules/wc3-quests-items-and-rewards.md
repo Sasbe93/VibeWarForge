@@ -1,0 +1,127 @@
+# Warcraft III: quests, captives, items and rewards
+
+Rules learned from the owner's play-tests and reviews of earlier maps. Follow them unless the design note names an exception with a reason.
+
+Each rule has a stable ID, the rule, **why** it exists (the concrete failure in an earlier map that caused it), how to
+**verify** it, and its **enforcement**: `automated` (a check fails the map), `partial` (a check covers part, the rest is
+your judgement) or `manual` (no tool can judge it; answer it in the design note and self-review). The rule-to-check
+table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py` keeps both in sync.
+
+### WC3-QUEST-MESSAGES-BLIZZARD-STYLE: Quest updates like Blizzard's
+
+- **Rule:** New quest: DISCOVERED message; each progress step: UPDATED with the quest sound; COMPLETED and FAILED with their sounds. No raw "|n" codes. Requirement lines are short and fully readable in the quest log.
+- **Why:** Quests changed silently; requirement lines were cut off.
+- **Verify:** Checks: `check_quest_messages`, `check_quest_text_length`. Quest message and text length checks.
+- **Enforcement:** automated
+
+### WC3-QUESTS-COMPLETE-BEFORE-VICTORY: No victory with an open main quest
+
+- **Rule:** All required quests are marked completed before victory, and victory never fires while a main quest is still open.
+- **Why:** Killing the last enemy building ended the chapter while the escort quest was still open.
+- **Verify:** Checks: `check_quest_completion`. Quest completion check.
+- **Enforcement:** automated
+
+### WC3-ARRIVAL-RADIUS-MATCHES-ROUTE: Arrival conditions match the route
+
+- **Rule:** An escort or delivery arrival radius must include the route's last waypoint; test the arrival from where the units actually stop.
+- **Why:** The last waypoint was 640 wu from the target while arrival needed under 520 wu; the quest never completed.
+- **Verify:** Checks: `escort_orders`. Escort order check; trigger test.
+- **Enforcement:** partial
+
+### WC3-SURVIVAL-QUEST-TEXT: Survival quests say only who must survive
+
+- **Rule:** Survival quests say "X must survive" without revealing until when; update them when a scripted death happens, and remove them once a base can revive the hero.
+- **Why:** A "must survive" line stayed although an altar could revive the hero.
+- **Verify:** Checks: `survival_quest_text`. Survival quest text check.
+- **Enforcement:** automated
+
+### WC3-QUEST-INTRODUCED-BY-A-LINE: Every quest discovery is introduced
+
+- **Rule:** Every quest discovery is introduced by a character line or short cutscene right before; side quests are hinted early (after the 60-120 s post-intro delay), not only on arrival.
+- **Why:** Quests popped up with no comment.
+- **Verify:** Checks: `check_quest_reveal`. Quest reveal check.
+- **Enforcement:** automated
+
+### WC3-HINT-BEFORE-SPECIAL-SOLUTION: Hint before a special solution is needed
+
+- **Rule:** If something can only be opened with a specific ability, the player gets a hint first (subtle is fine), except for easter eggs and secret paths. Every destroyable-looking object can also be destroyed by normal means.
+- **Why:** A wall could only be broken by one ability nobody mentioned.
+- **Verify:** Checks: `check_ability_gates`, `check_ability_softlock`. Ability gate and softlock checks.
+- **Enforcement:** automated
+
+### WC3-CAPTIVES-PLAUSIBLE: Captives look imprisoned and make story sense
+
+- **Rule:** Captives are inside cages sized for them (or bound with a fitting effect), the captor/captive relationship makes sense, they are created or freed when their cage breaks and become player-controlled immediately, and rescued NPCs leave afterwards. Optional rescue quests require all captives; markers vanish when the quest is done.
+- **Why:** Dwarves kept Crypt Fiends in tiny cages; prisoners stood freely among captors.
+- **Verify:** Checks: `check_cages`, `captive_puzzle`, `rescue_order`. Cage and captive checks.
+- **Enforcement:** automated
+
+### WC3-REINFORCEMENTS-BEFORE-USE: Reinforcements are reachable before they are needed
+
+- **Rule:** Rescuable reinforcements are reachable before the objective they help with; race timings are measured from the player's real position plus walking time.
+- **Why:** Reinforcements could only be freed after the fight they were for.
+- **Verify:** Checks: `check_objective_paths`. Manual / objective paths.
+- **Enforcement:** partial
+
+### WC3-ITEMS-HAVE-A-REASON: Every item has a reason to be there
+
+- **Rule:** Items come from creep drops, crates, guarded camps, quest rewards or declared secrets; never loose at random spots. Only creeps and bosses drop items; attack waves drop nothing by default.
+- **Why:** Items lay around unguarded; every wave unit dropped potions.
+- **Verify:** Checks: `check_item_unguarded_loose`, `drop_economy`. Unguarded item and drop checks.
+- **Enforcement:** automated
+
+### WC3-ITEM-UNIQUENESS: Permanent items appear once per campaign
+
+- **Rule:** Each permanent item type exists once per campaign (drops, rewards, shops combined); consumables may repeat within a potion cap. Unique items never in faction shops. Obtained items stay diverse across chapters.
+- **Why:** The same ring dropped or started in four chapters.
+- **Verify:** Checks: `check_campaign_items`, `item_uniqueness`. Campaign item and uniqueness checks.
+- **Enforcement:** automated
+
+### WC3-ITEM-MIX: Balanced item mix, few potions
+
+- **Rule:** Each mission has a balanced mix of standard items and interesting non-consumables (passive, aura, on-hit, custom story items); consumables are a minority. Situational items only if usable in the mission.
+- **Why:** Healing potions flooded the map.
+- **Verify:** Checks: `check_item_usefulness`. Item usefulness check.
+- **Enforcement:** automated
+
+### WC3-REWARD-ITEMS-UNIQUE: Special reward items are distinctive
+
+- **Rule:** Quest and boss rewards have a fitting, distinctive icon and a unique effect, never a renamed stat duplicate. Items do not boost hero abilities unless a campaign rule allows it.
+- **Why:** A boss "fang" was +12 damage, identical to Claws of Attack +12.
+- **Verify:** Manual.
+- **Enforcement:** manual
+
+### WC3-SHOP-LISTS: Campaign shops have custom sell lists
+
+- **Rule:** Shops sell mostly consumables plus some once-only campaign items, never the default melee stock, and never the same item twice.
+- **Why:** A campaign shop sold the melee stock with duplicates.
+- **Verify:** Checks: `check_shops`. Shop check.
+- **Enforcement:** automated
+
+### WC3-HIDDEN-ITEMS: Destructibles sometimes hide items
+
+- **Rule:** Like classic campaigns, some crates, barrels or urns occasionally hide an item; creeps occasionally drop items tiered by camp strength. Creep gold only if it can be spent or carried over.
+- **Why:** Exploration was never rewarded.
+- **Verify:** Manual.
+- **Enforcement:** manual
+
+### WC3-NO-MUST-SURVIVE-HALL: No "main building must survive" by default
+
+- **Rule:** Classic defeat is losing all buildings or a key hero; a must-survive building only as justified mission design.
+- **Why:** A must-survive hall made a mission end on a single sniped building.
+- **Verify:** Checks: `check_defeat_condition`, `check_building_defeat`. Defeat condition checks.
+- **Enforcement:** automated
+
+### WC3-HUD-SHOWS-WHAT-MATTERS: HUD rows matter now and timers act
+
+- **Rule:** Multiboard rows appear when their phase begins and vanish when they stop mattering; no placeholder values; a countdown always causes something.
+- **Why:** A multiboard showed "-:--" and a timer that did nothing.
+- **Verify:** Checks: `check_mission_feedback_rules`. Mission feedback rule checks.
+- **Enforcement:** automated
+
+### WC3-NO-LEVEL-CAP-ANNOUNCEMENT: Do not announce the level cap
+
+- **Rule:** Do not announce the hero level cap or attack timing in text unless it is part of the campaign design.
+- **Why:** Every mission printed its level cap.
+- **Verify:** Checks: `check_announce`. Announcement check.
+- **Enforcement:** partial
