@@ -80,7 +80,7 @@ def map_info(mp):
     return [W.get(int(x[8:]), x) if x.startswith('TRIGSTR_') and x[8:].isdigit() else x for x in S]
 
 
-def foreign_map(mp, rep):
+def foreign_map(mp, rep):   # gate:example_copy
     """refuse maps that are not the agent's own build (review t1032: an old instrumented test map, title '... -
     Chapter Test (Main Run)', author VibeModForge, passed many static checks)"""
     try: name, author, desc = map_info(mp)
@@ -169,11 +169,14 @@ def gate(mp, ranked=False, note=None):
     else:
         rep['note'] = os.path.basename(nf); text = open(nf, encoding='utf8', errors='replace').read()
         for p in note_problems(game, text): rep['problems'].append('design note lacks ' + p)
+        design_brief(text, rep)
         for p in english_problems(nf)[:5]: rep['problems'].append(p)
     for vs in glob.glob(os.path.join(os.path.dirname(os.path.abspath(mp)), 'Voice_Script*.md')):
         for p in english_problems(vs)[:3]: rep['problems'].append(p)
     self_review(mp, rep, text)
     exceptions(text, rep)
+    voice_audio(mp, rep)
+    traceability(rep)
     if game == 'wc3':
         log = tempfile.mkdtemp(prefix='vwf_gate_')
         env = dict(os.environ, VWF_CHECK_LOG=log)
@@ -198,10 +201,38 @@ def gate(mp, ranked=False, note=None):
     return rep
 
 
+
+def design_brief(text, rep):   # gate:design_brief
+    """the design brief lines (TARGET_DURATION, POWER_BUDGET, FIRST_CONTACT, VARIETY; tools/lib/design_brief.py)"""
+    import design_brief as DB
+    pr = DB.problems(text)
+    rep['checks']['design_brief'] = {'status': 'FAIL' if pr else 'OK', 'fails': pr[:10]}
+    rep['problems'] += pr
+
+
+def voice_audio(mp, rep):   # gate:voice_audio
+    """voice files are real speech: no silence, tones, stubs or one file for every line (tools/lib/voice_audio.py)"""
+    import voice_audio as VA
+    d = os.path.dirname(os.path.abspath(mp)); files = {}
+    try: files.update(VA.from_archive(mp))
+    except Exception as e: rep.setdefault('warnings', []).append(f'voice_audio could not read the map archive: {e}')
+    for sub in ('voice', 'Voice', 'sounds', 'Sounds'):
+        if os.path.isdir(os.path.join(d, sub)): files.update({sub + '/' + k: v for k, v in VA.from_folder(os.path.join(d, sub)).items()})
+    pr = VA.problems(files)
+    rep['checks']['voice_audio'] = {'status': 'FAIL' if pr else 'OK', 'fails': pr[:10], 'files': len(files)}
+    if pr: rep['problems'].append(f'voice audio: {len(pr)} problem(s): ' + '; '.join(pr[:3]))
+
+
+def traceability(rep):   # gate:traceability
+    """every rule in docs/rules has a check or is manual, and the table is current (tools/check_rule_traceability.py)"""
+    rc, out = run([sys.executable, 'tools/check_rule_traceability.py'])
+    rep['checks']['rule_traceability'] = {'status': 'OK' if rc == 0 else 'FAIL', 'fails': [l for l in out.splitlines() if l.startswith('FAIL')][:10]}
+    if rc != 0: rep['problems'].append('repository rule traceability fails (tools/check_rule_traceability.py): fix the repository, not the map')
+
 EXC_LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*_OK)\b[:\s]*(.*)$', re.M)
 
 
-def exceptions(text, rep):
+def exceptions(text, rep):   # gate:exception_reason
     """every *_OK exception line of the design note goes into the report; placeholder or thin reasons refuse"""
     ex = []
     for k, why in EXC_LINE.findall(text or ''):
@@ -228,7 +259,7 @@ def self_review_vocab(mp, note_text):
     return v
 
 
-def self_review(mp, rep, note_text):
+def self_review(mp, rep, note_text):   # gate:self_review
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib')); import self_review as SR
     tpl = ''
     try: tpl = open(os.path.join(ROOT, 'templates', 'Self_Review_template.md'), encoding='utf8').read()

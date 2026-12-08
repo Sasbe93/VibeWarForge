@@ -29,6 +29,12 @@ gets scripted waves about every 60-120 seconds, rising, from more than one direc
 in the first 2-4 minutes. A walk+fight estimate below about a third of the budget, or a main objective that can be
 finished before the first wave or path encounter, means a redesign (or a shorter declared duration).
 TARGET_DURATION: <Normal minutes> :: <Easy / Hard> :: <objective>=<minutes>; <objective>=<minutes>
+POWER_BUDGET: <player start force, economy and income> :: <enemy forces, bases, outposts, waves and income> :: <why the enemy is a real challenge for the planned duration>
+FIRST_CONTACT: <m:ss of the first fight> :: <what the first fight is and where> :: objective <m:ss, the earliest time the first main objective can be done>
+VARIETY: <what is new compared with the previous mission> :: <mission type, start position, tileset, mechanic or enemy that differs>
+(Design brief, checked by tools/lib/design_brief.py in the gate: the first contact must come before the earliest objective
+completion, otherwise the objective is done without a fight; FIRST_CONTACT_LATE_OK: <reason> only when a quiet start is
+the design. Estimate times from path lengths and wave timers, and say in the self-review which were not measured in game.)
 OBJECTIVE_PATHS_EASY_OK waives the difficulty rules, not a missing TARGET_DURATION line.
 
 ## Objective paths (every mission)

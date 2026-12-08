@@ -1,7 +1,8 @@
 """Self-review gate: the builder answers fixed questions about the finished map in Self_Review_<map>.md next to it
 (template: templates/Self_Review_template.md). tools/deliver.py refuses the map when the file is missing, a question
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
-(the same answer twice, the template's hint text, or another map's self-review).
+(the same answer twice, the template's hint text, or another map's self-review), and when it admits a shortcut
+(skipped, faked or stubbed work) or content added only to reach a metric.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
 or back-quoted name, or a word that is a location, trigger, function, quest or unit name of this map (the vocabulary
@@ -37,6 +38,57 @@ PLACEHOLDER = re.compile(r'<[^>\n]{2,60}>|\b(TODO|TBD|FIXME|lorem|n/?a|see above
                          r'not applicable|to be done|fill in)\b', re.I)
 CONCRETE = re.compile(r'\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)|\b-?\d+\s*,\s*-?\d+\b|\b\d+(\.\d+)?\s*(s|sec|seconds|min|minutes)\b|'
                       r'\b\d+:\d\d\b|\bt\s*=\s*\d+|\b(trigger|trig|switch|location|region|wave)\s*#?\d+|\bP\d{1,2}\b|`[^`]{2,60}`|"[^"]{2,60}"|\'[^\'\s]{2,40}\'')
+
+# admissions that content was added to reach a metric (a reviewed self-review said a wave mix 'also carried the action
+# count over the band')
+ADMISSION = re.compile(r"\b(over|above|into)\s+the\s+(quality\s+)?(band|threshold|floor|minimum|metric|quality bar|reference)\b|"
+                       r"\b(reach|reached|reaching|hit|meet|met|clear|pass|passes|passed|satisfy|get past|lift|lifted|push|pushed)\s+"
+                       r"(the\s+|a\s+)?(quality\s+)?(band|threshold|floor|minimum|metric|quality bar|reference)\b|"
+                       r"\b(to|so that it|in order to)\s+(pass|clear|satisfy|get past|beat|fool)\s+(the\s+)?(check|gate|checker)s?\b|"
+                       r"\bcarr(?:y|ies|ied|ying)\s+the\s+(?:\w+\s+){0,2}(count|number|metric|row)s?\b|"
+                       r"\b(pad|padded|padding|inflate|inflated|inflating|bump|bumped)\b.{0,40}\b(count|metric|band|actions|triggers|spawns|orders)\b|"
+                       r"\b(for|because of)\s+the\s+(metric|band|threshold|check count)\b", re.I)
+NEGATION = re.compile(r"\b(no|not|nothing|never|none|without|neither|nor)\b[^.;]{0,50}$", re.I)
+
+
+def admissions(text):
+    """phrases in the self-review that admit content was added to hit a number (negated statements do not count)"""
+    out = []
+    for m in ADMISSION.finditer(text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if NEGATION.search(pre): continue
+        out.append(text[max(0, m.start() - 40):m.end() + 10].replace('\n', ' ').strip())
+    return out
+
+
+SHORTCUTS = {
+    'bw': 'lift-off, flyers, transports (Dropship, Shuttle, Overlord), Recall, Nydus, cloak, burrow, Mind Control',
+    'wc3': 'flyers, blink and teleport, scrolls and items, invisibility, transports, summons, tree cutting, shops',
+}
+MIN_WORDS = 25
+PLACEHOLDER = re.compile(r'<[^>\n]{2,60}>|\b(TODO|TBD|FIXME|lorem|n/?a|see above|same as above|as above|nothing to say|'
+                         r'not applicable|to be done|fill in)\b', re.I)
+CONCRETE = re.compile(r'\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)|\b-?\d+\s*,\s*-?\d+\b|\b\d+(\.\d+)?\s*(s|sec|seconds|min|minutes)\b|'
+                      r'\b\d+:\d\d\b|\bt\s*=\s*\d+|\b(trigger|trig|switch|location|region|wave)\s*#?\d+|\bP\d{1,2}\b|`[^`]{2,60}`|"[^"]{2,60}"|\'[^\'\s]{2,40}\'')
+
+# admissions of shortcuts: work skipped, faked or stubbed instead of built (the gate refuses them; an honest
+# "not tested in game" in Q8 is not a shortcut)
+SHORTCUT = re.compile(r"\b(I|we)\s+(just\s+|simply\s+)?(skipped|faked|stubbed|hard-?coded|left out|cut corners|"
+                      r"did not (?:build|implement|finish|add|make)|didn't (?:build|implement|finish|add|make))\b|"
+                      r"\b(as a|took a|quick|cheap)\s+(shortcut|hack|workaround)\b|\bfor (time|budget|usage) reasons\b|"
+                      r"\b(no|not enough) time to\b|\bplaceholder (audio|voice|voices|terrain|model|models|text|art)\b|"
+                      r"\b(dummy|silent|fake) (audio|voice|voices|sound|sounds|trigger|triggers|wave|waves)\b", re.I)
+
+
+def shortcuts(text):
+    """phrases in the self-review that admit a shortcut (negated statements do not count)"""
+    out = []
+    for m in SHORTCUT.finditer(text):
+        pre = text[max(0, m.start() - 60):m.start()]
+        if NEGATION.search(pre): continue
+        out.append(text[max(0, m.start() - 40):m.end() + 10].replace('\n', ' ').strip())
+    return out
+
 
 
 def find(mp):
@@ -89,6 +141,13 @@ def problems(mp, vocab=(), game='bw', template_text='', others=()):
             if difflib.SequenceMatcher(None, n, n2).ratio() > 0.85:
                 P.append(f'self-review {q} copies the answer to {q2}'); break
         seen[q] = n
+    _txt = open(f, encoding='utf8', errors='replace').read()
+    for a in shortcuts(_txt):
+        P.append(f'self-review admits a shortcut ("...{a}..."): build it properly, or remove the feature and say so in the '
+                 'design note (docs/quality-system.md, self-review)')
+    for a in admissions(_txt):
+        P.append(f'self-review admits content added to reach a metric ("...{a}...") - content added to hit a number is forbidden '
+                 '(docs/quality-bar.md, anti-gaming): remove it, or give it a design reason the player can see')
     for o in others:                                    # another map's self-review copied
         if os.path.abspath(o) == os.path.abspath(f): continue
         try: B = answers(open(o, encoding='utf8', errors='replace').read())

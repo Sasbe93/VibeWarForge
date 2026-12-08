@@ -32,6 +32,9 @@ The mission is meant to take about 6 minutes on Normal (Easy about 8, Hard about
 part of that; the rest is the two road camps and the fight at the keep. Encounters scale with the budget: about one
 real fight per 1-2 minutes. There is no survive timer on this example (the keep is a destroy objective).
 TARGET_DURATION: 6 :: Easy 8 / Hard 5 :: Reclaim the Mine=6
+POWER_BUDGET: hero, four footmen, five peasants and a town hall with 500 gold :: two Neutral Hostile camps on the centre lane plus the footmen and towers at the north-east keep, which out-number the start force about two to one :: the player must build and level the hero before the keep can fall
+FIRST_CONTACT: 0:25 :: the bandit camp around 24,28 on the centre lane blocks the direct route :: objective 3:30 (keep cleared with the starting force at the earliest)
+VARIETY: a stand-alone example with its own lake-centred layout and a single keep assault :: it shows the pipeline only, a real campaign varies mission type, start and tileset from chapter to chapter
 
 ## Objective paths
 OBJECTIVE_PATHS: Reclaim the Mine :: start at the hall to the north-east keep, around the centre lake, 5811 wu / 22 s at default hero speed (270) :: two Neutral Hostile camps on the centre lane (bandits around 24,28 and gnolls around 40,40) plus footmen at the keep; three path encounters :: the player has to fight both camps and then assault the keep; there is no empty walk to victory
