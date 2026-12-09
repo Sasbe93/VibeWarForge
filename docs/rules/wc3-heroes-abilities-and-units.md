@@ -153,3 +153,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A visible dummy unit stood in a scene.
 - **Verify:** Manual.
 - **Enforcement:** manual
+
+### WC3-BOSS-MECHANICS-ANIMATE: Boss mechanics play matching animations
+
+- **Rule:** A boss mechanic such as submerging, diving or morphing plays the matching animations (submerge, morph, birth); the unit never just vanishes or teleports.
+- **Why:** A wyrm boss disappeared and reappeared with no animation, which looked like a bug.
+- **Verify:** Manual: watch the boss in the test map.
+- **Enforcement:** manual
+
+### WC3-WORKER-ANIMATIONS-PER-ABILITY: Custom workers show an animation for each worker ability
+
+- **Rule:** A custom worker shows gather-gold, gather-lumber and repair animations for every worker ability it has; if the model lacks one, fake it (a carried prop while carrying, an attack or spell animation looped while repairing).
+- **Why:** Custom workers harvested with no visible work.
+- **Verify:** Manual: watch the race test map.
+- **Enforcement:** manual

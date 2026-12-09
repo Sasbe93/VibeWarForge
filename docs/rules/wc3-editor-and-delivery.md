@@ -132,3 +132,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** The score screen showed green squares for a custom race.
 - **Verify:** Checks: `check_scorescreen_icons`. Score-screen icon check.
 - **Enforcement:** automated
+
+### WC3-TRIGGERS-EDITABLE-IN-THE-EDITOR: Map code stays editable in the trigger editor
+
+- **Rule:** Trigger and ability code is plain JASS that the user can open and edit in the World Editor trigger editor, not only the compiled output of an external language.
+- **Why:** Code generated only by an external toolchain could not be maintained in the editor.
+- **Verify:** Manual: open the map in the World Editor.
+- **Enforcement:** manual
