@@ -1,0 +1,20 @@
+{
+  "_comment": "Registry of the good examples. tools/selftest_examples.py runs the current gate checks over every entry. When a good example is found to be bad, move it to moved_to_bad with the reason and the replacement; never leave a failing example listed as good.",
+  "good": [
+    {
+      "id": "GOOD-WC3-DESIGN-NOTE",
+      "kind": "design_note",
+      "path": "templates/Design_Note_example_wc3_mission.md",
+      "teaches": "What a complete design note looks like: every required line with concrete values of its own mission, paths and shortcuts per objective, an honest design review. Take the structure of the note, never its mission."
+    }
+  ],
+  "full": [
+    {
+      "id": "GOOD-WC3-RANKED-PIPELINE",
+      "teaches": "The ranked generator pipeline produces a map that passes the ranked checks. Needs the external stock data (external/README.md); skipped when it is missing.",
+      "needs": ["external/README.md"],
+      "commands": ["python3 tools/ranked/wc3/example_2p.py"]
+    }
+  ],
+  "moved_to_bad": []
+}
