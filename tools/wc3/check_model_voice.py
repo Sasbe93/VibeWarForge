@@ -4,7 +4,7 @@ Every custom unit/hero (w3u, not Aloc helpers) needs a row in a markdown table u
 'Model & Voice' (tech tree, Design_Note or race md) with columns: ID | Name | Model | Voice | Reason.
 FAIL: unit has no row; empty model, voice or reason cell; a reason under 4 words;
       a Hive Workshop model (cell contains hiveworkshop) without URL, rating (4-5 stars), votes (>=3), author and credits/license.
-FAIL voice_fit (review t1035): a unit (custom or modified stock) whose soundset (usnd) was changed to one that no
+FAIL voice_fit: a unit (custom or modified stock) whose soundset (usnd) was changed to one that no
       unit of the same race uses - and, for creeps, no unit of the same model family - e.g. a Gnoll chieftain with the
       Footman voice. Accept with 'VOICE_FIT_OK: <id> :: <reason>' in a design note.
 Usage: check_model_voice.py map.w3x|pack_dir [doc.md ...]  (docs default: Design_Note*.md, *Techtree*.md, custom_race*.md next to it and one level up)"""

@@ -33,7 +33,7 @@ def camps_of(cr, r=500):
     return out
 def run(path, I, F, L=None):
     import w3parse
-    import jass_norm   # thin create wrappers (e.g. TT_CreateUnit) and player variables resolved (review t1032)
+    import jass_norm   # thin create wrappers (e.g. TT_CreateUnit) and player variables resolved
     L = L or w3parse.load(path); E = L['E']; J = jass_norm.normalize((L['m'].read('war3map.j') or b'').decode('utf8', 'replace'))
     W, H = E['w']-1, E['h']-1; OX, OY = E['ox'], E['oy']; l, r, b, t = L['margins']
     PW, PH, g = L['wpm']; g = np.frombuffer(g, np.uint8).reshape(PH, PW); walk = ~((g[1::4, 1::4] & 2) > 0)[:H, :W]

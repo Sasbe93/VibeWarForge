@@ -81,7 +81,7 @@ def map_info(mp):
 
 
 def foreign_map(mp, rep):   # gate:example_copy
-    """refuse maps that are not the agent's own build (review t1032: an old instrumented test map, title '... -
+    """refuse maps that are not the agent's own build (an old instrumented test map, title '... -
     Chapter Test (Main Run)', author VibeModForge, passed many static checks)"""
     try: name, author, desc = map_info(mp)
     except Exception as e: rep['problems'].append(f'map title unreadable: {e!r}'); return

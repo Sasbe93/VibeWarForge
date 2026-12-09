@@ -65,7 +65,7 @@ def walk_grid(m):
     d=m.read('war3map.wpm'); _,_,W,H=struct.unpack_from('<4sIii',d)
     walk=(np.frombuffer(d[16:16+W*H],np.uint8).reshape(H,W)&2)==0
     e=w3e_grid(m.read('war3map.w3e')); ox,oy=e['ox'],e['oy']
-    walk&=~cliff_cells(m.read('war3map.w3e'),W,H)   # review t1035: generated wpm files may lack the cliff pathing
+    walk&=~cliff_cells(m.read('war3map.w3e'),W,H)   # review: generated wpm files may lack the cliff pathing
     import slk
     T=slk.table('destructabledata.slk','DestructableID')
     for r in doo_rows(m.read('war3map.doo')):

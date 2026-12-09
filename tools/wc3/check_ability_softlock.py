@@ -9,7 +9,7 @@ Casters: player-1 units (CreateUnit(Player(0), ...), SetUnitOwner(..., Player(0)
 FAIL when every caster can die for good: no caster is a hero that can be revived (ReviveHero in the script or an
 altar the player can build), the player cannot train a caster type, and no death branch of a caster (if u == <caster
 variable> / GetUnitTypeId(u) == '<type>') gives the ability to another unit, creates a new caster, fails the quest
-or ends the mission (defeat). Seen in review t1032: the only units with the Blasting Charge that opened the drifts to
+or ends the mission (defeat). Seen in review: the only units with the Blasting Charge that opened the drifts to
 the objective were two non-hero Sappers; when both died the mission could not be finished and nothing said so.
 Exempt: 'ABILITY_SOFTLOCK_OK: <ability id or name> :: <reason>' in the design note. Static."""
 import sys, os, re

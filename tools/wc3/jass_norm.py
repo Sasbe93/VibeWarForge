@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""jass_norm: make a war3map.j easier to read for the static checks (review t1032).
+"""jass_norm: make a war3map.j easier to read for the static checks.
   normalize(j) -> j with
    1 thin wrapper calls rewritten to the native they wrap: a function whose body calls one of NATIVES with only its
      own parameters as arguments (e.g. 'function TT_CreateUnit takes player p, integer id, real x, real y, real f
@@ -7,7 +7,7 @@
      'CreateUnit(a, b, c, d, e)'. Chains (wrapper of a wrapper) resolve too. The wrapper definitions stay.
    2 player variables: a global 'player X' that is only ever set to one 'Player(N)' (or 'Player(PLAYER_NEUTRAL_...)')
      -> every other use of X becomes 'Player(N)'.
-   3 constant arithmetic folded: 'Rect(512.0 - 384.0, ...)' -> 'Rect(128.0, ...)' (review t1035: the review map built
+   3 constant arithmetic folded: 'Rect(512.0 - 384.0, ...)' -> 'Rect(128.0, ...)' (the review map built
      every coordinate as '<centre> +/- <offset>', so no check saw the regions or the created units).
   python3 tools/wc3/jass_norm.py MAP.w3x|war3map.j     prints the aliases found
 Used by mission_model (objective_paths, objective_shortcuts, enemy_base_pressure, tech_restriction), general_rules_wc3

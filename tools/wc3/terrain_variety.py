@@ -88,7 +88,7 @@ def measure(path):
         ci, cj = int((b0[0]['x'] - OX) // 128), int((b0[0]['y'] - OY) // 128)
         yy, xx = np.mgrid[0:Hh, 0:W]; bt = border_share((xx - ci) ** 2 + (yy - cj) ** 2 <= 14 ** 2)
     melee = 'MeleeStartingUnits' in J
-    # empty levels (review t1035): a cliff level counts only when at least one of its height zones (>= 6x6 vertices)
+    # empty levels: a cliff level counts only when at least one of its height zones (>= 6x6 vertices)
     # holds something - 3+ doodads/trees, a unit, or a script-created unit/item - and those used zones alone cover the
     # 2 % that make a level. Bare geometric rings only lift the metric.
     from scipy import ndimage as _nd

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""objective_semantics (WC3): what an objective means has to match what the script does (review t1035).
+"""objective_semantics (WC3): what an objective means has to match what the script does.
    python3 tools/wc3/check_objective_semantics.py MAP.w3x [...]     (run from the repository root; exit 1 on FAIL)
 Rules (static; thin wrappers such as SQ_Done/SQ_Fail resolve, tools/wc3/jass_norm.py):
  hold_lose      a hold/defend/protect/keep-burning objective needs a lose condition tied to what is defended: a

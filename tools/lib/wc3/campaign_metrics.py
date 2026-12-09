@@ -90,7 +90,7 @@ def objbase(m, f):
 def measure(path, pngdir=None):
     R = dict(map=os.path.basename(os.path.dirname(path)), file=os.path.basename(path))
     m = MPQ(open(path, 'rb').read()); J = (m.read('war3map.j') or m.read('scripts\\war3map.j') or b'').decode('utf8', 'replace')
-    try:   # thin wrappers (e.g. a TT_CreateUnit around CreateUnit) and player variables (gP) resolved (review t1032)
+    try:   # thin wrappers (e.g. a TT_CreateUnit around CreateUnit) and player variables (gP) resolved
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'wc3')); import jass_norm; J = jass_norm.normalize(J)
     except ImportError: pass
     R['script_kb'] = round(len(J) / 1024, 1); R['functions'] = len(re.findall(r'^function \w+', J, re.M)); R['triggers'] = len(re.findall(r'CreateTrigger\(\s*\)', J))
@@ -140,7 +140,7 @@ def measure(path, pngdir=None):
     ai = {pnum(e_) for e_ in re.findall(r'StartCampaignAI\(\s*([^,]+?)\s*,', J)}
     R['hostile_base_players'] = hb; R['hostile_base_no_ai'] = [k for k in hb if k not in ai]
     # base building = the player owns a town hall, or workers next to a gold mine. Tech limits, an enemy campaign AI or a
-    # decorative gold mine alone do not make a hero mission a base-building one (review t1032)
+    # decorative gold mine alone do not make a hero mission a base-building one
     R['user_workers'] = sum(1 for u in units if cls(u['o']) == 'user' and base(u['id']) in WORKERS)
     R['enemy_players'] = len(enemies); R['base_building'] = bool(R['user_halls'] or (R['user_workers'] and R['gold_mines']))
     # creep camps: single-linkage clusters (600 wu) of neutral hostile non-building units
@@ -216,14 +216,14 @@ def measure(path, pngdir=None):
         if istree(d['id']): tree[j, i] = True
         elif pin[j, i]: nont.append(d['id'])
     R['tree_cover'] = round(float((tree & pin).sum()) / pin.sum(), 3)   # share of playable cells with a tree (old 'tree_share')
-    # share of ALL doodads that are trees (what the reference band means; review t1035: 1531 of 2132 doodads were trees,
+    # share of ALL doodads that are trees (what the reference band means; review: 1531 of 2132 doodads were trees,
     # 888 of them in the outer margin, while the cell share said 8%)
     nall = sum(1 for d in D); ntree = sum(1 for d in D if istree(d['id']))
     R['tree_share'] = round(ntree / nall, 3) if nall else 0.0; R['trees_total'] = ntree; R['doodads_total'] = nall
     R['trees_margin'] = sum(1 for d in D if istree(d['id']) and not (0 <= cel(d)[0] < W and 0 <= cel(d)[1] < H and pin[cel(d)[1], cel(d)[0]]))
     # tree wall along the map edge: share of the doodads outside the playable area (the margin the player looks at)
     # plus the outer 2 playable cells that are trees; the edge should continue the landscape (cliffs, rocks, water,
-    # hills, mixed doodads), not one uniform tree wall (review t1035)
+    # hills, mixed doodads), not one uniform tree wall
     try:
         from scipy import ndimage as _nd
         band = ~_nd.binary_erosion(pin, iterations=2)

@@ -239,7 +239,7 @@ def main():
         for n, m in ms:
             e, w = check(m, N, sa); E += ['%s %s' % (n, x) for x in e]; W += ['%s %s' % (n, x) for x in w]
         if not nf:   # legacy map without a design note: declaration-based findings are WATCH, hard findings stay FAIL
-            # ability_use stays FAIL: a detector without anything to detect is useless with or without a note (t1032)
+            # ability_use stays FAIL: a detector without anything to detect is useless with or without a note
             DECL = ('gold_bounty', 'refill_cap', 'difficulty', 'hud_rows: HUD row', 'revive: ReviveHero without')
             W += [e for e in E if any(t in e for t in DECL)]; E = [e for e in E if not any(t in e for t in DECL)]
         for e in E: print('FAIL', e)

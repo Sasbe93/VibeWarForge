@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the checks added or changed after the map reviews t1032 (an old test map) and t1035:
+"""Fixtures for the checks added or changed after two map reviews (an old instrumented test map, and a map with a uniform tree wall):
 jass_norm (wrappers, player variables, constant folding), ability_softlock, objective_shortcuts (tick distance
 objectives, inline Rect), enemy_base_pressure (periodic tick waves), tech_restriction (player variable),
 objective_paths (info quests, quest-item types), model_voice voice_fit, objective_semantics, opening_review and the

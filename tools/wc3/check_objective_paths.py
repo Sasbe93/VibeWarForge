@@ -36,7 +36,7 @@ CRITTERS=set('ncrb necr nrat nfro nder nsea npng nalb nshf nvul ncrk ncnt nfro n
 SKIP_WAVE=re.compile(r'Intro|Init|Setup|Config|Cinematic|Story|Camera|Main$|CreateAll',re.I)
 
 def jass_of(m):
-    import jass_norm   # thin wrappers -> natives, player variables -> Player(N) (review t1032)
+    import jass_norm   # thin wrappers -> natives, player variables -> Player(N)
     return jass_norm.normalize((m.read('war3map.j') or m.read('scripts\\war3map.j') or b'').decode('utf8','replace'))
 
 def wts_map(m):
@@ -54,7 +54,7 @@ HERO_RULE=re.compile(r'\b(must not (fall|die)|must survive|may not die|keep \w+ 
 
 def typ_of(title, desc, items=()):
     """objective type; quest items (what the quest log lists) decide first, then title, then description.
-    Hero-survival rules ('X must not fall') are conditions, not the objective type (review t1032)."""
+    Hero-survival rules ('X must not fall') are conditions, not the objective type."""
     for t in [i for i in items if not HERO_RULE.search(i)]+[title or '', desc or '']:
         k=_typ1(t.lower())
         if k: return k
@@ -70,7 +70,7 @@ def _typ1(t):
     return None
 
 def is_info_quest(title, desc, items):
-    """credits / help / info entries in the quest log are no objectives (review t1032: 'Credits' counted as a
+    """credits / help / info entries in the quest log are no objectives ('Credits' counted as a
     destroy objective)"""
     return bool(INFO_QUEST.search(title or '')) and not items
 

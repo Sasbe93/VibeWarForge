@@ -4,7 +4,7 @@
 Objectives: enter-region triggers (TriggerRegisterEnterRectSimple / TriggerRegisterEnterRegion with a Rect) whose
 actions complete a quest, win, or give units/gold. The counted unit comes from the trigger's condition and actions
 (a unit variable, a unit type, heroes only, ground units only, or any unit of Player(0)).
-Also distance objectives polled in a periodic tick (review t1032): a timer/periodic-trigger callback (followed two
+Also distance objectives polled in a periodic tick: a timer/periodic-trigger callback (followed two
 call levels) with 'if ... <helper>(X, Y) < R then' (a helper that measures from GetUnitX(<unit>)), 'D2(GetUnitX(u),
 GetUnitY(u), X, Y) < R', DistanceBetweenPoints or IsUnitInRangeXY(u, X, Y, R), whose branch (and the functions or
 triggers it runs) completes a quest, advances a quest item, wins, or gives units/gold -> a region of radius R around (X, Y).
@@ -23,7 +23,7 @@ NUM=W.NUM
 def enter_triggers(M):
     R=M.rects(); out=[]
     for fn,body in M.F.items():
-        # inline Rect(...) first (otherwise '\w+' takes the word 'Rect'; review t1035 BeaconLit); coordinates are folded
+        # inline Rect(...) first (otherwise '\w+' takes the word 'Rect'; review BeaconLit); coordinates are folded
         regs=list(re.finditer(r'TriggerRegisterEnter(?:RectSimple|Region)\(\s*(\w+)\s*,\s*(?:Rect\(\s*'+NUM+r'\s*,\s*'+NUM+r'\s*,\s*'+NUM+r'\s*,\s*'+NUM+r'\s*\)|(\w+))',body))
         if not regs: continue
         acts={}; conds={}

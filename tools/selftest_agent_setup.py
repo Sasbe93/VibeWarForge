@@ -71,7 +71,7 @@ for must in ('Play the opening', 'Never deliver an existing map', 'Never game a 
     need(must in ag, f'AGENTS.md lost {must!r}')
 
 
-# self-review, exceptions, review prompt, rules index (t1034 follow-up)
+# self-review, exceptions, review prompt, rules index
 for f in ('templates/Self_Review_template.md', 'tools/lib/self_review.py', 'docs/review-prompt.md', 'docs/wc3-mission-rules.md', 'tools/selftest_self_review.py'):
     need(os.path.isfile(os.path.join(ROOT, f)), f + ' is missing')
 _dv = read('tools/deliver.py') or ''
