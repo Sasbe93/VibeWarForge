@@ -19,6 +19,8 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 | Folder | What |
 |---|---|
 | `docs/` | Design guides and rules: campaign design, storytelling & cinematics, map design, ranked maps, custom races, custom race tech tree design, new units, modifying units, World Editor technical guide, race test harness, mission trigger test, quality bar, provenance, voice delivery markup. |
+| `skills/` | `SKILL.md` files by task (campaign maps, map design, ranked maps, quality gate, feedback), see `skills/README.md`. |
+| `examples/` | Good and bad examples with the checks that catch them (`examples/good-vs-bad/`). Learn from them, never copy them. |
 | `tools/` | Checkers, generators and libraries (see `tools/README.md`). |
 | `data/` | Derived data: stock tech trees of the five base races (Human, Orc, Undead, Night Elf, Naga) as JSON + PNG charts, ability references, reference map metrics (see `data/README.md`). |
 | `catalogues/` | A 100-scene catalogue for dressing campaign maps. |

@@ -11,3 +11,4 @@ say so instead of continuing. Non-negotiable summary (AGENTS.md is authoritative
 - Deliver only the ZIP from `python3 tools/deliver.py output/<map>` (refuses on any FAIL). Never edit a check to pass.
 - Never touch the user's PC or game without permission. This repository is Warcraft III: The Frozen Throne only.
 - Feedback goes into the guides, `docs/lessons.md` and a check in the same turn.
+- Task skills are in `skills/`, decisions in `docs/decision-logic.md`, step lists in `docs/workflows.md`. Examples (`examples/good-vs-bad/`) are for learning, never for copying: never copy layout, terrain, story, names, numbers or triggers.

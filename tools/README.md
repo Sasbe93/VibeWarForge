@@ -33,6 +33,10 @@ python3 tools/ranked/wc3/example_2p.py      # writes a generated example map int
 ```
 See `DEPENDENCIES.md` for what each tool needs and `external/README.md` for files you must provide yourself.
 
+## Setup and documentation tools
+- `gen_tools_overview.py`: writes `docs/tools-overview.md`, one row per script with the first docstring line (`--check` for staleness).
+- `selftest_examples.py`: skills, decision logic, workflows, the bad cases (named checks and rules must exist) and the good examples (re-checked with the current gate checks; `--full` also runs their build commands).
+
 ## Recent additions
 - `wc3/ranked_rules_area_incentive.py`: dead areas without a reason to go there, repeated interior tree patterns between your own maps (`output/ranked/`), guard spread. Hooked into `check_ranked_wc3.py`.
 - `wc3/ranked_rules_guard_open_ground.py`: guards stand centrally on the open-ground side of the guarded object and face out; supersedes the approach-based guard checks. `--cal <dir>` recalibrates on reference maps.

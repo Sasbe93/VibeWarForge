@@ -29,6 +29,10 @@ If a point says "manual", nothing checks it: answer it in the design note and th
    missing, generic, copied, or admits a shortcut or metric padding.
 10. **Provenance.** Every map carries a provenance record (`docs/provenance.md`): prompts, tool version, agent, model
     and human edits. Unknown values are written as "unknown", never guessed.
+11. **Skills, decision logic, workflows, examples.** `skills/` (task skills), `docs/decision-logic.md`, `docs/workflows.md`,
+    `docs/tools-overview.md` and `examples/good-vs-bad/` make the setup exportable. `tools/selftest_examples.py` checks them and
+    re-runs the current gate checks over every good example; a good example that fails moves to the bad examples with a reason.
+    Examples are for learning, never for copying.
 
 What the system cannot do: judge how a map looks or plays. The owner plays every map locally and opens it in the
 World Editor. Report what was only checked statically.

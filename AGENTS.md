@@ -41,6 +41,18 @@ as your workspace (agents read this file from the workspace root), and run every
    Never switch the record off (`VIBEFORGE_PROVENANCE=0`) for a delivered map. The record must be honest: write
    "unknown" for anything you do not know, never a guess.
 
+## Skills, decisions, workflows, examples
+- **Skills** (`skills/`, index `skills/README.md`): wc3-campaign-maps, wc3-classic-map-design, wc3-world-editor, wc3-new-content, wc3-modified-content, wc3-classic-races, wc3-ranked-maps, wc3-quality-gate, wc3-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
+- **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.
+- **Workflows** (`docs/workflows.md`): new campaign or mission, fixing a bug, learning mode, ranked map, the test-map loop with the user's replays and logs.
+- **Tools** (`docs/tools-overview.md`, generated; `tools/README.md`) and the **knowledge base index** (`docs/README.md`).
+- **Examples** (`examples/good-vs-bad/`): real failure cases with the correct pattern and the check that catches each, plus the good examples.
+  **Examples are for learning, never for copying.** Never copy layout, terrain, story, names, numbers or triggers from any example
+  or case, good or bad; take the principle only. Accidentally reusing a few general ideas is fine. Good examples must stay good:
+  when one is found to be bad (user feedback or a new check fails on it), move it to the bad examples with the reason and replace
+  it with a better one. After every new rule or check run `python3 tools/selftest_examples.py`; it re-checks every good example
+  against the current checks.
+
 ## Never
 - Never touch the user's PC or game without explicit permission. Before building content with new or changed units,
   heroes, buildings or abilities, ask how it gets tested (README "Ask the user how new content gets tested").
@@ -99,5 +111,6 @@ without being asked:
 3. Measurable property -> a check (with a known-bad and a known-good fixture) wired into `run_all_checks.sh`, and a design-note
    line in `templates/Design_Note_template.md` if the check reads one.
 4. If an example mission breaks the new rule, fix the example too: examples get copied.
-5. Run `python3 tools/selftest_agent_setup.py` and the selftests; commit in English.
+5. Re-check the good examples (`python3 tools/selftest_examples.py`): a good example that the new rule or check fails moves to the bad examples with the reason and is replaced.
+6. Run `python3 tools/selftest_agent_setup.py` and the selftests; commit in English.
 Keep `AGENTS.md` the only full instruction file; pointer files stay pointers.

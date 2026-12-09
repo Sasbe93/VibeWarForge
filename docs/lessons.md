@@ -22,6 +22,12 @@ that a human playtester rejected.
 - **P6 Praise is not a default.** A pattern the user liked goes into the catalogue as an option. Neighbouring
   missions never share the same side pattern.
 - **P7 Name checks by what they check** and describe a check by its effect in replies, not by its internal name.
+- **P8 Examples are for learning, never for copying.** Never copy layout, terrain, story, names, numbers or triggers from an
+  example mission, design note or good/bad case (`examples/good-vs-bad/`). Take the principle only; reusing a few general ideas
+  by accident is fine.
+- **P9 Keep the good examples good.** After every new rule or check run `python3 tools/selftest_examples.py`. A good example
+  that fails moves to the bad examples with the reason and is replaced by a better one; examples get copied, so a stale one
+  spreads its fault.
 
 ## Proof and checks
 - **C1 Static checks are not proof.** A check that reads the map is a prediction. State the proof level honestly
@@ -92,7 +98,7 @@ that a human playtester rejected.
 
 ## Never copy a previous mission
 - **N0 Never deliver an existing map.** An old instrumented test map (title "Chapter Test (Main Run)") still passed
-  many static checks in a review (t1032). Build your own map; `tools/deliver.py` refuses test titles, the author
+  many static checks in a review. Build your own map; `tools/deliver.py` refuses test titles, the author
   "VibeModForge", the example and maps without a recorded build.
 - **N1 Copying a build script copies its bugs.** Re-check every player slot, colour, owner and alliance setting in
   reused code (two missions shipped with player and enemy both red, from one copied line).
