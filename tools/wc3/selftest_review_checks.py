@@ -4,9 +4,9 @@ jass_norm (wrappers, player variables, constant folding), ability_softlock, obje
 objectives, inline Rect), enemy_base_pressure (periodic tick waves), tech_restriction (player variable),
 objective_paths (info quests, quest-item types), model_voice voice_fit, objective_semantics, opening_review and the
 delivery gate's test-title rule. Each bad case must FAIL, each good case must pass.
-  python3 tools/wc3/selftest_t1034_checks.py [EXAMPLE.w3x]
+  python3 tools/wc3/selftest_review_checks.py [EXAMPLE.w3x]
 Loads the built example (tools/wc3/mission/example_mission.py) and patches its script text in memory. Optional
-real-map fixtures: T1032_W3X=<old test map> and T1035_W3X=<review map> (must FAIL the named checks)."""
+real-map fixtures: OLD_TEST_W3X=<old test map> and REVIEW_W3X=<review map> (must FAIL the named checks)."""
 import sys, os, re, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(H, '..', '..'); sys.path[:0] = [H, os.path.join(H, '..', 'lib', 'wc3'), os.path.join(ROOT, 'tools')]
 import mission_model as W, jass_norm as N
@@ -124,12 +124,12 @@ def real(env, check, args, key):
     if not p or not os.path.isfile(p): print(f'skip  {env} not set'); return
     r = subprocess.run([sys.executable, os.path.join(H, check), p] + args, capture_output=True, text=True, cwd=ROOT)
     truth(f'{env}: {check} FAILs ({key})', any(l.startswith('FAIL') and key in l for l in (r.stdout + r.stderr).splitlines()) or (key in r.stdout and 'RESULT FAIL' in r.stdout))
-real('T1032_W3X', 'check_ability_softlock.py', [], 'ability_softlock')
-real('T1032_W3X', 'check_mission_feedback_rules.py', [], 'ability_use')
-real('T1035_W3X', 'check_objective_semantics.py', [], 'spawn_zero')
-real('T1035_W3X', 'check_objective_semantics.py', [], 'hold_lose')
-real('T1035_W3X', 'check_objective_semantics.py', [], 'reward_far')
-real('T1035_W3X', 'check_model_voice.py', [], 'voice_fit')
-real('T1035_W3X', 'check_campaign_reference.py', [], 'of doodads are trees')
-real('T1035_W3X', 'terrain_variety.py', [], 'empty_levels')
+real('OLD_TEST_W3X', 'check_ability_softlock.py', [], 'ability_softlock')
+real('OLD_TEST_W3X', 'check_mission_feedback_rules.py', [], 'ability_use')
+real('REVIEW_W3X', 'check_objective_semantics.py', [], 'spawn_zero')
+real('REVIEW_W3X', 'check_objective_semantics.py', [], 'hold_lose')
+real('REVIEW_W3X', 'check_objective_semantics.py', [], 'reward_far')
+real('REVIEW_W3X', 'check_model_voice.py', [], 'voice_fit')
+real('REVIEW_W3X', 'check_campaign_reference.py', [], 'of doodads are trees')
+real('REVIEW_W3X', 'terrain_variety.py', [], 'empty_levels')
 print('SELFTEST', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixtures for the WC3 checks objective_shortcuts, enemy_base_pressure and tech_restriction:
 each check must FAIL on a bad case and pass on the official example.
-  python3 tools/wc3/selftest_t1025_checks.py [EXAMPLE.w3x]     (exit 1 if a fixture misbehaves)
+  python3 tools/wc3/selftest_objective_pressure_checks.py [EXAMPLE.w3x]     (exit 1 if a fixture misbehaves)
 Loads the built example (default: output/example_mission/Example_Mission.w3x; build it with
 tools/wc3/mission/example_mission.py) and patches its script text and design note in memory (no map writes)."""
 import sys,os,re
