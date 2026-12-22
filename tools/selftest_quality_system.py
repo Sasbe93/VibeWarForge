@@ -15,8 +15,18 @@ GOOD = '''TARGET_DURATION: 12 :: Easy 15 / Hard 10 :: Hold the ford=12
 POWER_BUDGET: hero and six footmen with one mine :: two enemy bases with towers and steady waves :: the enemy has twice the army
 FIRST_CONTACT: 1:30 :: the first wave crosses the ford at the old mill :: objective 6:00 (ford held at the earliest)
 VARIETY: first defence mission of the campaign on a river map :: start in the south-west instead of the north
+SYSTEM_VALUE: outpost watchtowers :: spend lumber on defence or army :: delays waves by 30 s :: ignored outposts fall early
+RESCUE_BUDGET: 4 :: 400 gold worth of workers :: capped at one mining line so the economy stays balanced
+CHOICE_INTEGRITY: hold one ford or fall back :: holding both is blocked by simultaneous wave timing :: dialogue and quest text agree
+MAIN_BASE_RESERVE: 12500 :: one stock gold mine beside the hall for the planned twelve minute hold
 '''
 expect('design_brief: complete brief passes', DB.problems(GOOD), False)
+expect('design_brief: missing SYSTEM_VALUE fails', DB.problems(GOOD.replace('SYSTEM_VALUE:', 'X:')), True)
+expect('design_brief: missing RESCUE_BUDGET fails', DB.problems(GOOD.replace('RESCUE_BUDGET:', 'X:')), True)
+expect('design_brief: RESCUE_BUDGET without number fails', DB.problems(GOOD.replace('RESCUE_BUDGET: 4 ::', 'RESCUE_BUDGET: few ::')), True)
+expect('design_brief: missing CHOICE_INTEGRITY fails', DB.problems(GOOD.replace('CHOICE_INTEGRITY:', 'X:')), True)
+expect('design_brief: missing MAIN_BASE_RESERVE fails', DB.problems(GOOD.replace('MAIN_BASE_RESERVE:', 'X:')), True)
+expect('design_brief: MAIN_BASE_RESERVE without number fails', DB.problems(GOOD.replace('MAIN_BASE_RESERVE: 12500 ::', 'MAIN_BASE_RESERVE: plenty ::')), True)
 expect('design_brief: missing VARIETY fails', DB.problems(GOOD.replace('VARIETY:', 'X:')), True)
 expect('design_brief: placeholder fails', DB.problems(GOOD.replace('the first wave crosses', '<what the first fight is>')), True)
 late = GOOD.replace('FIRST_CONTACT: 1:30', 'FIRST_CONTACT: 7:00')

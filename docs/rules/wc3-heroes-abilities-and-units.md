@@ -167,3 +167,45 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Custom workers harvested with no visible work.
 - **Verify:** Manual: watch the race test map.
 - **Enforcement:** manual
+
+### WC3-HERO-ARCHETYPE-COHERENCE: Distinct hero name and coherent combat role
+
+- **Rule:** Custom heroes must display a distinct in-game unit name/title rather than a stock unit name. An INT or caster-themed hero with a melee attack is unusual (not forbidden): report it as a warning and justify it in the Design Note (`HERO_ARCHETYPE_OK <heroId> :: <reason>`) when deliberate.
+- **Why:** Reusing a base unit name confuses the hero with standard troops; inherited melee weapon settings can leave a caster hero fighting in melee by accident.
+- **Verify:** Checks: `check_hero_archetype`. Hero display name and archetype check.
+- **Enforcement:** automated
+
+### WC3-ABILITY-TARGET-FLAGS: Explicit target flags matching tooltip wording
+
+- **Rule:** Set ability target flags (`atar`) explicitly rather than inheriting them silently from the base ability. Tooltip wording (for example "enemy unit") must agree with effective target flags (no hidden `structure` or `friend`/`self` flags).
+- **Why:** Inherited target flags let unit-targeted spells hit buildings or allies and contradict the tooltip.
+- **Verify:** Checks: `check_ability_targets`. Ability target flag vs tooltip check.
+- **Enforcement:** automated
+
+### WC3-ABILITY-SCRIPT-TOOLTIP: Script caps and durations appear in tooltips
+
+- **Rule:** Script-enforced ability caps, permanent summon rules, and timed durations must be written in the ability tooltip so players learn limits in game rather than by trial and error.
+- **Why:** Hidden summon caps and permanent lifetimes leave players unable to judge spell value.
+- **Verify:** Checks: `check_ability_script_tooltip`. Known static limit: traces direct ability ID literals, one-hop callees, and named max/cap/limit constants; indirect variable chains require manual review.
+- **Enforcement:** partial
+
+### WC3-EFFECT-CLEANUP: Destroy script-attached effects on every death path
+
+- **Rule:** Effects attached to units via script must be destroyed on every death or end path, never gated behind a killer-ownership filter (for example only when the player lands the killing blow). Clear handle-ID hashtable entries to avoid recycling collisions.
+- **Why:** Filtering cleanup by killer leaves orphaned visual effects attached to corpses after tower, neutral, or poison deaths.
+- **Verify:** Checks: `check_effect_cleanup`. Known static limit: checks assigned/saved effect handles and killer-gated death handlers; arbitrary indirect trigger chains cannot be proven statically.
+- **Enforcement:** partial
+
+### WC3-NAMED-TARGET-IDENTITY: Renamed units and quest targets need distinct identity
+
+- **Rule:** A renamed custom unit or building should differ from its stock base in stats, abilities, model, tint, or scale; quest and finale targets must never be unchanged stock clones behind a story name.
+- **Why:** Story-named bosses or structures that play identically to ordinary stock units undermine payoff and visual clarity.
+- **Verify:** Checks: `check_named_identity`. Renamed stock clone check (WARN for ordinary units, FAIL for quest/finale targets).
+- **Enforcement:** automated
+
+### WC3-ENEMY-ANSWERS: Reachable player answers for every enemy class
+
+- **Rule:** Air, invisible/burrowing, heavily armored, and caster enemies require a reachable counter in the player's starting force, tech tree, hero kit, or shops (FAIL for missing anti-air or detection, WARN for heavy armor or casters).
+- **Why:** Placing air or invisible enemies with no reachable counter forces frustrating attrition or soft-blocks camps.
+- **Verify:** Checks: `check_enemy_answers`. Known static limit: verifies mission-wide type reachability rather than the exact minute a player first enters a camp.
+- **Enforcement:** partial

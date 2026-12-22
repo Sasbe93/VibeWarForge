@@ -125,3 +125,24 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Every mission printed its level cap.
 - **Verify:** Checks: `check_announce`. Announcement check.
 - **Enforcement:** partial
+
+### WC3-ITEM-DROP-USEFULNESS: Usable and varied item drops
+
+- **Rule:** Situational items (reveal items like Dust of Appearance or Gem of True Seeing, Town Portal) must be usable in the mission whether sold, dropped, placed, or granted. Do not repeat the same item across drop tables/loot sources without a justified `DROP_REPEAT_OK <itemId> :: <reason>`.
+- **Why:** Dead drops (reveal items with no invisible enemies) and repeated consumables flatten exploration rewards.
+- **Verify:** Checks: `check_item_usefulness`. Shop and drop usefulness plus duplicate-drop check.
+- **Enforcement:** automated
+
+### WC3-ALTAR-HERO-DEFEAT: Justify hero-death defeat when a revive building exists
+
+- **Rule:** Do not end the mission on hero death while Player 0 owns or receives a hero-reviving altar unless the Design Note states a clear story reason (`HERO_DEFEAT_ALTAR_OK: <reason>`).
+- **Why:** An unusable altar beside a hero-must-survive defeat rule feels broken and deceptive.
+- **Verify:** Checks: `check_hero_revive`. Checks double-revive, duplicate hero ownership, and altar-vs-defeat conflict.
+- **Enforcement:** automated
+
+### WC3-DESIGN-COHERENCE-BRIEF: Explicit systems, rescues, choices and main reserve
+
+- **Rule:** Every Design Note must declare `SYSTEM_VALUE:` (per offered system/key building: decision, benefit, cost of ignoring), `RESCUE_BUDGET:` (count, total value, why that many), `CHOICE_INTEGRITY:` (bypassable? dialogue and quest text agree?), and `MAIN_BASE_RESERVE:` (explicit resource total).
+- **Why:** Unchecked optional systems, excessive free rescues, fake sacrifice choices, and accidental double resources slip past technical checks.
+- **Verify:** Checks: `gate:design_brief`. Enforced by `tools/lib/design_brief.py`.
+- **Enforcement:** automated

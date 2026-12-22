@@ -83,3 +83,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Graves that looked like a graveyard site blocked building.
 - **Verify:** Checks: `check_signal_sites`. Signal site check.
 - **Enforcement:** automated
+
+### WC3-NO-COLOCATED-RESOURCES: No overlapping resource or building placements
+
+- **Rule:** Never place two resource buildings or ordinary buildings at the same coordinates (except an explicit scripted mine replacement after `RemoveUnit`). State the main base's total resource reserve deliberately in `MAIN_BASE_RESERVE:`.
+- **Why:** Stacked gold mines silently double the base reserve and show overlapping models with no design intent.
+- **Verify:** Checks: `check_colocated`. Preplaced and script placement overlap check.
+- **Enforcement:** automated

@@ -31,3 +31,15 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q8 Not tested in game
 > what was only checked statically or in simulation, and what the user should try first
+
+## Q9 Faction and mechanic logic in the story
+> why the faction does what the mechanics demand, and the exact in-game line, quest text or scene where the player learns it
+
+## Q10 Why targets survive, lock, or end the mission
+> why key structures must survive, why any target is invulnerable or locked, and why hero death ends the mission despite any revive building, with the exact in-game place where the player learns each
+
+## Q11 First 60 seconds after each phase transition
+> for every phase transition or completed objective set: what the player sees and hears in the next 60 s (dialogue, timer window, quest update, camera, spawn or ending), proving there is no silent dead pause
+
+## Q12 How non-obvious mechanics are signalled
+> every non-obvious interaction (zone-stay, channelling, escorting, conditional drop or cap) and the concrete in-game effect, progress indicator, tooltip line or spoken hint that teaches it

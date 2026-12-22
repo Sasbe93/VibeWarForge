@@ -82,6 +82,13 @@ Intro lines are voiced through the bottom transmission bar (StorySay). The capta
 - Tone: serious
 - Moments: names the mine, then points the camera at the keep
 
+
+## Design coherence
+SYSTEM_VALUE: none :: the example mission has no optional outpost upgrades or altar system beyond the starting Town Hall
+RESCUE_BUDGET: 0 :: none :: there are no rescuable units in this example mission
+CHOICE_INTEGRITY: none :: linear single-objective mission with no claimed sacrifice or branching twist
+MAIN_BASE_RESERVE: 12500 :: one stock gold mine beside the starting Town Hall, enough to train a small push force without excess hoarding
+
 ## Design Review
 PACING    :: intro, then a short walk around the lake, two camp fights, then the keep; nothing waits in between
 REWARDS   :: no mid-quest gift; the mine is already on the map and the only prize is taking the keep

@@ -109,6 +109,33 @@ PHASES: base, explore, combat, defense, boss
 ## Design Review
 Pacing, rewards, fairness, abilities, fun, verdict (docs/quality-bar.md lists the questions).
 
+## Design coherence (mandatory lines)
+State every offered system, rescue pool, twist/choice, and main-base reserve explicitly. `tools/lib/design_brief.py`
+refuses the map if any line is missing, still holds a placeholder, or lacks concrete words/numbers.
+- Per offered system and key building (e.g. outpost upgrades, altar): what decision it creates, what it concretely gives, and what happens if ignored.
+  SYSTEM_VALUE: <system or key building> :: <decision it creates> :: <concrete benefit> :: <what happens if ignored>
+- Total rescuable units (use 0 if none): count, total resource/army value, and why that many.
+  RESCUE_BUDGET: <total count> :: <total resource/army value> :: <why that many>
+- Per twist or claimed choice (use none with reason if linear): can the player bypass it, is that intended, and do dialogue and quest text agree?
+  CHOICE_INTEGRITY: <choice or twist> :: <bypassable? yes/no and how> :: <intended? do dialogue and quest text agree?>
+- Main-base total resource reserve (deliberate number, not accidental stacked mines).
+  MAIN_BASE_RESERVE: <total gold/resource number> :: <source breakdown and why that number>
+
+Coherence exception/justification lines (only when needed; 4+ concrete words each):
+- `HERO_ARCHETYPE_OK <heroId> :: <reason>` (when a hero intentionally pairs INT/caster traits with a melee attack; that is a WARN, never a FAIL)
+- `HERO_NAME_OK <heroId> :: <reason>` (rare override when a custom hero shares a stock unit name)
+- `ABILITY_TARGET_OK <abilId> :: <reason>` (intentional broader target flags than tooltip wording)
+- `TOOLTIP_CONST_OK <abilId> :: <reason>` (script cap/duration intentionally omitted from tooltip)
+- `EFFECT_CLEANUP_OK <funcOrVar> :: <reason>` (effect intentionally persistent or cleaned by an indirect system)
+- `DROP_REPEAT_OK <itemId> :: <reason>` (intentional repeated item in drop/loot sources)
+- `ENEMY_ANSWER_OK <air|invisible|heavy|caster> :: <reason>` (deliberately unanswerable enemy class)
+- `COLOCATED_OK <x,y> :: <reason>` (intentional overlapping placement at x,y)
+- `HERO_DEFEAT_ALTAR_OK: <reason>` (story reason hero death ends the mission even though a revive building exists)
+- `IDENTITY_OK <unitId> :: <reason>` (renamed unit deliberately keeping stock stats and look)
+- `GATE_SIGNAL_OK <funcOrVar> :: <reason>` (invulnerable target explained elsewhere or intentional)
+- `DEAD_PAUSE_OK <func> :: <reason>` (deliberate silent wait > 20 s after completing an objective)
+- `SIGNAL_OK <func> :: <reason>` (non-obvious zone-stay/channel interaction deliberately unannounced)
+
 ## Delivery gate
 `python3 tools/deliver.py <map>` refuses this note if a required line or section is missing (TARGET_DURATION,
 OBJECTIVE_PATHS, TECH_LEVEL, ## Characters, ## Design Review, REQUIRED_WHY, PHASES or ## Flow), if it is not

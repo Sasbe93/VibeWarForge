@@ -15,3 +15,5 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] The map opens in the World Editor with everything visible.
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
+- [ ] Design-coherence checks pass: hero name/archetype, ability target flags vs tooltips, script caps/lifetimes vs tooltips, effect cleanup, item drop usefulness/variety, enemy answers, co-located placements, altar vs hero defeat, named target identity, unexplained gates/dead pauses, and non-obvious interaction signals.
+- [ ] Self-Review Q9-Q12 are answered from the player's perspective with concrete in-game places, dialogue lines, quest texts, and the first 60 s after each phase transition.

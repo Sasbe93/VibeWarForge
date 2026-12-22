@@ -16,6 +16,10 @@ GOOD = {
  'Q6': 'If the hero Kell dies at (30, 70) the mission ends with defeat text; the Goliath crew is optional; the only Dropship is not needed for any objective, so losing it softlocks nothing.',
  'Q7': 'One exception: SPAWN_SOURCE_OK for "East Pass" because the units arrive by Nydus at (96, 48) which is visible; no metric was raised for a check; dead triggers after 720 s were removed.',
  'Q8': 'Not tested in game: the Nydus arrival timing, voice clip lengths and the AI attack path; checked only in the trigger simulation and static checks; try the east wave at 4:30 first.',
+ 'Q9': 'The faction holds the water pump at (40, 60) because its cooling lines rely on cold runoff; the player hears this in the briefing line at 0:08 and in the quest text for "North Relay".',
+ 'Q10': 'The Command Center at (26, 73) must survive because losing it destroys the uplink; no target is invulnerable after 0:05; hero Kell dying ends the mission as explained in trigger 2 at 0:12.',
+ 'Q11': 'After "North Relay" completes at 3:10, the camera pans for 3 s, a spoken line plays, and a 45 s visible timer window opens immediately; no silent pause longer than 5 s occurs.',
+ 'Q12': 'Holding the relay zone at (40, 60) is non-obvious, so trigger 31 adds a glowing beacon effect, floating progress text every 2 s, and a spoken reminder on first entry to the circle.',
 }
 TITLES = {q: t for q, t, h in SR.QUESTIONS}
 ok = True
@@ -47,5 +51,6 @@ expect('too short', dict(GOOD, Q4='All difficulties are fine.'), 'too short')
 expect('generic answer', dict(GOOD, Q5='Every scripted mechanic was checked carefully and works as intended for every instance in the whole mission, nothing was found that could break, all good and tested thoroughly by me.'), 'generic')
 expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
-expect("copied from another map's self-review", GOOD, 'copies 8 answers', others=True)
+expect('missing Q11', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
+expect("copied from another map's self-review", GOOD, 'copies 12 answers', others=True)
 print('SELFTEST', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

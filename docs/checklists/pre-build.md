@@ -16,3 +16,7 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Difficulty levels are planned with concrete wave sizes per level; the hardest level is winnable.
 - [ ] Things that exist in the world are pre-placed; only arrivals are spawned, from a visible source.
 - [ ] The prompt is logged in the provenance record before the first build.
+- [ ] Design coherence lines are planned in the Design Note: `SYSTEM_VALUE:`, `RESCUE_BUDGET:`, `CHOICE_INTEGRITY:`, and `MAIN_BASE_RESERVE:`.
+- [ ] Every custom hero has a distinct displayed name and an intentional weapon range/type (INT/caster melee heroes warn unless justified with `HERO_ARCHETYPE_OK`).
+- [ ] Enemy classes (air, invisible, heavy armor, casters) have reachable player counters planned before first contact.
+- [ ] Every claimed sacrifice or branching choice is checked for bypasses so dialogue, quest text, and difficulty agree.

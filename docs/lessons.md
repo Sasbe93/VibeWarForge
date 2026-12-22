@@ -133,3 +133,10 @@ that a human playtester rejected.
 - Widening a road or disc can open a bypass around a chokepoint; re-run `check_unintended_routes.py` after any width
   change.
 - After regenerating an image, save previews under a new name: an image viewer or cache can show the old picture.
+
+## Design coherence lessons (post-playtest)
+- Technical passes and zero-FAIL script checks do not guarantee that a mission makes sense to play: verify that hero identity/role, ability target flags, script caps/lifetimes, effect cleanup, drop variety, enemy counters, resource totals, optional systems, claimed choices, and phase transitions all tell one coherent story.
+- Never silently inherit combat role, displayed unit name, or target flags from a base hero or ability; set them explicitly and compare against the player-facing tooltip.
+- An unusual archetype (such as an INT/caster hero with a melee attack) is allowed when intentional — warn and require a Design Note justification rather than forbidding it outright.
+- Clean up script-attached visual effects unconditionally on death/end paths rather than gating cleanup behind killer ownership, and clear handle-ID hashtable entries.
+- Known static limits: effect cleanup across indirect trigger chains, indirect script-constant chains vs tooltips, exact encounter timing for enemy counters, camera framing during invulnerable gates, and heuristic detection of dwell/channel triggers still need human review via Self-Review Q9-Q12 and in-game playtesting.

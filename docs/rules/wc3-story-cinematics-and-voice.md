@@ -125,3 +125,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Implausible captors, props and units slipped through.
 - **Verify:** Checks: `design_review`. Design review section (gate checks presence).
 - **Enforcement:** partial
+
+### WC3-GATES-AND-DEAD-PAUSES: Explain invulnerable gates and avoid silent post-objective waits
+
+- **Rule:** Invulnerable non-critter targets need an in-game explanation (dialogue, quest hint, floating text, ping, or effect). After marking a quest or objective complete, never wait longer than 20 s without player feedback (dialogue, timer dialog, quest update, scene, or ping).
+- **Why:** Unexplained invulnerability reads as a bug; silent long waits after completing visible objectives make players assume the mission stalled.
+- **Verify:** Checks: `check_gates_and_pauses`. Known static limit: checks the setting/completing function and direct variable references, not camera framing or unrelated concurrent triggers.
+- **Enforcement:** partial
+
+### WC3-NONOBVIOUS-SIGNALS: Signal zone-stay, dwell and channel interactions
+
+- **Rule:** Non-obvious mechanics such as remaining inside a zone, standing near captives, or channelling to rescue/capture must show clear in-game feedback (effect, progress indicator, ping, or spoken/text hint).
+- **Why:** Players ignore interactable objectives that give no visible cue that waiting or standing nearby makes progress.
+- **Verify:** Checks: `check_nonobvious_signals`. Known static limit: heuristic trigger detection; also answer Self-Review Q12.
+- **Enforcement:** partial
