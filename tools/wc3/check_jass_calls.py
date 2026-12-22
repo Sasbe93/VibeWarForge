@@ -6,7 +6,7 @@ where a trigger in war3map.wct calls a function present only in a stale war3map.
 (which breaks when the Warcraft III World Editor regenerates war3map.j).
 
 Usage:
-  python3 tools/wc3/check_jass_calls.py MAP.w3x [--headers-dir DIR] [--strict-headers] [--emit-reports]
+  python3 tools/wc3/check_jass_calls.py MAP.w3x [--headers-dir DIR] [--strict-headers] [--strict-wct] [--emit-reports]
   python3 tools/wc3/check_jass_calls.py SCRIPT.j  [--headers-dir DIR] [--strict-headers] [--emit-reports]
 """
 from __future__ import annotations
@@ -284,10 +284,18 @@ def check_jass_sources(
     return fails, warns
 
 
+_WE_GENERATED_SKIP = {
+    "main", "config", "CreateAllUnits", "InitCustomPlayerSlots", "InitCustomTeams",
+    "InitAllyPriorities", "InitGlobals", "InitCustomTriggers", "RunInitializationTriggers",
+    "InitSounds", "CreateRegions", "CreateCameras", "InitUpgrades", "InitTechTree", "CreateAllItems",
+}
+
+
 def check_path(
     path: str,
     headers_dir: str | None = None,
     strict_headers: bool = False,
+    strict_wct: bool = False,
 ) -> tuple[list[str], list[str]]:
     stock_decls, loaded = load_stock_declarations(headers_dir)
     warns: list[str] = []
@@ -301,6 +309,11 @@ def check_path(
 
     if path.lower().endswith(".j"):
         text = open(path, encoding="utf-8", errors="replace").read()
+        decls_n = len(extract_declarations(text))
+        calls_n = len(extract_calls(text))
+        if decls_n == 0 and calls_n == 0:
+            fails.append("jass_empty_script: 0 declarations and 0 calls inspected")
+            return fails, warns
         f2, w2 = check_jass_sources({os.path.basename(path): text}, stock_decls)
         return fails + f2, warns + w2
 
@@ -331,9 +344,40 @@ def check_path(
             f2, w2 = check_jass_sources(sources, stock_decls, header_decls=h_decls, war3map_j_decls=j_decls)
             fails += f2
             warns += w2
+            # Reverse drift check: custom calls/functions present in war3map.j but missing from war3map.wct
+            # (catches stale wtg/wct left behind when an injector edits war3map.j only).
+            if j_text:
+                wct_decls = set(h_decls)
+                for txt in trigs:
+                    wct_decls |= extract_declarations(txt)
+                all_wct_known = set(stock_decls) | wct_decls | _WE_GENERATED_SKIP
+                missing_in_wct = sorted({
+                    name for _, name in extract_calls(j_text)
+                    if name in j_decls and name not in all_wct_known and not name.startswith("InitTrig_")
+                })
+                if missing_in_wct:
+                    sample = ", ".join(missing_in_wct[:8])
+                    extra = f" (+{len(missing_in_wct) - 8} more)" if len(missing_in_wct) > 8 else ""
+                    fails.append(
+                        f"jass_j_wct_drift: war3map.j calls {len(missing_in_wct)} function(s) missing from "
+                        f"war3map.wct (stale wtg/wct; editor regeneration will break compile): {sample}{extra}"
+                    )
             return fails, warns
 
     if j_text:
+        custom_j = [d for d in j_decls if d not in stock_decls and d not in _WE_GENERATED_SKIP and not d.startswith("InitTrig_")]
+        if custom_j:
+            msg = (
+                f"jass_wct_empty: war3map.wct has no custom scripts while war3map.j defines "
+                f"{len(custom_j)} custom function(s) (editor regeneration would drop them)"
+            )
+            if strict_wct:
+                fails.append(msg)
+            else:
+                warns.append(msg)
+        if not j_decls and not extract_calls(j_text):
+            fails.append("jass_empty_script: war3map.j has 0 declarations and 0 calls inspected")
+            return fails, warns
         f2, w2 = check_jass_sources({"war3map.j": j_text}, stock_decls)
         fails += f2
         warns += w2
@@ -347,10 +391,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("target", help="Path to .w3x map or standalone .j script")
     ap.add_argument("--headers-dir", default=None, help="Directory with common.j and Blizzard.j")
     ap.add_argument("--strict-headers", action="store_true", help="FAIL if stock JASS headers are missing")
+    ap.add_argument("--strict-wct", action="store_true", help="FAIL if war3map.wct is empty while war3map.j has custom functions")
     ap.add_argument("--emit-reports", action="store_true", help="Emit sanitized feedback reports on FAIL")
     args = ap.parse_args(argv)
 
-    fails, warns = check_path(args.target, headers_dir=args.headers_dir, strict_headers=args.strict_headers)
+    fails, warns = check_path(args.target, headers_dir=args.headers_dir, strict_headers=args.strict_headers, strict_wct=args.strict_wct)
     for w in warns:
         print("WARN", w)
     for f in fails:

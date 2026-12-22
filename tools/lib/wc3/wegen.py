@@ -11,7 +11,7 @@
 import re, struct
 WE_OWNED={'main','config','CreateAllUnits','InitCustomPlayerSlots','InitCustomTeams','InitAllyPriorities','InitGlobals',
           'InitCustomTriggers','RunInitializationTriggers','InitSounds','CreateRegions','CreateCameras','InitUpgrades','InitTechTree','CreateAllItems'}
-SKIP_MAIN=('SetCameraBounds','SetDayNightModels','NewSoundEnvironment','SetAmbientDaySound','SetAmbientNightSound','SetMapMusic','InitBlizzard')
+SKIP_MAIN=('SetCameraBounds','SetDayNightModels','NewSoundEnvironment','SetAmbientDaySound','SetAmbientNightSound','SetMapMusic','InitBlizzard','InitGlobals','InitCustomTriggers','InitTrig_GS_Mission','GS_BindUnits')
 TOK=re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'|//[^\n]*|[A-Za-z_]\w*|.',re.S)
 def rename(code,m):
     return ''.join(m.get(t,t) if (t[0].isalpha() or t[0]=='_') else t for t in TOK.findall(code))
@@ -44,7 +44,7 @@ def convert(j):
         vars_.append([name,typ,arr,init])
     m={}
     for v in vars_:
-        n=v[0]; nn='udg_'+('U_'+n[8:] if n.startswith('gg_unit_') else n)
+        n=v[0]; nn=n if n.startswith('udg_') else 'udg_'+('U_'+n[8:] if n.startswith('gg_unit_') else n)
         m[n]=nn; v[0]=nn[4:]
     for v in vars_:
         init=rename(v[3],m) if v[3] else ''
@@ -52,7 +52,8 @@ def convert(j):
         if init=='null': init=''
         v[3]=init
     fs=split_funcs(rest)
-    stray=[x for n,x in fs if n is None and x.strip() and not x.strip().startswith('//')]
+    natives=[x.strip() for n,x in fs if n is None and re.match(r'\s*(?:constant\s+)?native\s+\w+\s+takes\b',x)]
+    stray=[x for n,x in fs if n is None and x.strip() and not x.strip().startswith('//') and not re.match(r'\s*(?:constant\s+)?native\s+\w+\s+takes\b',x)]
     assert not stray, stray[:3]
     F={n:x for n,x in fs if n}
     # unit binding from our CreateAllUnits
@@ -77,8 +78,9 @@ def convert(j):
         assert 'u)' not in s.replace(' ','') and not re.search(r'\bu\b',s), 'CreateAllUnits uses local u: '+s
         bind.append(ln)
     bind.append('endfunction')
-    vars_.append(['GS_Bound','group',False,''])
-    hdr=[rename(x,m) for n,x in fs if n not in WE_OWNED]+['\n'.join(bind)]
+    if not any(v[0]=='GS_Bound' for v in vars_): vars_.append(['GS_Bound','group',False,''])
+    _REGEN_SKIP={'GS_Bind','GS_BindUnits','InitTrig_GS_Mission'}
+    hdr=natives+[rename(x,m) for n,x in fs if n and n not in WE_OWNED and n not in _REGEN_SKIP]+['\n'.join(bind)]
     header='\n'.join(hdr)+'\n'
     mb=rename(F['main'],m).split('\n')[1:-1]
     body=[]; locs=[]
@@ -87,6 +89,7 @@ def convert(j):
         if s.startswith('local '): locs.append(ln); continue
         if any(s.startswith('call '+k+'(') for k in SKIP_MAIN): continue
         if s=='call CreateAllUnits()': body.append('    call GS_BindUnits()'); continue
+        if s.startswith('set gg_trg_GS_Mission ='): continue
         body.append(ln)
     trig='\n'.join(['//===========================================================================',
         '// Mission setup (was main). WE creates the preplaced units from war3mapUnits.doo;',
@@ -106,6 +109,7 @@ def convert(j):
     gl=['globals','    // User-defined']
     for n,t,a,init in vars_:
         gl.append('    %s %s udg_%s'%(t,'array' if a else '',n) if a else '    %s udg_%s = %s'%(t,n,(init if init else ('null' if t not in ('integer','real','boolean','string') else {'integer':'0','real':'0','boolean':'false','string':'""'}[t]))))
+    gl=[x for x in gl if not re.match(r'\s*trigger\s+gg_trg_GS_Mission\b',x)]
     gl+=['','    // Generated','    trigger gg_trg_GS_Mission = null','endglobals','',
          'function InitGlobals takes nothing returns nothing','    local integer i = 0']
     for n,t,a,init in vars_:
@@ -116,9 +120,13 @@ def convert(j):
         elif not a and init: gl.append('    set udg_%s = %s'%(n,init))
     gl.append('endfunction')
     cau_we='\n'.join([ln for ln in F.get('CreateAllUnits','').split('\n') if 'CreateUnit(' in ln or 'SetUnitAcquireRange(' in ln or re.match(r'\s*(function|endfunction|local)\b',ln)])
+    # Ensure local unit u is declared when cau_we assigns set u = CreateUnit(...)
+    if 'set u =' in cau_we and not re.search(r'\blocal\s+unit\s+u\b',cau_we):
+        cau_we=cau_we.replace('function CreateAllUnits takes nothing returns nothing','function CreateAllUnits takes nothing returns nothing\n    local unit u = null',1)
     if not cau_we.strip(): cau_we='function CreateAllUnits takes nothing returns nothing\nendfunction'   # units placed in war3mapUnits.doo only
     cau_we=re.sub(r'set gg_unit_\w+ = CreateUnit','set u = CreateUnit',cau_we); cau_we=re.sub(r'gg_unit_\w+','u',cau_we)
-    mlines=[l for l in F['main'].split('\n')[1:-1] if any(l.strip().startswith('call '+k+'(') for k in SKIP_MAIN if k!='InitBlizzard')]
+    _MAIN_CALLS=('SetCameraBounds','SetDayNightModels','NewSoundEnvironment','SetAmbientDaySound','SetAmbientNightSound','SetMapMusic')
+    mlines=[l for l in F['main'].split('\n')[1:-1] if any(l.strip().startswith('call '+k+'(') for k in _MAIN_CALLS)]
     sim='\n'.join(gl)+'\n\n//***** Custom Script Code *****\n'+header+'\n'+cau_we+'\n'+trig+\
         'function InitCustomTriggers takes nothing returns nothing\n    call InitTrig_GS_Mission()\nendfunction\n'+\
         'function main takes nothing returns nothing\n'+'\n'.join(mlines)+'\n    call CreateAllUnits()\n    call InitBlizzard()\n    call InitGlobals()\n    call InitCustomTriggers()\nendfunction\n'+\

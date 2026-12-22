@@ -411,4 +411,8 @@ A chapter AI observation test (`tools/wc3/ai_observation_test.py`) logs build or
 ## Header custom script vs regenerated `war3map.j`
 When the Warcraft III World Editor saves or tests a map, it regenerates `war3map.j` from the trigger data (`war3map.wtg` / `war3map.wct`). Any function called inside a trigger must be declared in the `war3map.wct` header custom script (or stock `common.j` / `Blizzard.j`) with the **exact same case-sensitive name** — a stale declaration left only in `war3map.j` or a lookalike typo (such as capital `I` vs lowercase `l`) compiles nowhere once regenerated.
 
-Enforced by `tools/wc3/check_jass_calls.py` (wired into `tools/wc3/run_all_checks.sh`, with regression fixtures in `tests/fixtures/jass_calls/` and selftest `tools/wc3/selftest_jass_calls.py`).
+Because the editor re-save path regenerates `war3map.j` from `war3map.wtg` / `war3map.wct` plus the header custom script:
+- Any script generator that injects or replaces `war3map.j` (`gen_trigger_test.py`, `race_testmap/injector_template.py`) must drop stale `war3map.wtg` / `war3map.wct` before `write_mpq` so `wegen.convert` regenerates them from the new script.
+- A compile proof must cover the editor re-save path: run both `pjass` on the generated script AND `tools/wc3/check_jass_calls.py` on the final `.w3x` (`--strict-wct` fails whenever `war3map.wct` is missing or empty while `war3map.j` has code). Static checks never prove a map opened cleanly in the World Editor GUI; `GATE_REPORT.json` lists that explicitly under `verification_scope.not_tested_in_game`.
+
+Enforced by `tools/wc3/check_jass_calls.py` (wired into `tools/wc3/run_all_checks.sh`, `race_testmap/gen_testmap.py`, and `mission_testmap/gen_trigger_test.py`, with regression fixtures in `tests/fixtures/jass_calls/` and selftest `tools/wc3/selftest_jass_calls.py`).

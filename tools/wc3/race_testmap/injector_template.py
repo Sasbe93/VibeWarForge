@@ -29,6 +29,9 @@ def main():
     j = j[:i] + pack + '\n' + j[i:]
     j = j.replace('    call InitBlizzard()', '    call InitBlizzard()\n    call %s(%d)' % (REGISTER, a.player - 1), 1)
     files['war3map.j'] = j.encode()
+    # Drop stale editor trigger data so write_mpq regenerates war3map.wtg/wct from the injected script
+    files.pop('war3map.wtg', None)
+    files.pop('war3map.wct', None)
     mpq.write_mpq(a.out, files, prefix=raw[:raw.index(b'MPQ\x1a')])   # keep the HM3W header
     print('injected', REGISTER, 'for player', a.player, '->', a.out)
 

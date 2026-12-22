@@ -16,15 +16,17 @@ This is the ONLY supported way to hand a map, mission or campaign chapter to a u
   - the opening review (tools/wc3/check_opening_review.py --timeline) FAILs; its timeline is packed as
     OPENING_REVIEW.txt - read it as the player before you deliver.
 On success it writes output/delivery/<map>_delivery.zip with the map, the design note, the voice script, the
-PNG previews and GATE_REPORT.json (what ran, the result of every check, the repository commit). Files with SECRET in
-their name are never packed. The gate cannot judge how the map looks or plays: say what was not tested in-game.
+PNG previews, bundled Tests/ (required by default for missions with map-specific triggers unless --no-tests "reason"),
+and GATE_REPORT.json (what ran, the result of every check, verification_scope, test_map_bindings, the repository commit).
+Files with SECRET in their name are never packed. The gate cannot judge how the map looks or plays: say what was not tested in-game.
 
 usage (from the repository root):
   python3 tools/deliver.py output/MyMission.w3x            # campaign mission (gate every chapter of a .w3n)
   python3 tools/deliver.py output/MyMelee.w3x --ranked     # ranked / melee map (no design note needed)
-  options: --note PATH (design note elsewhere), --out DIR, --check-only (run the gate, write no zip)
+  options: --note PATH (design note elsewhere), --out DIR, --check-only (run the gate, write no zip),
+           --no-tests "reason" (explicit opt-out for triggered missions; recorded as unchecked in GATE_REPORT.json)
 """
-import sys, os, re, glob, json, subprocess, tempfile, zipfile, datetime
+import sys, os, re, glob, json, hashlib, subprocess, tempfile, zipfile, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
@@ -135,7 +137,7 @@ def run(cmd, env=None):
     return p.returncode, p.stdout + p.stderr
 
 
-def gate(mp, ranked=False, note=None):
+def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
     rep = {'map': os.path.basename(mp), 'time': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
            'problems': [], 'checks': {}, 'mode': None}
     ext = os.path.splitext(mp)[1].lower()
@@ -198,6 +200,8 @@ def gate(mp, ranked=False, note=None):
                                        'see docs/quality-bar.md, or explain with QUALITY_BAND_OK: <reason>')
         except Exception:
             rep['problems'].append('quality_metrics.py failed: ' + out[-300:])
+    check_test_map_bindings(mp, rep, require_tests=require_tests, no_tests=no_tests)
+    rep['verification_scope'] = build_verification_scope(rep)
     return rep
 
 
@@ -286,33 +290,205 @@ def provenance(mp, rep):
     except Exception as e: rep['provenance_error'] = repr(e)
 
 
+def find_test_maps(mp):
+    """Discover test maps belonging to this mission (sibling *_ChapterTest*.w3x / *_TriggerTest*.w3x / *_AITest*.w3x or Tests/*.w3x)."""
+    d = os.path.dirname(os.path.abspath(mp))
+    base = os.path.splitext(os.path.basename(mp))[0]
+    mp_abs = os.path.abspath(mp)
+    cands = []
+    for pat in (f'{base}*Test*.w3x', '*ChapterTest*.w3x', '*TriggerTest*.w3x', '*AITest*.w3x'):
+        cands += glob.glob(os.path.join(d, pat))
+    tests_dir = os.path.join(d, 'Tests')
+    if os.path.isdir(tests_dir):
+        cands += glob.glob(os.path.join(tests_dir, '*.w3x'))
+    return [f for f in sorted(dict.fromkeys(os.path.abspath(f) for f in cands))
+            if f != mp_abs and 'SECRET' not in os.path.basename(f).upper()]
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+TRIGGER_SIG_RE = re.compile(
+    r'\b(?:CreateQuest|CreateQuestBJ|TriggerRegister\w*|TimerStart|CustomVictoryBJ|CustomDefeatBJ|StorySay|StorySayType|StoryLine|InitTrig_\w+)\b'
+)
+
+
+def has_map_triggers(mp):
+    """Return True when war3map.j inside mp appears to define map-specific triggers."""
+    try:
+        sys.path[:0] = [os.path.join(ROOT, 'tools', 'lib', 'wc3')]
+        from mpqread import MPQ
+        raw = MPQ(open(mp, 'rb').read()).read('war3map.j') or b''
+        j = raw.decode('utf-8', 'replace')
+    except Exception:
+        return False
+    return bool(TRIGGER_SIG_RE.search(j))
+
+
+def check_test_map_bindings(mp, rep, require_tests=None, no_tests=None):
+    """Verify bundled test maps are bound to this mission by SHA-256 fingerprint (not mtime).
+
+    For missions with map-specific triggers, test maps are required by default unless the caller passes
+    an explicit non-empty opt-out reason via no_tests (--no-tests "reason"), which is recorded as an
+    unchecked item in GATE_REPORT.json.
+    """
+    if require_tests is None:
+        require_tests = has_map_triggers(mp)
+    rep['tests_required'] = bool(require_tests)
+    if no_tests is not None:
+        reason = no_tests.strip()
+        if len(reason) < 4:
+            rep['problems'].append('--no-tests requires a concrete reason (at least 4 characters)')
+        else:
+            rep['tests_opt_out_reason'] = reason
+            rep.setdefault('unchecked_items', []).append(
+                f'test maps skipped (--no-tests): {reason}'
+            )
+            rep.setdefault('warnings', []).append(
+                f'test maps opted out (--no-tests): {reason}'
+            )
+    tmaps = find_test_maps(mp)
+    rep['test_maps'] = [os.path.basename(t) for t in tmaps]
+    if not tmaps:
+        msg = (
+            'no chapter/trigger/AI test map found next to mission or in Tests/ '
+            '(generate via gen_trigger_test.py and bundle inside Tests/ in the single delivery ZIP, '
+            'or pass --no-tests "reason" to record an explicit opt-out)'
+        )
+        if require_tests and not rep.get('tests_opt_out_reason'):
+            rep['problems'].append(msg)
+        elif not rep.get('tests_opt_out_reason'):
+            rep.setdefault('warnings', []).append(msg)
+        return
+    src_hash = sha256_file(mp)
+    rep['mission_sha256'] = src_hash
+    try:
+        sys.path[:0] = [os.path.join(ROOT, 'tools', 'lib', 'wc3')]
+        from mpqread import MPQ
+    except Exception:
+        MPQ = None
+    bindings = []
+    for tm in tmaps:
+        meta = None
+        if MPQ is not None:
+            try:
+                raw = MPQ(open(tm, 'rb').read()).read('war3mapImported\\vwf_test_meta.json')
+                if raw: meta = json.loads(raw.decode('utf-8', 'replace'))
+            except Exception:
+                meta = None
+        entry = {'file': os.path.basename(tm), 'sha256': sha256_file(tm)}
+        if meta and meta.get('source_sha256'):
+            entry['source_sha256'] = meta['source_sha256']
+            if meta['source_sha256'] != src_hash:
+                rep['problems'].append(
+                    f'stale test map {os.path.basename(tm)}: built from mission SHA-256 '
+                    f'{meta["source_sha256"][:12]} != current {src_hash[:12]} (regenerate test map)'
+                )
+        else:
+            rep.setdefault('warnings', []).append(
+                f'test map {os.path.basename(tm)} has no source SHA-256 fingerprint (regenerate with updated gen_trigger_test.py)'
+            )
+        bindings.append(entry)
+    rep['test_map_bindings'] = bindings
+
+
+def verify_zip(zp, expected_entries):
+    """Re-open the delivery ZIP and verify CRC integrity, presence, sizes, and no SECRET leaks."""
+    problems = []
+    if not os.path.isfile(zp):
+        return [f'delivery zip missing: {zp}']
+    with zipfile.ZipFile(zp, 'r') as z:
+        bad = z.testzip()
+        if bad is not None:
+            problems.append(f'delivery zip corrupt entry: {bad}')
+        names = set(z.namelist())
+        for n in names:
+            if 'SECRET' in n.upper():
+                problems.append(f'SECRET file leaked into delivery zip: {n}')
+        for arcname, expected_size in expected_entries.items():
+            if arcname not in names:
+                problems.append(f'delivery zip missing expected entry: {arcname}')
+            elif expected_size is not None:
+                info = z.getinfo(arcname)
+                if info.file_size != expected_size:
+                    problems.append(f'delivery zip size mismatch for {arcname}: {info.file_size} != {expected_size}')
+    return problems
+
+
+def build_verification_scope(rep):
+    """Clearly distinguish static checks, simulated generation checks, and what was NOT tested in-game."""
+    sim = [k for k in rep.get('checks', {}) if k in ('trigger_test_gen',)]
+    static = sorted(k for k in rep.get('checks', {}) if k not in sim)
+    return {
+        'static_checks': static,
+        'simulated_checks': sim,
+        'not_tested_in_game': [
+            'actual Warcraft III map launch and gameplay flow',
+            'World Editor GUI re-save (only simulated via wegen/check_jass_calls)',
+            'pacing, balance, difficulty feel, and fun',
+            'in-game audio playback, timing, and visual polish',
+        ],
+    }
+
+
 def package(mp, rep, outdir):
     d = os.path.dirname(os.path.abspath(mp)); base = os.path.splitext(os.path.basename(mp))[0]
     files = [mp]
     for pat in ('Design_Note*.md', 'Self_Review*.md', 'Voice_Script*.md', 'Campaign_Outline*.md', base + '*.png'):
         files += glob.glob(os.path.join(d, pat))
     files = [f for f in dict.fromkeys(os.path.abspath(f) for f in files) if 'SECRET' not in os.path.basename(f).upper()]
+    tmaps = find_test_maps(mp)
+    rep['verification_scope'] = build_verification_scope(rep)
     os.makedirs(outdir, exist_ok=True)
     zp = os.path.join(outdir, base + '_delivery.zip')
+    expected = {}
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in files: z.write(f, os.path.join(base, os.path.basename(f)))
-        if rep.get('opening_review'): z.writestr(os.path.join(base, 'OPENING_REVIEW.txt'), rep['opening_review'])
-        z.writestr(os.path.join(base, 'GATE_REPORT.json'), json.dumps(rep, indent=1))
-    return zp, files
+        for f in files:
+            arc = os.path.join(base, os.path.basename(f))
+            z.write(f, arc)
+            expected[arc] = os.path.getsize(f)
+        for tm in tmaps:
+            arc = os.path.join(base, 'Tests', os.path.basename(tm))
+            z.write(tm, arc)
+            expected[arc] = os.path.getsize(tm)
+        if rep.get('opening_review'):
+            arc = os.path.join(base, 'OPENING_REVIEW.txt')
+            raw = rep['opening_review'].encode('utf-8')
+            z.writestr(arc, raw)
+            expected[arc] = len(raw)
+        arc = os.path.join(base, 'GATE_REPORT.json')
+        raw = json.dumps(rep, indent=1).encode('utf-8')
+        z.writestr(arc, raw)
+        expected[arc] = len(raw)
+    vprobs = verify_zip(zp, expected)
+    if vprobs:
+        raise RuntimeError('ZIP verification failed: ' + '; '.join(vprobs))
+    return zp, files + tmaps
 
 
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'): print(__doc__); sys.exit(2)
-    note = None; outdir = os.path.join(ROOT, 'output', 'delivery')
+    note = None; outdir = os.path.join(ROOT, 'output', 'delivery'); no_tests = None
     if '--note' in a: i = a.index('--note'); note = a[i + 1]; del a[i:i + 2]
     if '--out' in a: i = a.index('--out'); outdir = a[i + 1]; del a[i:i + 2]
+    if '--no-tests' in a:
+        i = a.index('--no-tests')
+        if i + 1 >= len(a) or a[i + 1].startswith('--'):
+            print('REFUSED: --no-tests requires a reason string'); sys.exit(2)
+        no_tests = a[i + 1]; del a[i:i + 2]
     ranked = '--ranked' in a; check_only = '--check-only' in a
+    require_tests = True if '--require-tests' in a else None
     maps = [x for x in a if not x.startswith('--')]
     rc = 0
     for mp in maps:
         if not os.path.isfile(mp): print(f'REFUSED {mp}: file not found'); rc = 1; continue
-        rep = gate(mp, ranked, note)
+        rep = gate(mp, ranked, note, no_tests=no_tests, require_tests=require_tests)
         rep['verdict'] = 'PASS' if not rep['problems'] else 'REFUSED'
         print(f'### {mp}')
         for p in rep['problems']: print('  FAIL', p)
@@ -325,7 +501,11 @@ def main():
             rc = 1; continue
         if check_only:
             print('RESULT deliver: PASS (check only, nothing packed)'); continue
-        zp, files = package(mp, rep, outdir)
+        try:
+            zp, files = package(mp, rep, outdir)
+        except Exception as e:
+            print(f'RESULT deliver: REFUSED (ZIP verification failed: {e})')
+            rc = 1; continue
         print(f'RESULT deliver: PASS -> {os.path.relpath(zp, ROOT)} ({len(files)} files + GATE_REPORT.json)')
         print('  Read OPENING_REVIEW.txt in the ZIP as the player (first minutes: order of intro, quests, dialogue, attacks).')
         print('  Tell the user what was NOT tested in-game (the checks are static or simulated).')

@@ -60,8 +60,8 @@ The generator also cannot prove that a gate's hint comes before the gate (see `c
 
 ## Workflow (required step)
 Before delivering a mission or campaign, the agent **offers** this trigger test map as part of the "ask the user how new content gets tested" step in `wc3-campaign-design.md`. If the user accepts, the agent:
-1. builds both variants from the finished `.w3x`;
-2. zips them together with the unit test into ONE `<Mission>_Tests.zip` (folder `<Mission>_Tests/`) with short READMEs;
+1. builds both variants from the finished `.w3x` (embedding `war3mapImported\vwf_test_meta.json` with the mission SHA-256 fingerprint);
+2. places them inside `Tests/` next to the mission so `tools/deliver.py` packs the mission AND its test maps into ONE `<Mission>_delivery.zip` (required by default for missions with map-specific triggers unless `--no-tests "reason"` is explicitly passed and recorded in `GATE_REPORT.json`);
 3. reads the `results.txt` files the user sends back before delivery.
 
 The test map itself is never delivered as the mission.
@@ -229,10 +229,22 @@ boss release). `TT_KillMechanicUnits` may be called by the drive; a second call 
 `--unit-covered PREFIX` (e.g. `FF_`): timer callbacks with that prefix belong to hero abilities the unit test casts; when they
 did not fire in the chapter test they are logged as "covered by the unit test", not WATCH.
 
-## One tests zip
-All test maps of a mission (unit test, chapter test main run, chapter test defeat run) are delivered in ONE zip
-`<Mission>_Tests.zip` with the folder `<Mission>_Tests/` (maps, README.txt, README_UnitTest.txt, README_TriggerTest.txt,
-unit test design note, imports_credits.json).
+## One delivery zip (with `Tests/`)
+All test maps of a mission (unit test, chapter test main run, chapter test defeat run) belong inside `Tests/` inside the
+SAME single delivery ZIP `<Mission>_delivery.zip` built by `tools/deliver.py` — do not split a delivery into a separate
+`<Mission>_Tests.zip`. `tools/deliver.py` re-opens the ZIP after writing to verify CRC integrity, entry presence, file
+sizes, and SHA-256 fingerprint binding (`war3mapImported\vwf_test_meta.json`). For missions with map-specific triggers,
+test maps are required by default; `--no-tests "reason"` is the explicit opt-out and records an unchecked item in
+`GATE_REPORT.json`.
+
+## Known limitations (reported honestly, not solved)
+These gaps remain open in the current forge and are reported as `WATCH` or explicit unchecked scope rather than `PASS`:
+- **Boost/mux side effects and fast-forward generations:** a full phase model in the test harness would be needed to isolate every side effect caused by periodic timer boosting, probe multiplexing, and multi-generation fast-forward expirations.
+- **Conditional victory/defeat classification:** `gen_trigger_test.py` follows `TriggerExecute` and `TimerStart`, but array-indexed targets and `else`-branch defeats can still be misclassified.
+- **Non-re-entrant singleton state:** the test harness library (`TT_*`) keeps global singleton state and is not re-entrant across nested callbacks.
+- **Rule traceability checks mention, not reachability:** `tools/check_rule_traceability.py` verifies that each rule id is referenced by a check or marked manual, not that every code path is reachable at runtime.
+- **Multi-step quest stage drives:** `tools/wc3/check_quest_stage_drive.py` emits counted `WATCH` findings when a multi-step/capture/hold quest lacks a `.ttdrive.j` stage drive or names unclear completion conditions.
+- **Shared phase/choice groups:** `tools/wc3/check_phase_groups.py` emits heuristic `WATCH` findings when a choice or phase function resolves via a raid group or spawn cap also used elsewhere.
 
 ## Side quest defenders (runtime step)
 `gen_trigger_test.py` adds `TT_SideQuests` (3 s after the start, after the difficulty has been applied): for every side quest found by `check_sidequest_challenge.analyse()` it counts the living non-structure defenders (quest guard groups plus hostile units within 900 of the quest target) and their max HP, and logs `OK/FAIL sidequest_challenge <title>: n defenders, hp HP at difficulty d` against the thresholds for that difficulty. Run the test once per difficulty (`--difficulty 1`, `--difficulty 2`).

@@ -64,8 +64,39 @@ def pick_type(gender='male',kind=''):
     if g=='male' and any(x in k for x in ('gruff','dwarf','orc','soldier')): return 'male_gruff'
     if g=='male' and 'noble' in k: return 'male_noble'
     return g
-SPECS={'StorySay':(1,2,3,4),'StorySayType':(3,4,5,6),'StoryLine':(1,2,3,4),
+_SPECS_FALLBACK={'StorySay':(1,2,3,4),'StorySayType':(2,3,4,5),'StoryLine':(1,2,3,4),
        'TransmissionFromUnitWithNameBJ':(2,4,3,6),'TransmissionFromUnitTypeWithNameBJ':(3,6,5,8)}
+def _param_spec(params_str):
+    P=[(x.strip().split()[0], x.strip().split()[-1]) for x in params_str.split(',') if x.strip() and x.strip()!='nothing']
+    def find_idx(typ, names):
+        for i,(t,n) in enumerate(P):
+            if t==typ and n.lower() in names: return i
+        return None
+    snd_i=find_idx('sound',('snd','soundhandle','s'))
+    dur_i=find_idx('real',('dur','timeval','duration','d'))
+    name_i=find_idx('string',('unitname','name','speaker'))
+    msg_i=find_idx('string',('message','text','msg'))
+    if None in (name_i,msg_i,snd_i,dur_i): return None
+    return (name_i,msg_i,snd_i,dur_i)
+def derive_specs(extra_jass=''):
+    """Derive dialogue function parameter indices directly from jass_story.j and Blizzard.j."""
+    specs=dict(_SPECS_FALLBACK)
+    here=os.path.dirname(os.path.abspath(__file__))
+    root=os.path.abspath(os.path.join(here,'..','..'))
+    hdr=os.environ.get('JASS_HEADERS') or os.path.join(root,'external','jass')
+    sources=[]
+    for cand in (os.path.join(here,'jass_story.j'),os.path.join(hdr,'Blizzard.j')):
+        if os.path.isfile(cand): sources.append(open(cand,encoding='utf-8',errors='replace').read())
+    if extra_jass: sources.append(extra_jass)
+    targets=set(_SPECS_FALLBACK)
+    for text in sources:
+        for m in re.finditer(r'(?m)^\s*function\s+(\w+)\s+takes\s+([^\n]*?)\s+returns\s+\w+',text):
+            fn,ps=m.groups()
+            if fn in targets:
+                sp=_param_spec(ps)
+                if sp is not None: specs[fn]=sp
+    return specs
+SPECS=derive_specs()
 def split_args(s):
     out=[];d=0;q=False;cur=''
     for i,ch in enumerate(s):

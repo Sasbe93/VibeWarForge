@@ -18,6 +18,16 @@ def check(J):
         need = ['function TT_Watchdog', 'function TT_Stage', 'function TT_EndRun', 'TimerStart(CreateTimer(), 1.0, true, function TT_Watchdog)', 'STALLED at step', 'NOT RUN', 'RUN ABORTED']
         bad += ['missing ' + n for n in need if n not in J]
         if 'EndGame(true)' not in fn(J, 'TT_EndRun'): bad.append('TT_EndRun does not end the game')
+        wd = fn(J, 'TT_Watchdog')
+        if wd:
+            m_set = re.search(r'set\s+(?:udg_)?gTTStalled\s*=\s*true', wd)
+            m_sum = re.search(r'SUMMARY OK', wd)
+            if not m_sum:
+                bad.append('TT_Watchdog does not write a SUMMARY line on stall')
+            elif m_set and m_sum.start() > m_set.start():
+                between = wd[m_set.end():m_sum.start()]
+                if re.search(r'\bif\s+(?:udg_)?gTTStalled\s+then\s*\n\s*return\b', between):
+                    bad.append('TT_Watchdog returns early on gTTStalled before writing SUMMARY/ending run (dead code)')
         v = fn(J, 'TT_Visit')
         if 'TT_Stage(' not in v: bad.append('TT_Visit does not announce its test (TT_Stage)')
         if 'TT_WaitScenes(90' in v: bad.append('TT_Visit waits up to 90 s per tick for scenes (stall)')
@@ -25,7 +35,7 @@ def check(J):
             if J.count('TT_Stage(') < 4: bad.append('too few TT_Stage phases')
         ts = fn(J, 'TT_TimerStart')
         if ts and re.search(r'if p then\s*(//[^\n]*\n\s*)?call TimerStart\(t, RMaxBJ', ts): bad.append('periodic mission timers are scaled (stall)')
-        if 'if gTTStalled then' not in fn(J, 'TT_Res'): bad.append('TT_Res still counts after a stall')
+        if not re.search(r'if\s+(?:udg_)?gTTStalled\s+then', fn(J, 'TT_Res')): bad.append('TT_Res still counts after a stall')
         # parallelism (gates + multiplexed probe) must be wired and stall-safe
         if 'call TT_GateBatch()' not in fn(J, 'TT_Run'): bad.append('TT_Run does not run the parallel gate batch')
         if re.search(r'set gTTMuxable\[\d+\] = true', J):
@@ -38,11 +48,11 @@ def check(J):
         if re.search(r'(?<![\w.])ResumeTimer\(', raw): bad.append('ResumeTimer not hooked (periodic tick would silently die)')
         if 'ACtc' in J and '"thunderclap"' in J and 'creepthunderclap' not in J: bad.append('ACtc gate cast with order thunderclap (needs creepthunderclap)')
         # no periodic chat spam; minimap covered while spoilers are protected
-        if re.search(r'TT_ShowStatus|Display\w*Text', fn(J, 'TT_Counter') + fn(J, 'TT_Black') + fn(J, 'TT_Watchdog').split('set gTTStalled = true')[0]): bad.append('status printed from a periodic timer (chat spam)')
+        if re.search(r'TT_ShowStatus|Display\w*Text', fn(J, 'TT_Counter') + fn(J, 'TT_Black') + re.split(r'set\s+(?:udg_)?gTTStalled\s*=\s*true', fn(J, 'TT_Watchdog'))[0]): bad.append('status printed from a periodic timer (chat spam)')
         if 'Minimap-Unknown.blp' not in fn(J, 'TT_MiniCover') or 'call TT_MiniCover(false)' not in fn(J, 'TT_Chat'): bad.append('minimap not covered/restored for spoiler protection')
         # fail fast - no single test may idle longer than a small cap; per-test durations in results; spoiler-on view
         def const(n):
-            m = re.search(r'constant (?:real|integer) %s = ([\d.]+)' % n, J); return float(m.group(1)) if m else None
+            m = re.search(r'(?:constant\s+)?(?:real|integer)\s+(?:udg_)?%s\s*=\s*([\d.]+)' % n, J); return float(m.group(1)) if m else None
         caps = {'TT_FAILFAST': 3.0, 'TT_MUXMAX': 4.0, 'TT_HOLDMAX': 10.0, 'TT_SCENEMAX': 10.0, 'TT_TESTCAP': 10.0}   # no test step waits longer than 10 s
         for n, c in caps.items():
             v = const(n)
@@ -50,7 +60,7 @@ def check(J):
         r = fn(J, 'TT_Run') + (fn(J, 'TT_TargetPass') or '')   # the target pass may live in its own function
         if 'pass > 3' in r or 'TT_W2 * (pass' in r: bad.append('sequential passes still retry with growing waits (idle)')
         if 'NOT RUN, precondition' not in r: bad.append('false preconditions are not skipped as NOT RUN')
-        if 'gTTBoost = TT_HOLDBOOST' not in r: bad.append('hold zone waits instead of speeding up the mission tick')
+        if not re.search(r'(?:udg_)?gTTBoost\s*=\s*(?:udg_)?TT_HOLDBOOST', r): bad.append('hold zone waits instead of speeding up the mission tick')
         if re.search(r'TriggerSleepAction\(3\.0\)|TT_WaitScenes\(90', J): bad.append('death test sleeps 3 s / waits 90 s for scenes')
         if 'gTTDur' not in fn(J, 'TT_Res'): bad.append('results lack per-test durations')
         if 'Testing:' not in fn(J, 'TT_Announce') or 'PanCameraTo' not in fn(J, 'TT_Announce') or 'call TT_Announce(' not in fn(J, 'TT_Visit'): bad.append('spoiler-on view does not announce/show the test')
@@ -59,7 +69,7 @@ def check(J):
         st = fn(J, 'TT_Start')
         if not re.search(r'TriggerRegisterPlayerEvent\(\w+, Player\(0\), EVENT_PLAYER_END_CINEMATIC\)', st) or 'function TT_EscSkip' not in st: bad.append('test map does not register ESC scene skip')
         rc = fn(J, 'TT_SceneRecover')
-        for n in ('EndCinematicScene()', 'CinematicModeBJ(false', 'CinematicFadeBJ(bj_CINEFADETYPE_FADEIN', 'EnableUserControl(true)', 'set gTTCine = false'):
+        for n in ('EndCinematicScene()', 'CinematicModeBJ(false', 'CinematicFadeBJ(bj_CINEFADETYPE_FADEIN', 'EnableUserControl(true)', 'gTTCine = false'):
             if n not in rc: bad.append('TT_SceneRecover lacks %s' % n)
         if 'TT_SceneRecover' not in fn(J, 'TT_WaitScenes'): bad.append('scene budget does not end the scene (every later test waits again)')
         if 'TT_SceneRecoverLater' not in fn(J, 'TT_EscSkip') + fn(J, 'TT_Victory'): bad.append('no recovery after ESC / intercepted victory outro')

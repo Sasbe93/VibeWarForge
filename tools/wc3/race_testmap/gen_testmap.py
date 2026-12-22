@@ -283,5 +283,7 @@ endfunction
     print(ge.stdout.strip())   # testmap_no_instant_end: a test map must never end at start
     sw=subprocess.run([sys.executable,os.path.join(HERE,'..','check_stall_watchdog.py'),a.out],capture_output=True,text=True)
     print(sw.stdout.strip())   # per-lane + global stall watchdog must be in every race test map
-    sys.exit(pj.returncode or ge.returncode or sw.returncode)
+    jc=subprocess.run([sys.executable,os.path.join(HERE,'..','check_jass_calls.py'),a.out],capture_output=True,text=True)
+    print(jc.stdout.strip())   # verify war3map.wct/wtg stay in sync with injected war3map.j (editor re-save safety)
+    sys.exit(pj.returncode or ge.returncode or sw.returncode or jc.returncode)
 if __name__=='__main__': main()

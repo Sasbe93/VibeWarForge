@@ -86,12 +86,14 @@ endfunction
 // Opt-out: WORKERS_IDLE_OK :: <reason> in the design note; the builder then sets gStoryWorkersAuto = false.
 function Story_WkMineEnum takes nothing returns nothing
     local unit m = GetEnumUnit()
+    local player op = GetOwningPlayer(m)
     local real dx = GetUnitX(m) - gStoryWkX
     local real dy = GetUnitY(m) - gStoryWkY
-    if GetResourceAmount(m) > 0 and dx * dx + dy * dy < gStoryWkD then
+    if (op == GetOwningPlayer(gStoryWkU) or op == Player(PLAYER_NEUTRAL_PASSIVE)) and GetResourceAmount(m) > 0 and dx * dx + dy * dy < gStoryWkD then
         set gStoryWkD = dx * dx + dy * dy
         set gStoryWkMine = m
     endif
+    set op = null
     set m = null
 endfunction
 function Story_WkTreeEnum takes nothing returns nothing
@@ -118,6 +120,7 @@ function Story_WkTree takes unit u returns boolean
 endfunction
 function Story_WkMine takes unit u returns unit
     local group g = CreateGroup()
+    set gStoryWkU = u
     set gStoryWkMine = null
     set gStoryWkX = GetUnitX(u)
     set gStoryWkY = GetUnitY(u)
@@ -134,7 +137,17 @@ function StoryWorkersStart takes player p returns nothing
     local unit m
     local integer gold = 0
     local integer lumberOnly = 0
+    local boolean hasLumberDrop = false
     set gStoryWorkersDone = true
+    call GroupEnumUnitsOfPlayer(g, p, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if IsUnitAliveBJ(u) and IsUnitType(u, UNIT_TYPE_STRUCTURE) and (GetUnitAbilityLevel(u, 'Argl') > 0 or GetUnitAbilityLevel(u, 'Arlm') > 0) then
+            set hasLumberDrop = true
+        endif
+    endloop
     call GroupEnumUnitsOfPlayer(g, p, null)
     loop
         set u = FirstOfGroup(g)
@@ -145,10 +158,10 @@ function StoryWorkersStart takes player p returns nothing
                 set m = Story_WkMine(u)
                 if gold < 5 and m != null and IssueTargetOrder(u, "harvest", m) then
                     set gold = gold + 1
-                else
+                elseif hasLumberDrop then
                     call Story_WkTree(u)
                 endif
-            elseif lumberOnly < 2 and (GetUnitAbilityLevel(u, 'Ahrl') > 0 or GetUnitAbilityLevel(u, 'Ahr2') > 0 or GetUnitAbilityLevel(u, 'Ahr3') > 0) then
+            elseif hasLumberDrop and lumberOnly < 2 and (GetUnitAbilityLevel(u, 'Ahrl') > 0 or GetUnitAbilityLevel(u, 'Ahr2') > 0 or GetUnitAbilityLevel(u, 'Ahr3') > 0) then
                 if Story_WkTree(u) then
                     set lumberOnly = lumberOnly + 1
                 endif

@@ -57,7 +57,7 @@ UNTESTABLE = {'EVENT_PLAYER_CHAT': 'chat command', 'TriggerRegisterPlayerChatEve
               'EVENT_PLAYER_UNIT_CONSTRUCT_FINISH': 'construction', 'EVENT_PLAYER_UNIT_RESEARCH_FINISH': 'research',
               'EVENT_PLAYER_HERO_LEVEL': 'hero level-up', 'EVENT_PLAYER_UNIT_ISSUED_ORDER': 'player orders',
               'EVENT_PLAYER_END_CINEMATIC': 'ESC skip (needs a key press)', 'TriggerRegisterTrackableHitEvent': 'trackable click'}
-HOOKS = {'TriggerSleepAction': 'TT_Sleep', 'PolledWait': 'TT_Sleep', 'TimerStart': 'TT_TimerStart', 'ResumeTimer': 'TT_ResumeTimer', 'CustomVictoryBJ': 'TT_Victory', 'CustomDefeatBJ': 'TT_Defeat', 'EndGame': 'TT_EndGame',
+HOOKS = {'TriggerSleepAction': 'TT_Sleep', 'PolledWait': 'TT_Sleep', 'TimerStart': 'TT_TimerStart', 'ResumeTimer': 'TT_ResumeTimer', 'PauseTimer': 'TT_PauseTimer', 'CustomVictoryBJ': 'TT_Victory', 'CustomDefeatBJ': 'TT_Defeat', 'EndGame': 'TT_EndGame',
          'RemovePlayer': 'TT_RemovePlayer', 'QuestSetTitle': 'TT_QuestSetTitle', 'CreateQuestBJ': 'TT_CreateQuestBJ',
          'QuestSetDiscovered': 'TT_QuestSetDiscovered', 'QuestSetCompleted': 'TT_QuestSetCompleted', 'QuestSetFailed': 'TT_QuestSetFailed',
          'QuestItemSetCompleted': 'TT_QuestItemSetCompleted', 'CinematicModeBJ': 'TT_CineMode', 'CreateUnit': 'TT_CreateUnit',
@@ -90,6 +90,10 @@ def reaches(text, target, FB, seen=None):
     calls = re.findall(r'\bcall\s+(\w+)\s*\(', text) + re.findall(r'ExecuteFunc\(\s*"(\w+)"', text)
     J = FB.get('__J__', '')
     for tv in re.findall(r'TriggerExecute\(\s*(\w+)\s*\)', text):   # TriggerExecute(gTrigEnd) -> its action functions
+        calls += re.findall(r'TriggerAddAction\(\s*%s\s*,\s*function\s+(\w+)\s*\)' % re.escape(tv), J)
+    # Also follow delayed timers started from this block (TimerStart(..., function Cb))
+    calls += re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', text)
+    for tv in re.findall(r'TriggerRegisterTimerEvent(?:Periodic)?\(\s*(\w+)\s*,', text):
         calls += re.findall(r'TriggerAddAction\(\s*%s\s*,\s*function\s+(\w+)\s*\)' % re.escape(tv), J)
     for c in set(calls):
         if c in seen or c not in FB: continue
@@ -166,21 +170,53 @@ def analyse(J, w3a=None):
                     rm = re.match(r'\s*<\s*([\d.]+)', cond[e + 1:])
                     if len(a4) == 4 and rm: kind = 'gate'; xy = a4[2:]; rad = float(rm.group(1))
             if not kind: continue
-            terms = [t.strip() for t in re.split(r'\band\b', cond)]
-            guards = [t[4:].strip() for t in terms if t.startswith('not ') and '(' not in t]
-            pre = [t for t in terms if not t.startswith('not ') and '(' not in t and t]
+            # Parenthesis-aware split on top-level 'and' so function calls/grouped expressions are not mangled or dropped
+            terms = []
+            _d = 0; _cur = ''; _i = 0; _in_q = False
+            while _i < len(cond):
+                _ch = cond[_i]
+                if _in_q:
+                    _cur += _ch
+                    if _ch == '"' and (_i == 0 or cond[_i - 1] != '\\'): _in_q = False
+                    _i += 1; continue
+                if _ch == '"': _in_q = True; _cur += _ch; _i += 1; continue
+                if _ch in '([': _d += 1
+                elif _ch in ')]': _d = max(0, _d - 1)
+                if (_d == 0 and cond[_i:_i + 5] == ' and ') or (_d == 0 and _i > 0 and cond[_i - 1] in ' )' and cond[_i:_i + 4] == 'and '):
+                    if _cur.strip(): terms.append(_cur.strip())
+                    _cur = ''; _i += 5 if cond[_i:_i + 5] == ' and ' else 4; continue
+                _cur += _ch; _i += 1
+            if _cur.strip(): terms.append(_cur.strip())
+            guards = []
+            pre = []
+            guards_unparsed = []
+            pre_unparsed = []
+            for t in terms:
+                if t.startswith('not '):
+                    inner_t = t[4:].strip()
+                    if '(' not in inner_t:
+                        guards.append(inner_t)
+                    else:
+                        guards_unparsed.append(inner_t)
+                elif '(' not in t and t:
+                    pre.append(t)
+                elif t and not re.search(r'\b%s\b' % re.escape(dm.group(1) if dm else '__NONE__'), t):
+                    pre_unparsed.append(t)
             blk = block_body(body, m.start())
             acc = re.findall(r'set\s+(\w+)\s*=\s*.*\b\1\b', blk); acc = [v for v in acc if v in G]
             lb = loops(body, m.start()); var = next((v for v in lb if re.search(r'\[%s\]' % v, ','.join(xy))), None)
             for k in (range(0, lb[var] + 1) if var else [None]):
                 sub = (lambda s: re.sub(r'\[%s\]' % var, '[%d]' % k, s)) if var else (lambda s: s)
                 t = dict(kind=kind, fn=name, x=sub(xy[0]), y=sub(xy[1]), r=rad, guards=[sub(g) for g in guards], pre=[sub(p) for p in pre],
-                         hold=bool(acc and not guards and kind == 'prox'), acc=acc, inst=k)
+                         guards_unparsed=[sub(g) for g in guards_unparsed], pre_unparsed=[sub(p) for p in pre_unparsed],
+                         hold=bool(acc and not guards and not guards_unparsed and kind == 'prox'), acc=acc, inst=k)
                 if kind == 'gate':
                     base, mods = abil_base.get(spell.group(1), (spell.group(1), {}))
                     o = ORDERS.get(base)
                     if base == 'ANcl' and 'Ncl6' in mods: o = (list(mods['Ncl6'].values())[0], 'imm')
                     t.update(abil=spell.group(1), base=base, order=o[0] if o else None, otype=o[1] if o else None)
+                if (t.get('guards_unparsed') or t.get('pre_unparsed')) and kind == 'prox':
+                    A['notes'].append('complex guard/precondition in %s not statically evaluable: guards=%s pre=%s' % (name, t.get('guards_unparsed'), t.get('pre_unparsed')))
                 if not t['guards'] and not t['hold'] and kind == 'prox':
                     # observable effect - the zone sets a local flag that the callback copies into a global
                     # (e.g. 'set safe = true' ... 'set gSafe = safe'): that global must be true while the probe stands there
@@ -253,7 +289,28 @@ def analyse(J, w3a=None):
             blk = block_body(body, c.start())
             # a death is a defeat only if its block really reaches CustomDefeatBJ (directly or through a wrapper);
             # the probe hero is no longer assumed to be a defeat (revivable heroes: killing it never ended the run)
-            k = 'victory' if reaches(blk, 'CustomVictoryBJ', FB) else 'defeat' if reaches(blk, 'CustomDefeatBJ', FB) else 'mechanic'
+            r_vic = reaches(blk, 'CustomVictoryBJ', FB)
+            r_def = reaches(blk, 'CustomDefeatBJ', FB)
+            _else_def = False
+            if r_vic and not r_def:
+                _em = re.search(r'^\s*else\s*$', body[c.end():], re.M)
+                if _em:
+                    _eb = block_body(body, c.end() + _em.start())
+                    if reaches(_eb, 'CustomDefeatBJ', FB):
+                        _else_def = True
+            if r_vic and r_def:
+                A['notes'].append('death of %s can reach BOTH victory and defeat (conditional target): NOT blindly killed in main run' % g)
+                A['untestable'].append('conditional victory/defeat target %s in %s' % (g, m.group(2)))
+                continue
+            elif r_vic and _else_def:
+                A['notes'].append('death handler %s for %s has an else-branch reaching CustomDefeatBJ (verify preconditions)' % (m.group(2), g))
+                k = 'victory'
+            elif r_vic:
+                k = 'victory'
+            elif r_def:
+                k = 'defeat'
+            else:
+                k = 'mechanic'
             if k == 'mechanic' and g == A['probe']:
                 A['notes'].append('death of the probe %s is no defeat (no CustomDefeatBJ in its block): not killed by the test' % g); continue
             A['deaths'].append(dict(unit=g, kind=k, fn=m.group(2), name='death of %s (%s)' % (g, k)))
@@ -293,6 +350,22 @@ def analyse(J, w3a=None):
             A['untestable'].append('%s in %s' % (what, fn))
     A['untestable'] = sorted(set(A['untestable']))
     A['timers'] = sorted(set(re.findall(r'TimerStart\([^;\n]*function\s+(\w+)\)', J)))
+    # Identify timers started only inside unreachable (dead library) functions to avoid noisy WATCHes
+    _roots = {f[0] for f in F if f[0] in ('main', 'config', 'InitGlobals', 'InitCustomTriggers', 'RunInitializationTriggers') or f[0].startswith('InitTrig_')}
+    _roots |= set(re.findall(r'TriggerAdd(?:Action|Condition)\([^,]+,\s*(?:Condition\()?\s*function\s+(\w+)', J))
+    _reach = set(); _stk = list(_roots)
+    while _stk:
+        _fn = _stk.pop()
+        if _fn in _reach or _fn not in FB: continue
+        _reach.add(_fn)
+        for _c in re.findall(r'\bcall\s+(\w+)\s*\(', FB[_fn]) + re.findall(r'ExecuteFunc\(\s*"(\w+)"', FB[_fn]):
+            if _c in FB and _c not in _reach: _stk.append(_c)
+        for _cb in re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', FB[_fn]):
+            if _cb in FB and _cb not in _reach: _stk.append(_cb)
+    _live_timers = set()
+    for _fn in _reach:
+        _live_timers |= set(re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', FB[_fn]))
+    A['dead_timers'] = sorted(t for t in A['timers'] if t not in _live_timers)
     A['spawn_code'] = bool(re.search(r'CreateUnit\(\s*Player\(PLAYER_NEUTRAL_AGGRESSIVE\)', ''.join(b for n, _, b, *_ in F if n not in ('CreateAll', 'CreateAllUnits'))))
     return A
 
@@ -300,7 +373,14 @@ WR_LIB = r"""
 // worker_return: a worker of the player harvests the nearest gold mine and must bring gold home (real return trip,
 // <= 9 s); the player's gold must rise. Fails loudly with the hall's return abilities (Argd/Argl/Arlm) otherwise.
 function TT_IsWorker takes unit u returns boolean
-    return UnitAlive(u) and (GetUnitAbilityLevel(u, 'Ahar') > 0 or GetUnitAbilityLevel(u, 'Ahrl') > 0)
+    // Derived from stock abilitydata.slk (gold-harvest codes Ahar/Aaha/Awha); excludes lumber-only Ahrl (army Ghouls).
+    return TT_UnitAlive(u) and (GetUnitAbilityLevel(u, 'ANha') > 0 or GetUnitAbilityLevel(u, 'Aaha') > 0 or GetUnitAbilityLevel(u, 'Ahar') > 0 or GetUnitAbilityLevel(u, 'Awh2') > 0 or GetUnitAbilityLevel(u, 'Awha') > 0)
+endfunction
+function TT_IsPlayerMineWorker takes unit u returns boolean
+    return TT_UnitAlive(u) and (GetUnitAbilityLevel(u, 'Aaha') > 0 or GetUnitAbilityLevel(u, 'Awha') > 0 or GetUnitAbilityLevel(u, 'Awh2') > 0)
+endfunction
+function TT_IsGoldMine takes unit u returns boolean
+    return TT_UnitAlive(u) and (GetResourceAmount(u) > 0 or GetUnitAbilityLevel(u, 'Abgm') > 0 or GetUnitAbilityLevel(u, 'Aegm') > 0 or GetUnitAbilityLevel(u, 'Agld') > 0)
 endfunction
 function TT_HallInfo takes unit w returns string
     local group g = CreateGroup()
@@ -311,7 +391,7 @@ function TT_HallInfo takes unit w returns string
         set u = FirstOfGroup(g)
         exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and UnitAlive(u) and StringLength(s) < 160 then
+        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(u) and StringLength(s) < 160 then
             if GetUnitAbilityLevel(u, 'Argd') + GetUnitAbilityLevel(u, 'Argl') + GetUnitAbilityLevel(u, 'Arlm') > 0 then
                 set s = s + GetUnitName(u) + " accepts; "
             endif
@@ -348,12 +428,13 @@ function TT_WorkerReturn takes nothing returns nothing
         call TT_Log("worker return: the player owns no worker at test time (step skipped)")
         return
     endif
-    call GroupEnumUnitsOfPlayer(g, Player(PLAYER_NEUTRAL_PASSIVE), null)
+    // Search player-owned Haunted/Entangled mines (ugol/egol) first for Acolyte/Wisp workers, plus Neutral Passive mines (ngol).
+    call GroupEnumUnitsOfPlayer(g, gTTOwner, null)
     loop
         set u = FirstOfGroup(g)
         exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if GetResourceAmount(u) > 0 then
+        if TT_IsGoldMine(u) then
             set d = SquareRoot((GetUnitX(u) - GetUnitX(w)) * (GetUnitX(u) - GetUnitX(w)) + (GetUnitY(u) - GetUnitY(w)) * (GetUnitY(u) - GetUnitY(w)))
             if d < best then
                 set best = d
@@ -361,6 +442,21 @@ function TT_WorkerReturn takes nothing returns nothing
             endif
         endif
     endloop
+    if mine == null or not TT_IsPlayerMineWorker(w) then
+        call GroupEnumUnitsOfPlayer(g, Player(PLAYER_NEUTRAL_PASSIVE), null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if TT_IsGoldMine(u) then
+                set d = SquareRoot((GetUnitX(u) - GetUnitX(w)) * (GetUnitX(u) - GetUnitX(w)) + (GetUnitY(u) - GetUnitY(w)) * (GetUnitY(u) - GetUnitY(w)))
+                if d < best then
+                    set best = d
+                    set mine = u
+                endif
+            endif
+        endloop
+    endif
     call DestroyGroup(g)
     set g = null
     call TT_Stage("worker return", 10.0)
@@ -407,10 +503,10 @@ function TT_HeroRevive takes nothing returns nothing
         set u = FirstOfGroup(g)
         exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if IsUnitType(u, UNIT_TYPE_HERO) and UnitAlive(u) then
+        if IsUnitType(u, UNIT_TYPE_HERO) and TT_UnitAlive(u) then
             call GroupAddUnit(h, u)
         endif
-        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and UnitAlive(u) and GetUnitAbilityLevel(u, 'Arev') > 0 then
+        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(u) and GetUnitAbilityLevel(u, 'Arev') > 0 then
             set alt = u
         endif
     endloop
@@ -429,7 +525,7 @@ function TT_HeroRevive takes nothing returns nothing
             set v = FirstOfGroup(g)
             exitwhen v == null
             call GroupRemoveUnit(g, v)
-            if GetUnitTypeId(v) == GetUnitTypeId(u) and not UnitAlive(v) then
+            if GetUnitTypeId(v) == GetUnitTypeId(u) and not TT_UnitAlive(v) then
                 set n = n + 1
             endif
         endloop
@@ -449,17 +545,17 @@ function TT_HeroRevive takes nothing returns nothing
             call IssueImmediateOrderById(alt, GetUnitTypeId(u))
             set t = 0.0
             loop
-                exitwhen UnitAlive(u) or t >= 9.0
+                exitwhen TT_UnitAlive(u) or t >= 9.0
                 call TriggerSleepAction(0.25)
                 set t = t + 0.25
             endloop
-            if UnitAlive(u) then
+            if TT_UnitAlive(u) then
                 call TT_Res(1, "hero revive :: " + GetUnitName(alt) + " revived " + GetUnitName(u) + " after " + R2SW(t, 1, 2) + " s")
             else
                 call TT_Res(2, "hero revive :: " + GetUnitName(alt) + " did not revive " + GetUnitName(u) + " within 9 s (order " + OrderId2String(GetUnitCurrentOrder(alt)) + ", long revive time?)")
             endif
         endif
-        if not UnitAlive(u) then
+        if not TT_UnitAlive(u) then
             call ReviveHero(u, GetUnitX(u), GetUnitY(u), false)
         endif
     endloop
@@ -473,6 +569,9 @@ endfunction
 
 LIB = r'''
 // ===== MISSION TRIGGER TEST LIBRARY (tools/wc3/mission_testmap) =====
+function TT_UnitAlive takes unit u returns boolean
+    return u != null and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD)
+endfunction
 function TT_B2S takes boolean b returns string
     if b then
         return "true"
@@ -519,7 +618,7 @@ function TT_WaitScenes takes real maxw returns nothing
     // (the scene thread itself goes on with its scaled sleeps, so its consequences still happen)
     set maxw = RMinBJ(maxw, RMaxBJ(0.0, TT_STEPMAX - (TimerGetElapsed(gTTClock) - gTTTestT0)))
     loop
-        exitwhen not gTTCine or t >= maxw
+        exitwhen (not gTTCine and TimerGetElapsed(gTTClock) >= gTTTransEnd) or t >= maxw
         call TriggerSleepAction(0.25)
         set t = t + 0.25
     endloop
@@ -654,9 +753,6 @@ function TT_Watchdog takes nothing returns nothing
         set i = i + 1
     endloop
     set gTTNotRun = n + IMaxBJ(0, TT_STEPS - gTTStep - n)
-    if gTTStalled then
-        return
-    endif
     call TT_Log("SUMMARY OK " + I2S(gTTOk) + " FAIL " + I2S(gTTFail) + " WATCH " + I2S(gTTWatch) + " NOT RUN " + I2S(gTTNotRun) + " -- RUN ABORTED: STALLED at step " + I2S(gTTStep) + ": " + gTTCurName)
     call TT_WriteCheck("stalled")
     set gTTDone = true
@@ -889,6 +985,10 @@ function TT_Line takes sound s, string who returns nothing
     endif
 endfunction
 function TT_Trans takes force f, unit u, string n, sound s, string m, integer tt, real d, boolean w returns nothing
+    local real te = TimerGetElapsed(gTTClock) + RMinBJ(d, TT_STEPMAX)
+    if te > gTTTransEnd then
+        set gTTTransEnd = te
+    endif
     call TT_Line(s, n)
     // spoiler protection: no voice-over for the player (the line is only checked and logged); -spoiler on plays later lines
     if not gTTSpoiler then
@@ -942,6 +1042,10 @@ function TT_TransW takes force f, unit u, string n, sound s, string m, integer t
     endif
 endfunction
 function TT_TransType takes force f, player p, integer uid, string n, location l, sound s, string m, integer tt, real d, boolean w returns nothing
+    local real te = TimerGetElapsed(gTTClock) + RMinBJ(d, TT_STEPMAX)
+    if te > gTTTransEnd then
+        set gTTTransEnd = te
+    endif
     call TT_Line(s, n)
     if not gTTSpoiler then
         call TransmissionFromUnitTypeWithNameBJ(f, p, uid, n, l, s, m, tt, d, false)
@@ -958,6 +1062,7 @@ function TT_TimerStartI takes integer i, timer t, real d, boolean p, code f retu
     call SaveInteger(gTTH, GetHandleId(t), 901, i + 1)
     call SaveBoolean(gTTH, GetHandleId(t), 902, p)
     call SaveReal(gTTH, GetHandleId(t), 903, d)
+    call SaveBoolean(gTTH, GetHandleId(t), 905, false)
     call TT_TimerStart(t, d, p, f)
     if not p and not LoadBoolean(gTTH, GetHandleId(t), 904) and gTTFTN < 8000 then
         call SaveBoolean(gTTH, GetHandleId(t), 904, true)
@@ -967,20 +1072,26 @@ function TT_TimerStartI takes integer i, timer t, real d, boolean p, code f retu
 endfunction
 // fast_forward (no test step waits longer than TT_STEPMAX): every running one-shot mission timer with more than 0.2 s left
 // is expired now (restarted with 0.01 s and its own wrapped callback, so GetExpiredTimer() still works in the callback)
+function TT_PauseTimer takes timer t returns nothing
+    call SaveBoolean(gTTH, GetHandleId(t), 905, true)
+    call PauseTimer(t)
+endfunction
 function TT_FastForward takes nothing returns nothing
     local integer k = 0
+    local integer lim = gTTFTN
     local timer t
     local integer i
     if gTTCine then
         // never during a scene: scene helpers (cinematic locks, fades) run on timers of their own
         return
     endif
+    // Snapshot lim before iterating so timers registered by callbacks in this pass do NOT cascade immediately.
     loop
-        exitwhen k >= gTTFTN
+        exitwhen k >= lim
         set t = gTTFT[k]
         if t != null then
             set i = LoadInteger(gTTH, GetHandleId(t), 901)
-            if i > 0 and not LoadBoolean(gTTH, GetHandleId(t), 902) and TimerGetRemaining(t) > 0.2 then
+            if i > 0 and not LoadBoolean(gTTH, GetHandleId(t), 902) and not LoadBoolean(gTTH, GetHandleId(t), 905) and TimerGetRemaining(t) > 0.2 then
                 set gTTRT = t
                 set gTTFF = gTTFF + 1
                 // forget the slot: a later TimerStart of the same timer registers it again (no stale handle is expired)
@@ -999,6 +1110,7 @@ endfunction
 function TT_ResumeTimer takes timer t returns nothing
     local integer h = GetHandleId(t)
     local integer i = LoadInteger(gTTH, h, 901)
+    call SaveBoolean(gTTH, h, 905, false)
     if i > 0 and LoadBoolean(gTTH, h, 902) then
         if not LoadBoolean(gTTH, h, 904) then
             call SaveBoolean(gTTH, h, 904, true)
@@ -1023,7 +1135,7 @@ endfunction
 DRIVER = r'''
 // ---- spoiler screen ----
 function TT_KeepProbe takes nothing returns nothing
-    if gTTVariant == 0 and gTTProbe != null and UnitAlive(gTTProbe) then
+    if gTTVariant == 0 and gTTProbe != null and TT_UnitAlive(gTTProbe) then
         call SetUnitState(gTTProbe, UNIT_STATE_LIFE, GetUnitState(gTTProbe, UNIT_STATE_MAX_LIFE))
         call SetUnitState(gTTProbe, UNIT_STATE_MANA, GetUnitState(gTTProbe, UNIT_STATE_MAX_LIFE))
     endif
@@ -1081,7 +1193,7 @@ function TT_Chat takes nothing returns nothing
 endfunction
 // ---- helpers ----
 function TT_KillSpawnEnum takes nothing returns nothing
-    if UnitAlive(GetEnumUnit()) then
+    if TT_UnitAlive(GetEnumUnit()) then
         call KillUnit(GetEnumUnit())
     else
         call GroupRemoveUnit(gTTSpawn, GetEnumUnit())
@@ -1146,7 +1258,7 @@ function TT_FindCaster takes integer ab returns unit
         set u = FirstOfGroup(g)
         exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if r == null and UnitAlive(u) and GetUnitAbilityLevel(u, ab) > 0 then
+        if r == null and TT_UnitAlive(u) and GetUnitAbilityLevel(u, ab) > 0 then
             set r = u
         endif
     endloop
@@ -1391,6 +1503,8 @@ function TT_Report takes nothing returns nothing
         exitwhen i >= TT_NTIMERS
         if not gTTFired[i] and gTTUnitCov[i] then
             call TT_Log("info: timer callback " + gTTTName[i] + " not fired in this run - ability effect, covered by the unit test")
+        elseif not gTTFired[i] and gTTDeadTimer[i] then
+            call TT_Log("info: timer callback " + gTTTName[i] + " not fired - starter appears unreachable (dead library callback)")
         elseif not gTTFired[i] then
             call TT_Res(2, "timer callback never fired: " + gTTTName[i])
         endif
@@ -1611,6 +1725,7 @@ function TT_Run takes nothing returns nothing
     endloop
     call TT_GateWait()
     call TT_KillVictoryUnits()
+    call TT_WaitScenes(TT_SCENEMAX)
     call TT_Report()
 endfunction
 function TT_Start takes nothing returns nothing
@@ -1773,7 +1888,7 @@ def instkill_jass(L):
     out = ['// instance kill: every objective instance must die to the ability the mission names for it; one cast per instance',
            'function TT_IKCaster takes integer ab, integer ct, real x, real y returns unit', '    local group g = CreateGroup()', '    local unit u', '    local unit r = null',
            '    call GroupEnumUnitsOfPlayer(g, gTTOwner, null)', '    loop', '        set u = FirstOfGroup(g)', '        exitwhen u == null', '        call GroupRemoveUnit(g, u)',
-           '        if r == null and UnitAlive(u) and GetUnitAbilityLevel(u, ab) > 0 then', '            set r = u', '        endif', '    endloop',
+           '        if r == null and TT_UnitAlive(u) and GetUnitAbilityLevel(u, ab) > 0 then', '            set r = u', '        endif', '    endloop',
            '    call DestroyGroup(g)', '    set g = null', '    if r == null and ct != 0 then', '        set r = CreateUnit(gTTOwner, ct, x, y, 0.0)',
            '        call TT_Log("note: the player owns no unit with the ability; a real " + GetUnitName(r) + " was trained for the test (never the probe with an added ability)")', '    endif', '    return r', 'endfunction']
     calls = []
@@ -1793,14 +1908,14 @@ def instkill_jass(L):
                 '    call TT_Stage("%s", (3.5 * %d + 1.0) * n + 1.0)' % (jstr(nm), d.get('n', 1)), "    set c = TT_IKCaster('%s', %s, GetUnitX(us[0]) - %.0f, GetUnitY(us[0]))" % (d['abil'], ("'%s'" % d['ctype']) if d.get('ctype') else '0', d.get('rng', 300.0)),
                 '    if c == null or n == 0 then', '        call TT_Res(3, "%s :: no caster or no instance (" + I2S(n) + ")")' % jstr(nm), '        return', '    endif',
                 '    call SetUnitInvulnerable(c, true)', '    loop', '        exitwhen i >= n', '        set u = us[i]', '        set x = GetUnitX(u)', '        set y = GetUnitY(u)',
-                '        if not UnitAlive(u) then', '            call TT_Res(1, "%s :: #" + I2S(i + 1) + " already died to an earlier cast")' % jstr(nm), '        else',
-                '            set k = 0', '            loop', '            exitwhen k >= %d or not UnitAlive(u)' % d.get('n', 1),
+                '        if not TT_UnitAlive(u) then', '            call TT_Res(1, "%s :: #" + I2S(i + 1) + " already died to an earlier cast")' % jstr(nm), '        else',
+                '            set k = 0', '            loop', '            exitwhen k >= %d or not TT_UnitAlive(u)' % d.get('n', 1),
                 '            call SetUnitPosition(c, x - %.0f, y)' % d.get('rng', 300.0), '            call SetUnitState(c, UNIT_STATE_MANA, GetUnitState(c, UNIT_STATE_MAX_MANA))',
                 "            call BlzEndUnitAbilityCooldown(c, '%s')" % d['abil'],
                 ('            call IssuePointOrder(c, "%s", x, y)' % d['order']) if d['otype'] == 'point' else ('            call IssueTargetOrder(c, "%s", u)' % d['order']) if d['otype'] == 'target' else ('            call IssueImmediateOrder(c, "%s")' % d['order']),
-                '            set t = 0.0', '            loop', '                call TriggerSleepAction(0.25)', '                set t = t + 0.25', '                exitwhen not UnitAlive(u) or t >= 3.5', '            endloop',
+                '            set t = 0.0', '            loop', '                call TriggerSleepAction(0.25)', '                set t = t + 0.25', '                exitwhen not TT_UnitAlive(u) or t >= 3.5', '            endloop',
                 '            set k = k + 1', '            endloop',
-                '            if not UnitAlive(u) then', '                call TT_Res(1, "%s :: #" + I2S(i + 1) + " at (" + I2S(R2I(x)) + "," + I2S(R2I(y)) + ") died after " + R2SW(t, 1, 2) + " s")' % jstr(nm),
+                '            if not TT_UnitAlive(u) then', '                call TT_Res(1, "%s :: #" + I2S(i + 1) + " at (" + I2S(R2I(x)) + "," + I2S(R2I(y)) + ") died after " + R2SW(t, 1, 2) + " s")' % jstr(nm),
                 '            else', '                call TT_Res(3, "%s :: #" + I2S(i + 1) + " at (" + I2S(R2I(x)) + "," + I2S(R2I(y)) + ") still alive after %d real cast(s) of %s on it (handler %s, radius %s) - this instance cannot be destroyed the intended way")' % (jstr(nm), d.get('n', 1), d['abil'], d['fn'], d['r'] or '-'),
                 '            endif', '        endif', '        set i = i + 1', '    endloop', '    call SetUnitInvulnerable(c, false)', '    set c = null', 'endfunction']
     out += ['function TT_InstKillAll takes nothing returns nothing'] + (calls or ['    // no objective group killed by a spell handler']) + ['endfunction']
@@ -1830,14 +1945,14 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     for i, cb in enumerate(timers):
         m = re.search(r'^function\s+%s\s+takes.*?^endfunction\n' % cb, J, re.M | re.S)
         w = ('function TTcb_{0} takes nothing returns nothing\n    local boolean o = gTTInTimer\n    local integer k = 0\n    set gTTInTimer = true\n'
-             '    set gTTTimerName = "{0}"\n    call TT_TimerFired({1}, "{0}")\n    call {0}()\n    loop\n        exitwhen k >= gTTBoost\n        call {0}()\n        set k = k + 1\n    endloop\n    set gTTInTimer = o\nendfunction\n').format(cb, i)
+             '    set gTTTimerName = "{0}"\n    call TT_TimerFired({1}, "{0}")\n    call {0}()\n    if LoadBoolean(gTTH, GetHandleId(GetExpiredTimer()), 902) then\n        loop\n            exitwhen k >= gTTBoost\n            call {0}()\n            set k = k + 1\n        endloop\n    endif\n    set gTTInTimer = o\nendfunction\n').format(cb, i)
         if cb in muxfns:   # multiplexed probe, the callback is evaluated once per queued target position in the same tick
             w = ('function TTcb_{0} takes nothing returns nothing\n    local boolean o = gTTInTimer\n    local integer k = 0\n    local real hx\n    local real hy\n'
                  '    set gTTInTimer = true\n    set gTTTimerName = "{0}"\n    call TT_TimerFired({1}, "{0}")\n'
                  '    if gTTMuxOn and gTTMuxN > 0 and gTTProbe != null then\n        set hx = GetUnitX(gTTProbe)\n        set hy = GetUnitY(gTTProbe)\n'
                  '        loop\n            exitwhen k >= gTTMuxN\n            call SetUnitX(gTTProbe, gTTX[gTTMux[k]])\n            call SetUnitY(gTTProbe, gTTY[gTTMux[k]])\n'
                  '            call {0}()\n            set k = k + 1\n        endloop\n        call SetUnitX(gTTProbe, hx)\n        call SetUnitY(gTTProbe, hy)\n'
-                 '    else\n        call {0}()\n    endif\n    set k = 0\n    loop\n        exitwhen k >= gTTBoost\n        call {0}()\n        set k = k + 1\n    endloop\n    set gTTInTimer = o\nendfunction\n').format(cb, i)
+                 '    else\n        call {0}()\n    endif\n    if LoadBoolean(gTTH, GetHandleId(GetExpiredTimer()), 902) then\n        set k = 0\n        loop\n            exitwhen k >= gTTBoost\n            call {0}()\n            set k = k + 1\n        endloop\n    endif\n    set gTTInTimer = o\nendfunction\n').format(cb, i)
         w += ('function TT_Restart_{1} takes nothing returns nothing\n    call TimerStart(gTTRT, gTTRP, true, function TTcb_{0})\nendfunction\n').format(cb, i)
         w += ('function TT_Expire_{1} takes nothing returns nothing\n    call TimerStart(gTTRT, 0.01, false, function TTcb_{0})\nendfunction\n').format(cb, i)
         J = J[:m.end()] + w + J[m.end():]
@@ -1853,10 +1968,10 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     # 3) globals + lib after endglobals
     T = A['targets']; D = A['deaths']; steps = len([t for t in T]) + len([d for d in D if (d['kind'] == 'defeat') == (variant == 'defeat')]) + 8 + len(timers) + (2 * len(A.get('guardobj', [])) + 1 if variant == 'main' else 0)
     G = ['    // ---- trigger test', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
-         '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = 12', '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
+         '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = 12', '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'),
-         '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov',
+         '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
          '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = true', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
          '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
          '    boolean array gTTFired', '    string array gTTTName', '    real array gTTX', '    real array gTTY', '    integer array gTTKind', '    boolean gTTMuxOn = false', '    integer gTTMuxN = 0', '    integer array gTTMux', '    boolean array gTTMuxable', '    integer array gTTAb',
@@ -1892,13 +2007,13 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     gen += ['// type-count defeat (e.g. the last town hall): kill every unit of that type of the owner',
             'function TT_KillType takes player p, integer id returns nothing', '    local group g = CreateGroup()', '    local unit u', '    local integer n = 0',
             '    call GroupEnumUnitsOfPlayer(g, p, null)', '    loop', '        set u = FirstOfGroup(g)', '        exitwhen u == null', '        call GroupRemoveUnit(g, u)',
-            '        if GetUnitTypeId(u) == id and UnitAlive(u) then', '            call SetUnitInvulnerable(u, false)', '            call KillUnit(u)', '            set n = n + 1', '        endif',
+            '        if GetUnitTypeId(u) == id and TT_UnitAlive(u) then', '            call SetUnitInvulnerable(u, false)', '            call KillUnit(u)', '            set n = n + 1', '        endif',
             '    endloop', '    if n > 0 then', '        call TT_Log("drive: defeat - killed " + I2S(n) + " unit(s) of the defeat type")', '    endif',
             '    call DestroyGroup(g)', '    set g = null', '    set u = null', 'endfunction']
     gen += ['// all-buildings defeat - kill every structure of the owner',
             'function TT_KillStructures takes player p returns nothing', '    local group g = CreateGroup()', '    local unit u', '    local integer n = 0',
             '    call GroupEnumUnitsOfPlayer(g, p, null)', '    loop', '        set u = FirstOfGroup(g)', '        exitwhen u == null', '        call GroupRemoveUnit(g, u)',
-            '        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and UnitAlive(u) then', '            call SetUnitInvulnerable(u, false)', '            call KillUnit(u)', '            set n = n + 1', '        endif',
+            '        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(u) then', '            call SetUnitInvulnerable(u, false)', '            call KillUnit(u)', '            set n = n + 1', '        endif',
             '    endloop', '    call TT_Log("drive: defeat - killed " + I2S(n) + " building(s) of the player")',
             '    call DestroyGroup(g)', '    set g = null', '    set u = null', 'endfunction']
     for kind, fn in (('mechanic', 'TT_KillMechanicUnits'), ('victory', 'TT_KillVictoryUnits'), ('defeat', 'TT_KillDefeatUnits')):
@@ -1912,9 +2027,9 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
             elif kind == 'defeat' and d.get('utype'):
                 gen += ["    call TT_KillType(%s, '%s')" % (d['owner'], d['utype'])]
             elif kind == 'defeat':
-                gen += ['    if %s != null and UnitAlive(%s) then' % (d['unit'], d['unit']), '        call SetUnitInvulnerable(%s, false)' % d['unit'], '        call KillUnit(%s)' % d['unit'], '    endif']
+                gen += ['    if %s != null and TT_UnitAlive(%s) then' % (d['unit'], d['unit']), '        call SetUnitInvulnerable(%s, false)' % d['unit'], '        call KillUnit(%s)' % d['unit'], '    endif']
             else:
-                gen += ['    if %s != null and UnitAlive(%s) then' % (d['unit'], d['unit']), '        set ev = gTTEvents', '        call TT_Stage("%s", TT_FAILFAST + TT_SCENEMAX)' % jstr(d['name']), '        if not gTTSpoiler then', '            call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 5.0, "|cff99ccffTesting:|r kill %s, expect the mission to react (max " + R2SW(TT_FAILFAST, 1, 1) + " s)")' % d['unit'], '            call PanCameraToTimedForPlayer(Player(0), GetUnitX(%s), GetUnitY(%s), 0.0)' % (d['unit'], d['unit']), '        endif',
+                gen += ['    if %s != null and TT_UnitAlive(%s) then' % (d['unit'], d['unit']), '        set ev = gTTEvents', '        call TT_Stage("%s", TT_FAILFAST + TT_SCENEMAX)' % jstr(d['name']), '        if not gTTSpoiler then', '            call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 5.0, "|cff99ccffTesting:|r kill %s, expect the mission to react (max " + R2SW(TT_FAILFAST, 1, 1) + " s)")' % d['unit'], '            call PanCameraToTimedForPlayer(Player(0), GetUnitX(%s), GetUnitY(%s), 0.0)' % (d['unit'], d['unit']), '        endif',
                         '        call SetUnitInvulnerable(%s, false)' % d['unit'],
                         '        call KillUnit(%s)' % d['unit'], '        set gTTDT = 0.0', '        loop', '            call TriggerSleepAction(0.1)', '            set gTTDT = gTTDT + 0.1', '            exitwhen gTTEvents > ev or gTTDT >= TT_FAILFAST', '        endloop', '        call TT_WaitScenes(TT_SCENEMAX)',
                         '        if gTTEvents > ev then', '            call TT_Res(1, "%s")' % jstr(d['name']), '        else',
@@ -1945,7 +2060,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     # guard response: damage each guarded objective from 1100 away, expect hostile units nearby to take an attack order
     gen += ['function TT_CountAttacking takes real x, real y returns integer', '    local group g = CreateGroup()', '    local unit u', '    local integer n = 0',
             '    call GroupEnumUnitsInRange(g, x, y, 1100.0, null)', '    loop', '        set u = FirstOfGroup(g)', '        exitwhen u == null', '        call GroupRemoveUnit(g, u)',
-            '        if UnitAlive(u) and IsUnitEnemy(u, gTTOwner) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitCurrentOrder(u) == 851983 then', '            set n = n + 1', '        endif',
+            '        if TT_UnitAlive(u) and IsUnitEnemy(u, gTTOwner) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitCurrentOrder(u) == 851983 then', '            set n = n + 1', '        endif',
             '    endloop', '    call DestroyGroup(g)', '    set g = null', '    return n', 'endfunction',
             '// the far attacker stands 1100 away in the first of 8 directions that is inside the playable map and walkable',
             '// (a spot in the sea or outside the bounds is moved by the game and is no longer 1100 away)',
@@ -1970,7 +2085,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
             '    loop', '        exitwhen k >= 6', '        call TriggerSleepAction(0.1)', '        set k = k + 1',
             '        call GroupEnumUnitsInRange(g, GetUnitX(o), GetUnitY(o), 1100.0, null)',
             '        loop', '            set u = FirstOfGroup(g)', '            exitwhen u == null', '            call GroupRemoveUnit(g, u)',
-            '            if UnitAlive(u) and IsUnitEnemy(u, gTTOwner) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and u != d then',
+            '            if TT_UnitAlive(u) and IsUnitEnemy(u, gTTOwner) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and u != d then',
             '                if k == 1 then', '                    set n = n + 1',
             '                    set dmin = RMinBJ(dmin, SquareRoot((GetUnitX(u) - gTTGX) * (GetUnitX(u) - gTTGX) + (GetUnitY(u) - gTTGY) * (GetUnitY(u) - gTTGY)))', '                endif',
             '                if GetUnitCurrentOrder(u) == 851983 or GetUnitCurrentOrder(u) == 851971 then', '                    call GroupAddUnit(hit, u)', '                endif',
@@ -2019,25 +2134,25 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
             'function TT_GuardResponse takes nothing returns nothing']
     for g in A.get('guardobj', []):
         nm = 'guard response %s' % g
-        gen += ['    if %s != null and UnitAlive(%s) then' % (g, g), '        call TT_Stage("%s", 10.0)' % nm,
+        gen += ['    if %s != null and TT_UnitAlive(%s) then' % (g, g), '        call TT_Stage("%s", 10.0)' % nm,
                 '        call TT_GuardTry(%s, "%s")' % (g, nm),
                 '    else', '        call TT_Res(2, "%s :: objective missing or dead at test time")' % nm, '    endif']
         fn = 'friendly_fire %s' % g
-        gen += ['    if %s != null and UnitAlive(%s) then' % (g, g), '        call TT_Stage("%s", 10.0)' % fn,
+        gen += ['    if %s != null and TT_UnitAlive(%s) then' % (g, g), '        call TT_Stage("%s", 10.0)' % fn,
                 '        call TT_FriendlyFire(%s, "%s")' % (g, fn),
                 '    else', '        call TT_Res(2, "%s :: objective missing or dead at test time")' % fn, '    endif']
     gen += ['endfunction']
     gen += ['function TT_VictoryGated takes nothing returns string', '    local string s = ""']
     for d in D:
         if d['kind'] == 'victory':
-            gen += ['    if %s != null and UnitAlive(%s) and (BlzIsUnitInvulnerable(%s) or IsUnitPaused(%s)) then' % ((d['unit'],) * 4), '        set s = s + "%s "' % d['unit'], '    endif']
+            gen += ['    if %s != null and TT_UnitAlive(%s) and (BlzIsUnitInvulnerable(%s) or IsUnitPaused(%s)) then' % ((d['unit'],) * 4), '        set s = s + "%s "' % d['unit'], '    endif']
     gen += ['    return s', 'endfunction']
     # sidequest_challenge (runtime step): count the living defenders of every side quest at the chosen difficulty
     import check_sidequest_challenge as SQ
     sq = [q for q in SQ.analyse(J) if not q['ok'] and (q['groups'] or q['site'])] if re.search(r'\bgDiff\b', J) else []
     gen += ['function TT_SQ_Hostile takes nothing returns boolean',
             '    local unit v = GetFilterUnit()',
-            '    local boolean b = UnitAlive(v) and not IsUnitType(v, UNIT_TYPE_STRUCTURE) and (IsUnitEnemy(v, Player(0)) or GetOwningPlayer(v) == Player(PLAYER_NEUTRAL_AGGRESSIVE))',
+            '    local boolean b = TT_UnitAlive(v) and not IsUnitType(v, UNIT_TYPE_STRUCTURE) and (IsUnitEnemy(v, Player(0)) or GetOwningPlayer(v) == Player(PLAYER_NEUTRAL_AGGRESSIVE))',
             '    set v = null', '    return b', 'endfunction',
             'function TT_SideQuests takes nothing returns nothing',
             '    local group g = CreateGroup()', '    local group a', '    local unit v', '    local integer n', '    local real hp',
@@ -2049,7 +2164,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
         if q['site']:
             gen += ['    set a = CreateGroup()', '    call GroupEnumUnitsInRange(a, %.1f, %.1f, 900.0, Filter(function TT_SQ_Hostile))' % q['site'], '    call GroupAddGroup(a, g)', '    call DestroyGroup(a)']
         gen += ['    set n = 0', '    set hp = 0.0', '    loop', '        set v = FirstOfGroup(g)', '        exitwhen v == null', '        call GroupRemoveUnit(g, v)',
-                '        if UnitAlive(v) and not IsUnitType(v, UNIT_TYPE_STRUCTURE) then', '            set n = n + 1', '            set hp = hp + GetUnitState(v, UNIT_STATE_MAX_LIFE)', '        endif', '    endloop',
+                '        if TT_UnitAlive(v) and not IsUnitType(v, UNIT_TYPE_STRUCTURE) then', '            set n = n + 1', '            set hp = hp + GetUnitState(v, UNIT_STATE_MAX_LIFE)', '        endif', '    endloop',
                 '    set mn = 2', '    set mh = 0.0',
                 '    if gDiff == 1 then', '        set mn = 3', '        set mh = 1200.0', '    elseif gDiff >= 2 then', '        set mn = 5', '        set mh = 2000.0', '    endif',
                 '    if n >= mn and hp >= mh then', '        set gTTOk = gTTOk + 1', '        call TT_Log("OK sidequest_challenge %s: " + I2S(n) + " defenders, " + I2S(R2I(hp)) + " HP at difficulty " + I2S(gDiff))' % jstr(q['title']),
@@ -2058,9 +2173,11 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     gen += ['    call DestroyGroup(g)', '    set g = null', '    set a = null', 'endfunction']
     gen += ['function TT_Static takes nothing returns nothing'] + ['    call TT_Log("static: not auto-testable: %s")' % jstr(u) for u in A['untestable']] + ['    call TT_Log("static: MISSION BUG: %s")' % jstr(u) for u in A.get('mission_bugs', [])]
     gen += ['    set gTTTName[%d] = "%s"' % (i, cb) for i, cb in enumerate(timers)]
-    gen += ['    set gTTUnitCov[%d] = true' % i for i, cb in enumerate(timers) if any(cb.startswith(px) for px in A.get('unit_cov', []))] + ['endfunction']
+    _dead_set = set(A.get('dead_timers', []))
+    gen += ['    set gTTUnitCov[%d] = true' % i for i, cb in enumerate(timers) if any(cb.startswith(px) for px in A.get('unit_cov', []))]
+    gen += ['    set gTTDeadTimer[%d] = true' % i for i, cb in enumerate(timers) if cb in _dead_set] + ['endfunction']
     # natives used: UnitAlive must be declared
-    decl = '' if re.search(r'native\s+UnitAlive', J) else 'native UnitAlive takes unit id returns boolean\n'
+    decl = ''   # avoid top-level native declarations: WE emits InitGlobals before the header custom script
     m = re.search(r'^endglobals\n', J, re.M)
     lib = LIB.replace('gTTH, GetHandleId', 'gTTH, GetHandleId')
     J = J[:m.end()] + decl + lib + '\n'.join(gen) + '\n' + DRIVER + J[m.end():]
@@ -2071,6 +2188,8 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     J = J[:mm.start()] + body + J[mm.end():]
     if A.get('drive'):
         J = J.rstrip('\n') + '\n// ---- trigger test: mission stage drive (' + A.get('drive_name', 'drive') + ')\n' + A['drive'].replace('\r\n', '\n').strip('\n') + '\n'
+    else:
+        J = J.rstrip('\n') + '\n// ---- trigger test: no-op stage drive stubs (TT_HASDRIVE = false)\nfunction TestStageRead takes nothing returns nothing\nendfunction\nfunction TestStageDrive takes nothing returns nothing\nendfunction\n'
     return J, timers
 
 def pjass(J):
@@ -2163,11 +2282,24 @@ def main():
             for n in m.read('(listfile)').decode('utf8', 'replace').split():
                 d = m.read(n)
                 if d is not None: files[n] = d
+            import hashlib
             files['war3map.j'] = TJ.encode('utf8'); files['_rolled'] = True
+            # Drop stale editor trigger data so write_mpq regenerates war3map.wtg/wct from TJ
+            files.pop('war3map.wtg', None)
+            files.pop('war3map.wct', None)
+            files['war3mapImported\\vwf_test_meta.json'] = json.dumps({
+                'kind': 'trigger_test',
+                'variant': variant,
+                'source_map': os.path.basename(a.map),
+                'source_sha256': hashlib.sha256(data).hexdigest(),
+            }, indent=1).encode('utf-8')
             from mpq import write_mpq
             pre = data[:512] if data[:4] == b'HM3W' else b''
             set_map_name(files, title); pre = set_header_name(pre, title)
             write_mpq(a.out, files, prefix=pre); print('wrote', a.out, '(%s, %d timer callbacks wrapped)' % (variant, len(timers)))
+            import check_jass_calls as CJC
+            _jf, _jw = CJC.check_path(a.out)
+            res += ['FAIL jass_calls: ' + x for x in _jf]
             import check_game_end_at_start as GE
             ge = GE.check(a.out)
             if ge: res.append('FAIL game end at start: %s' % ge)
