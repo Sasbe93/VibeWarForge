@@ -36,7 +36,7 @@ Decide design details yourself and defend sound designs (`GEN-DECIDE-AND-DEFEND`
 | The request is ambiguous about WHICH mission, map or file is meant | Ask (or verify) before changing anything. |
 | An extra idea would improve the map but was not requested | Do not build it. Put it in the report as a proposal. |
 | New or changed units, heroes, buildings or abilities | Ask how they get tested before building (README, "Ask the user how new content gets tested"). |
-| A required tool or data set is missing (see `DEPENDENCIES.md`) | Stop and tell the user what to install. No silent downgrade, no flat placeholder map. |
+| A required tool or data set is missing (see `DEPENDENCIES.md`) | Install it yourself (`DEPENDENCIES.md`, `external/README.md`, `python3 tools/wc3/fetch_external.py`); stop and ask the user only if it is truly impossible without them. No silent downgrade, no flat placeholder map. |
 | The map may have been edited in an editor | `python3 tools/provenance.py check MAP --record`; tell the user a rebuild replaces their editor changes. |
 | Touching the user's PC or game | Never without explicit permission. The user runs tests locally and may send replays, logs or screenshots. |
 

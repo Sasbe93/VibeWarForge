@@ -6,7 +6,7 @@ missions, ranked/melee maps, custom races and custom units.
 This repository contains **no finished maps, campaigns, races or units** and **no Blizzard assets**. It contains what
 you need to build and verify your own.
 
-**AI agents: start with [`AGENTS.md`](AGENTS.md)** (fixed workflow per task, checks that must pass). Open the repository
+**AI agents: start with [`AGENTS.md`](AGENTS.md)** (setup-only copy-paste prompt for new agents: [`START_PROMPT.md`](START_PROMPT.md)) (fixed workflow per task, checks that must pass). Open the repository
 root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/lessons.md) and
 [`docs/quality-bar.md`](docs/quality-bar.md), and deliver only what `python3 tools/deliver.py MAP` packs.
 
@@ -32,7 +32,7 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 ```
 git clone https://github.com/Sasbe93/VibeWarForge.git && cd VibeWarForge
 python3 -m pip install -r requirements.txt
-# fetch pjass, JASS headers and stock data first (external/README.md); the checks need them
+python3 tools/wc3/fetch_external.py             # fetch pjass, JASS headers, stock data and Kokoro voice model
 python3 tools/ranked/wc3/example_2p.py          # generate an example melee map into output/
 bash tools/wc3/run_all_checks.sh output/<map>.w3x
 python3 tools/wc3/mission/example_mission.py    # campaign pipeline skeleton (fails many mission checks on purpose)

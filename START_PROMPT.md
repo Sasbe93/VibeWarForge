@@ -1,0 +1,37 @@
+# Start prompt (setup only)
+
+Copy and paste the prompt below to a new AI agent when setting up VibeWarForge for the first time. It covers setup and rules only; give your actual map, mission, or campaign request afterwards.
+
+```text
+Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarForge
+Do not execute any build task yet — setup only. I will give you the actual task afterwards.
+
+1. Clone the repository and always work from the repository root.
+2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/wc3-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
+3. Install ALL dependencies from DEPENDENCIES.md and external/README.md YOURSELF (you can run python3 tools/wc3/fetch_external.py and python3 -m pip install -r requirements.txt):
+   - stock SLK data (warpack-stock-data) into external/wc3data/,
+   - JASS headers (common.j, Blizzard.j, common.ai from a public JASS header repository matching the game version) into external/jass/,
+   - pjass (built from source) into external/pjass/pjass,
+   - ffmpeg,
+   - the Kokoro TTS voice model (kokoro-v1.0.onnx and voices-v1.0.bin) into ~/tts/kokoro (or $VWF_KOKORO_DIR),
+   - all Python packages from requirements.txt (plus kokoro-onnx and soundfile for voiced dialogue).
+   Find the sources yourself. I supply no files, and my PC and game installation are off limits. Ask me only when something provably cannot be done without me (for example a login), and then state exactly what is missing and why.
+4. Verify the setup:
+   - The delivery gate preflight reports nothing missing:
+     python3 -c "import sys; sys.path.insert(0, 'tools'); import deliver; missing = deliver.preflight('wc3'); print(missing); sys.exit(1 if missing else 0)"
+   - The selftests pass:
+     python3 tools/selftest_agent_setup.py
+     python3 tools/selftest_examples.py
+     python3 tools/selftest_provenance.py
+     python3 tools/selftest_quality_system.py
+     python3 tools/selftest_self_review.py
+5. Remember and follow these rules for every later task:
+   - Follow the fixed workflow in AGENTS.md in order: Provenance (tools/provenance.py), Campaign outline and Design Note (templates/Design_Note_template.md), Paths/shortcuts/pressure/tech, Build only with the repository's builders (tools/wc3/mission/wc3mission.py and tools/lib/wc3/), Trigger test / AI observation test, Checks (bash tools/wc3/run_all_checks.sh), Opening review (tools/wc3/check_opening_review.py --timeline), Self-review (templates/Self_Review_template.md), Independent review by a fresh agent (docs/review-prompt.md) if possible, Gate (tools/deliver.py).
+   - Deliver only the ZIP produced by tools/deliver.py. Never edit, bypass, or game checks, and never dismiss a FAIL as "known".
+   - Before building new or changed units, heroes, buildings, or abilities, ask me how they will be tested, and test via the repository's test-map harness (tools/wc3/race_testmap/gen_testmap.py or tools/wc3/mission_testmap/gen_trigger_test.py).
+   - Report honestly what was checked only statically or in simulation and not tested in game.
+   - All in-game names and text must be in English.
+   - Never commit Blizzard game files or generated maps, and never git push without my explicit OK.
+   - Record my design or playtest feedback in the repository per the "Feedback" section of AGENTS.md.
+6. Report back briefly what was installed and confirm that the preflight and selftests are green.
+```

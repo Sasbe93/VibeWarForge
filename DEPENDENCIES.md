@@ -1,13 +1,13 @@
 # Dependencies
 
-Classes: **(a)** shipped in this repo or freely installable · **(b)** not shippable, users obtain it themselves (see `external/README.md`) · **(c)** replaced by bundled derived data (precomputed metrics/JSON) so the tool runs without the original.
+Classes: **(a)** shipped in this repo or freely installable · **(b)** not shippable, installed locally from public sources via `python3 tools/wc3/fetch_external.py` (see `external/README.md`) · **(c)** replaced by bundled derived data (precomputed metrics/JSON) so the tool runs without the original.
 
 | Tool / area | Dependency | Class | Notes |
 |---|---|---|---|
 | All Python tools | Python 3.10+, numpy, scipy, pillow, mpyq | (a) | `pip install -r requirements.txt` |
 | WC3 map IO (`tools/lib/wc3/*`, `w3parse`, `w3common`) | mpyq | (a) | Pure Python MPQ writer/reader included |
 | `check_w3x.py`, race test harness | pjass | (b) | Build from source into `external/pjass/pjass` |
-| `check_w3x.py`, race test harness, `data/wc3/tech/build_json.py` | `common.j`, `Blizzard.j`, `common.ai` | (b) | Blizzard script files; extract from your game or copy from a public JASS repository into `external/jass/` |
+| `check_w3x.py`, race test harness, `data/wc3/tech/build_json.py` | `common.j`, `Blizzard.j`, `common.ai` | (b) | Public JASS header repo (`cipherxof/war3-types`) into `external/jass/` via `python3 tools/wc3/fetch_external.py` |
 | WC3 ranked checks (`check_ranked_wc3.py`, `ranked_rules_*.py`) | unit balance / doodad SLKs | (b) | `warpack-stock-data` into `external/wc3data/` |
 | WC3 ranked checks (thresholds) | Reference ranked maps | (c) | `data/reference_metrics/wc3/*.json` and embedded ranges; maps only for `--cal`/recalibration (`external/refmaps/wc3`) |
 | `check_unique_visuals.py`, race harness model check | `listfile.txt`, `unitskin.json` | (b) | Game listfile / skin data into `external/wc3data/`; checks skip or WARN without them |

@@ -1,7 +1,7 @@
 # AGENTS.md - start here
 
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using VibeWarForge to build Warcraft III: The
-Frozen Throne content. This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
+Frozen Throne content. For a ready-to-paste setup-only prompt for a new agent, see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
 `.cursor/rules/vibewarforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
@@ -58,7 +58,7 @@ as your workspace (agents read this file from the workspace root), and run every
   heroes, buildings or abilities, ask how it gets tested (README "Ask the user how new content gets tested").
 - Never deliver with a FAIL, and never hide one: say what failed, what was not tested in-game, and why.
 - Never silently downgrade: if a required tool or data set is missing (stock SLK data, JASS headers, pjass, ffmpeg,
-  the Kokoro voice model), stop and tell the user what to install (`DEPENDENCIES.md`, `external/README.md`). A fresh
+  the Kokoro voice model), install it yourself (`DEPENDENCIES.md`, `external/README.md`, `python3 tools/wc3/fetch_external.py`), and ask the user only if something is truly impossible without them (for example a login or a file with no public source). A fresh
   clone has none of them; without the stock data about a third of the checks crash, and `tools/deliver.py` stops
   first. No flat placeholder terrain, no text-only missions as a fallback.
 - Never deliver an existing map as your result: not an old test map, not an example, not a map someone else made.
