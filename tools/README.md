@@ -46,3 +46,7 @@ See `DEPENDENCIES.md` for what each tool needs and `external/README.md` for file
 - `lib/voice_delivery.py`: VO markup v1 parser, free renderer (segments + silence, emotion presets, local stress via ffmpeg rubberband), line check, Voice_Script.md writer/reader. Spec: `docs/voice-delivery-markup.md`.
 - `lib/voice_chatterbox.py`: optional expressive engine (Chatterbox, MIT, CPU) acting the whole line; `VWF_VO_ENGINE=chatterbox` in `wc3/voice_tts.py`.
 - `wc3/check_voice_delivery.py`: FAIL voiced lines without delivery notes.
+
+## Error feedback loop and JASS call check
+- `feedback/`: structured failure reports (`report.py`), sanitizer (`sanitize.py`), consent-gated GitHub submission (`submit.py`), diff-based PR guard (`guard_no_weakening.py`), and `selftest_feedback.py`. See `docs/feedback-loop.md`.
+- `wc3/check_jass_calls.py`: verifies every called JASS function in `war3map.wct` custom scripts / `war3map.j` is declared with the exact case-sensitive name (catches I/l lookalikes and header drift). Wired into `wc3/run_all_checks.sh`. Fixtures: `tests/fixtures/jass_calls/`; selftest: `wc3/selftest_jass_calls.py`.

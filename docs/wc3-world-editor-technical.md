@@ -407,3 +407,8 @@ A chapter AI observation test (`tools/wc3/ai_observation_test.py`) logs build or
 - If a build passes no `war3map.wtg`, `mpq.write_mpq` stores the `udg_`-prefixed script; checkers that match plain globals then misread it. Pass wegen's wtg/wct in `extra`.
 - `check_campaign_ai.py` treats an upgraded hall as satisfying the lower hall requirement (Keep counts as Town Hall).
 - `gen_trigger_test.py` finds the probe hero of any race (H/O/U/E/N hero ids).
+
+## Header custom script vs regenerated `war3map.j`
+When the Warcraft III World Editor saves or tests a map, it regenerates `war3map.j` from the trigger data (`war3map.wtg` / `war3map.wct`). Any function called inside a trigger must be declared in the `war3map.wct` header custom script (or stock `common.j` / `Blizzard.j`) with the **exact same case-sensitive name** — a stale declaration left only in `war3map.j` or a lookalike typo (such as capital `I` vs lowercase `l`) compiles nowhere once regenerated.
+
+Enforced by `tools/wc3/check_jass_calls.py` (wired into `tools/wc3/run_all_checks.sh`, with regression fixtures in `tests/fixtures/jass_calls/` and selftest `tools/wc3/selftest_jass_calls.py`).

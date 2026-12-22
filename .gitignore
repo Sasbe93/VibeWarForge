@@ -16,3 +16,6 @@ build/
 # provenance ledgers and human-edit backups (docs/provenance.md)
 *.provenance.json
 *.human-edited-*
+
+# local error-feedback inbox and consent choice (docs/feedback-loop.md)
+/feedback/

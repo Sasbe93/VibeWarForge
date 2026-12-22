@@ -1,0 +1,21 @@
+{
+  "lesson": "wc3-jass-exact-call-names",
+  "description": "Regression fixtures verifying case-sensitive declaration matching and I/l lookalike suggestions in JASS custom scripts and war3map.wct headers.",
+  "cases": [
+    {
+      "file": "bad_lookalike.j",
+      "expected": "FAIL",
+      "must_contain": "did you mean 'InitMapData'"
+    },
+    {
+      "file": "bad_case.j",
+      "expected": "FAIL",
+      "must_contain": "did you mean 'SpawnWave'"
+    },
+    {
+      "file": "good_calls.j",
+      "expected": "PASS",
+      "must_contain": "0 FAIL"
+    }
+  ]
+}

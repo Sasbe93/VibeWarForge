@@ -69,3 +69,6 @@ Before building a campaign, mission or fun map that contains new or changed unit
 The test covers: every ability (casts, effects, targets, autocast), requirements and tech reachability (research, training, hero learning), models, icons (including hero learn icons), hero glow and imported assets, and tooltips/hotkeys. Record the answer in the design notes; if the user declines testing, say in the delivery that the new content is untested in-game.
 
 **Test map rule (testmap_harness_only):** all tests of new or changed units, abilities, heroes and buildings run on the prepared test map built by the established harness `tools/wc3/race_testmap/gen_testmap.py` (see `docs/race-test-harness.md`), adapted for the specific test via the race JSON, hints JSON and pack injector. Never build ad-hoc sandbox test maps. The harness runs `check_game_end_at_start.py` (a test map must never end at start).
+
+## Error feedback loop
+Sanitized, consent-gated error reports and playtest quality feedback flow from checks and user-reported playthroughs back into rules, checks, and regression fixtures (with manual maintainer merges): see [`docs/feedback-loop.md`](docs/feedback-loop.md), [`docs/fix-agent-prompt.md`](docs/fix-agent-prompt.md), and `tools/feedback/`.

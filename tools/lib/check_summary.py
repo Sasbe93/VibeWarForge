@@ -52,6 +52,20 @@ def main():
         for k in nc: print(f'== CRASH {k}')
         print(f'== RESULT run_all_checks: {len(nf)} FAIL, {len(nc)} CRASH, {len(nw)} WARN, {len(res)} checks'
               + (' - NOT deliverable: fix every FAIL and CRASH' if nf or nc else ' - 0 FAIL'))
+    if '--emit-reports' in sys.argv and (nf or nc):
+        try:
+            inbox = 'feedback/inbox'
+            if '--report-inbox' in sys.argv:
+                idx = sys.argv.index('--report-inbox')
+                if idx + 1 < len(sys.argv): inbox = sys.argv[idx + 1]
+            fb_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'feedback')
+            if fb_dir not in sys.path: sys.path.insert(0, fb_dir)
+            import report as FB_R
+            items = [(k, res[k]['fails'][0] if res[k]['fails'] else f'{k} failed') for k in nf]
+            items += [(k, f'{k} crashed') for k in nc]
+            FB_R.emit_from_failures(items, inbox=inbox, severity='error')
+        except Exception:
+            pass
     sys.exit(2 if nc else 1 if nf else 0)
 
 if __name__ == '__main__':

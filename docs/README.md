@@ -45,3 +45,4 @@ The ten parts of an exportable agent and where they live in this repository:
 | `decision-logic.md`, `workflows.md`, `tools-overview.md` | Decisions, step lists, every tool |
 | `rules/` | One file per topic; `rules/traceability.md` is the generated rule-to-check table |
 | `checklists/` | Pre-build and pre-delivery checklists |
+| `feedback-loop.md`, `feedback-report.schema.json`, `fix-agent-prompt.md` | Sanitized, consent-gated error feedback loop, JSON schema, and ready-for-fix PR prompt |
