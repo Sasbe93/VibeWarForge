@@ -90,3 +90,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Stacked gold mines silently double the base reserve and show overlapping models with no design intent.
 - **Verify:** Checks: `check_colocated`. Preplaced and script placement overlap check.
 - **Enforcement:** automated
+
+### WC3-MAIN-BASE-RESOURCES: Main-base gold mine count
+
+- **Rule:** A player's main base (within 2500 world units of the player's start location or main town hall) normally has one gold mine. Two or more gold mines (including Haunted Gold Mines `ugol`, Entangled Gold Mines `egol`, or custom copies) emit a `WARN` unless justified in the Design Note with `MAIN_BASE_RESOURCES: <reason>` (4+ words). Applies to missions, campaigns, and all other maps; never a `FAIL`.
+- **Why:** Multiple gold mines in a main base silently multiply starting income unless explicitly intended by the map design.
+- **Verify:** Checks: `check_main_base_resources`. Main-base resource count check (WARN only).
+- **Enforcement:** partial

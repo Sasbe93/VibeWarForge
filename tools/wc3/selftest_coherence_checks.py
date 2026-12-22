@@ -20,6 +20,7 @@ import check_effect_cleanup as CEC
 import check_item_usefulness as CIU
 import check_enemy_answers as CEA
 import check_colocated as CCO
+import check_main_base_resources as CMBR
 import check_hero_revive as CHR
 import check_named_identity as CNI
 import check_gates_and_pauses as CGP
@@ -256,6 +257,30 @@ endfunction
     need(not f and not w, 'A11 signalled zone-stay rescue passes')
 
 
+def test_main_base_resources():
+    base_units = [
+        dict(id='sloc', x=0, y=0, o=0, src='doo'),
+        dict(id='ngol', x=600, y=0, o=15, src='doo'),
+        dict(id='ugol', x=-600, y=0, o=0, src='doo'),
+    ]
+    w, _, n = CMBR.check_data(base_units, {}, '', '')
+    need(bool(w) and n == 2, 'main_base_resources: 2 gold mines (ngol + Haunted ugol) in main base -> WARN')
+
+    good_below = [
+        dict(id='sloc', x=0, y=0, o=0, src='doo'),
+        dict(id='ngol', x=600, y=0, o=15, src='doo'),
+        dict(id='ngol', x=3200, y=0, o=15, src='doo'),
+    ]
+    w2, _, n2 = CMBR.check_data(good_below, {}, '', '')
+    need(not w2 and n2 == 1, 'main_base_resources: 1 mine in main base + far expansion -> OK')
+
+    w3, _, n3 = CMBR.check_data(
+        base_units, {}, '',
+        'MAIN_BASE_RESOURCES: twin mines sustain a double-front holdout mission'
+    )
+    need(not w3 and n3 == 2, 'main_base_resources: 2 mines with MAIN_BASE_RESOURCES justification -> OK')
+
+
 def main():
     test_hero_archetype()
     test_ability_targets()
@@ -264,6 +289,7 @@ def main():
     test_item_drops()
     test_enemy_answers()
     test_colocated()
+    test_main_base_resources()
     test_altar_hero_defeat()
     test_named_identity()
     test_gates_and_pauses()

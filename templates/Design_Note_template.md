@@ -130,6 +130,7 @@ Coherence exception/justification lines (only when needed; 4+ concrete words eac
 - `DROP_REPEAT_OK <itemId> :: <reason>` (intentional repeated item in drop/loot sources)
 - `ENEMY_ANSWER_OK <air|invisible|heavy|caster> :: <reason>` (deliberately unanswerable enemy class)
 - `COLOCATED_OK <x,y> :: <reason>` (intentional overlapping placement at x,y)
+- `MAIN_BASE_RESOURCES: <reason>` (when the player's main base intentionally has 2+ gold mines, including Haunted/Entangled variants; WARN, never FAIL)
 - `HERO_DEFEAT_ALTAR_OK: <reason>` (story reason hero death ends the mission even though a revive building exists)
 - `IDENTITY_OK <unitId> :: <reason>` (renamed unit deliberately keeping stock stats and look)
 - `GATE_SIGNAL_OK <funcOrVar> :: <reason>` (invulnerable target explained elsewhere or intentional)
