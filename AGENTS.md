@@ -1,7 +1,7 @@
 # AGENTS.md - start here
 
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using VibeWarForge to build Warcraft III: The
-Frozen Throne content. For a ready-to-paste setup-only prompt for a new agent, see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
+Frozen Throne content. For a short copy-paste setup prompt for a new agent (it points to the full setup steps in the same file), see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
 `.cursor/rules/vibewarforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
