@@ -3,6 +3,12 @@
 Single-player Warcraft III mission (TFT 1.31 format, <tileset>). One-paragraph premise.
 Example: templates/Design_Note_example_wc3_mission.md.
 
+## Game form and start state
+GAME_FORM: <singleplayer|coop|competitive|survival|hybrid|melee> :: <player count, alliances, and mode>
+START_STATE: <what the player owns and sees at t=0, initial enemy activity, and the obvious win point>
+LEVEL_CAP_OK: <reason>      (only when MaxHeroLevel < 10 is deliberate, e.g. early campaign chapter)
+INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays invulnerable on purpose)
+
 ## Campaign outline
 Chapter list of the campaign this mission belongs to (a stand-alone mission still gets a short outline first).
 As a table with a Goal (or Pattern) column; neighbouring chapters use different patterns (objective type, pressure,

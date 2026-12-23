@@ -412,3 +412,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Oblique reconstructed previews hid the real terrain problems.
 - **Verify:** Checks: `check_preview`, `check_minimap_static`. Preview checks.
 - **Enforcement:** partial
+
+### GEN-GAME-FORM-AND-START-STATE: Declare game form and start state; clarify ambiguous fun-map requests
+
+- **Rule:** Before building a map, infer the game form from context or ask the user when ambiguous (especially fun maps: multiplayer coop, competitive, survival, or hybrid vs. singleplayer). Every map's Design Note must declare `GAME_FORM:` (player/team mode) and `START_STATE:` (what the player owns, sees, and fights at t=0, plus the obvious win point). Start ownership and army grouping, initial enemy activity, visible quests, named-stock hero identity, any permanent invulnerability (`INVULN_OK :: <unit> :: <reason>`), and any reduced hero level cap (`LEVEL_CAP_OK :: <reason>`, e.g. `MaxHeroLevel < 10`) must read immediately or be explicitly justified in the Design Note. Deliberate exceptions remain allowed so mission variety stays intact.
+- **Why:** An ambiguous fun-map request was built as a singleplayer arena without asking, shipping with an unjustified invulnerable enemy hero, a campaign level cap, neutral units beside the start, and an unclear win point while passing the gate green.
+- **Verify:** Checks: `check_game_form`. Wired into `run_all_checks.sh`; fails missing `GAME_FORM:`, missing `START_STATE:`, unjustified permanent invulnerability, and unjustified `MaxHeroLevel < 10`.
+- **Enforcement:** automated

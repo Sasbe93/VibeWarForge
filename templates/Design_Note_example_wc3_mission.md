@@ -3,6 +3,10 @@
 Single-player Warcraft III mission (TFT 1.31 format, Lordaeron Summer). A small force reclaims an old gold mine and
 destroys the enemy keep that overlooks it.
 
+## Game form and start state
+GAME_FORM: singleplayer :: 1 human player (Player 0) vs. 1 computer enemy (Player 1) and neutral hostile creep camps
+START_STATE: Player starts at the south-west roadside town hall with a Paladin hero and peasants; neutral creeps guard the nearby mine, enemy keep holds the north-east, and destroying the keep wins the mission.
+
 ## Campaign outline
 Stand-alone example. Pattern: destroy the enemy keep (one target, no timer).
 
