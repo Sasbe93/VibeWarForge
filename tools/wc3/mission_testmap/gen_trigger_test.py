@@ -1177,6 +1177,8 @@ function TT_Chat takes nothing returns nothing
     if s == "-spoiler on" then
         set gTTSpoiler = false
         call DisplayCineFilter(false)
+        call FogEnable(false)
+        call FogMaskEnable(false)
         call MultiboardSuppressDisplay(false)
         call TT_MiniCover(false)
         call ClearTextMessages()
@@ -1185,6 +1187,8 @@ function TT_Chat takes nothing returns nothing
     elseif s == "-spoiler off" then
         call TT_Log("spoiler protection active again (-spoiler off)")
         set gTTSpoiler = true
+        call FogEnable(true)
+        call FogMaskEnable(true)
         call TT_MiniCover(true)
         call ClearTextMessages()
         call TT_ShowHint()

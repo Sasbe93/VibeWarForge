@@ -50,6 +50,12 @@ def check(J):
         # no periodic chat spam; minimap covered while spoilers are protected
         if re.search(r'TT_ShowStatus|Display\w*Text', fn(J, 'TT_Counter') + fn(J, 'TT_Black') + re.split(r'set\s+(?:udg_)?gTTStalled\s*=\s*true', fn(J, 'TT_Watchdog'))[0]): bad.append('status printed from a periodic timer (chat spam)')
         if 'Minimap-Unknown.blp' not in fn(J, 'TT_MiniCover') or 'call TT_MiniCover(false)' not in fn(J, 'TT_Chat'): bad.append('minimap not covered/restored for spoiler protection')
+        chat_fn = fn(J, 'TT_Chat')
+        for tok in ('FogEnable(false)', 'FogMaskEnable(false)', 'FogEnable(true)', 'FogMaskEnable(true)'):
+            if tok not in chat_fn:
+                bad.append('TT_Chat lacks %s (-spoiler on/off must toggle fog of war and black mask both ways)' % tok)
+        if '-spoiler on' not in fn(J, 'TT_ShowHint') or 'call TT_ShowHint()' not in fn(J, 'TT_Start') or 'call TT_ShowHint()' not in chat_fn:
+            bad.append('test map lacks on-screen -spoiler on command hint (TT_ShowHint in TT_Start and TT_Chat)')
         # fail fast - no single test may idle longer than a small cap; per-test durations in results; spoiler-on view
         def const(n):
             m = re.search(r'(?:constant\s+)?(?:real|integer)\s+(?:udg_)?%s\s*=\s*([\d.]+)' % n, J); return float(m.group(1)) if m else None
