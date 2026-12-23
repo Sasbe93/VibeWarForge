@@ -5,7 +5,7 @@
 Paste this short prompt into a new AI agent when setting up VibeWarForge for the first time. The agent reads the full setup instructions below from the repository itself, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
 
 ```text
-Set yourself up to work with VibeWarForge: clone https://github.com/Sasbe93/VibeWarForge, then read START_PROMPT.md in the repository root and follow its section "Full setup instructions" exactly, step by step. Setup only, no build task yet; I will give you the actual task afterwards.
+Set yourself up to work with VibeWarForge: clone https://github.com/Sasbe93/VibeWarForge, then read START_PROMPT.md in the repository root and follow its section "Full setup instructions" exactly, step by step.
 ```
 
 ## Full setup instructions
@@ -14,7 +14,6 @@ These are the complete setup steps. The agent follows them after the quick-start
 
 ```text
 Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarForge
-Do not execute any build task yet — setup only. I will give you the actual task afterwards.
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/wc3-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
