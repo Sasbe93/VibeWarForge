@@ -21,7 +21,7 @@ def jtext(p):
     m,n=open_map(p); return (m.read('war3map.j') or b'').decode('utf8','replace')
 def analyse(j):
     dv=set(re.findall(r'integer\s+((?:udg_)?g\w*[Dd]iff\w*)\b',j))
-    has=bool(re.search(r'GetGameDifficulty\s*\(',j)) or any(re.search(rf'\b{v}\b\s*(==|>=|<=|>|<|\*)',j) for v in dv)
+    has=bool(re.search(r'GetGameDifficulty\s*\(|\bDS_(?:Count|Scale)\s*\(',j)) or any(re.search(rf'\b{v}\b\s*(==|>=|<=|>|<|\*)',j) for v in dv)
     if not has: return None
     V='|'.join(map(re.escape,dv)) or 'gDiff'
     lines=j.splitlines(); items=[]
@@ -39,6 +39,16 @@ def analyse(j):
             elif re.search(r'RESOURCE|MaxHP|TechResearched|Damage',l): kind='INFO'
             elif WAVEW.search(l): kind='WAVE'
             items.append((kind,h/n,i+1,l.strip()))
+        # DS_Count(e, n, h, b) / DS_Scale(e, n, h, b) from Mission.difficulty_select()
+        for fn_ds, _e, nv, hv, _b in re.findall(r'\b(DS_Count|DS_Scale)\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)', l):
+            n, h = float(nv), float(hv)
+            if n <= 0 or h <= 0 or abs(h - n) < 1e-9: continue
+            kind = 'INFO'
+            if 'TriggerRegisterTimerEventPeriodic' in l: kind = 'INTERVAL'
+            elif 'TimerStart' in l or re.search(r'local real t\b', l): kind = 'TIMER'
+            elif re.search(r'RESOURCE|MaxHP|TechResearched|Damage', l): kind = 'INFO'
+            elif fn_ds == 'DS_Count' or WAVEW.search(l): kind = 'WAVE'
+            items.append((kind, h / n, i + 1, l.strip()))
         m=re.search(rf'exitwhen\s+\w+\s*>=\s*(.*?)\b(?:{V})\b',l)
         if m:
             base=2.0 if re.search(r'[A-Za-z]',m.group(1)) else 0  # assume ~2 from wave counter terms
@@ -47,7 +57,13 @@ def analyse(j):
     # branch tables: if gDiff == 0 / elseif == 2 / else  with 'set X = n'
     for m in re.finditer(rf'if\s+(?:{V})\s*==\s*(\d)\s+then(.*?)endif',j,re.S):
         blk=m.group(0); parts=re.split(rf'\n\s*(elseif\s+(?:{V})\s*==\s*\d\s+then|else)\s*\n',blk)
-        conds=[m.group(1)]+[(re.search(r'==\s*(\d)',c).group(1) if 'elseif' in c else 'n') for c in parts[1::2]]
+        explicit=[m.group(1)]+[re.search(r'==\s*(\d)',c).group(1) for c in parts[1::2] if 'elseif' in c]
+        seen=set(explicit)
+        if '0' in seen and '1' in seen and '2' not in seen: else_c='2'
+        elif '0' in seen and '2' in seen and '1' not in seen: else_c='1'
+        elif '1' in seen and '2' in seen and '0' not in seen: else_c='0'
+        else: else_c='1'
+        conds=[m.group(1)]+[(re.search(r'==\s*(\d)',c).group(1) if 'elseif' in c else else_c) for c in parts[1::2]]
         vals={}
         for c,body in zip(conds,parts[0::2]):
             d={'0':'e','1':'n','2':'h'}.get(c,'n')
@@ -60,7 +76,7 @@ def analyse(j):
     unscaled=[]
     for tv,arg in re.findall(r'TriggerRegisterTimerEventPeriodic\(\s*(\w+)\s*,\s*([^)]*)\)',j):
         fn=trig_of.get(tv,'')
-        if re.search(r'wave|train|attack|spawn|push',tv+fn,re.I) and not re.search(rf'\b(?:{V})\b',arg):
+        if re.search(r'wave|train|attack|spawn|push',tv+fn,re.I) and not re.search(rf'\b(?:{V}|DS_Count|DS_Scale)\b',arg):
             unscaled.append(f'{fn or tv} every {arg.strip()} s')
     wave=[r for k,r,_,_ in items if k=='WAVE']; inter=[1/r for k,r,_,_ in items if k=='INTERVAL']
     p=gm(wave)*gm(inter)

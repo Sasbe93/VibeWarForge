@@ -1,7 +1,11 @@
 """Shared builder for symmetric WC3 melee (ranked-style) maps: flat Ashenvale, tree-wall corridors,
 neutral gold mines, creep camps with item drops, shops, melee war3map.j. Symmetry: 'rot2' (180 deg) or 'rot4' (90 deg).
 World transform: rot2 (x,y)->(-x,-y); rot4 adds (x,y)->(-y,x). Cell (i,j)->(N-1-i,N-1-j)."""
-import struct, math, random, numpy as np, sys, os, json
+import struct, math, random, re, numpy as np, sys, os, json
+_DROP_TAG_RE = re.compile(r'^(?:camp\d+d|.+:drop=)(\d+)$')
+def _drop_level(tag):
+    m = _DROP_TAG_RE.match(tag or '')
+    return int(m.group(1)) if m else None
 sys.path.insert(0,'tools/lib/wc3'); sys.path.insert(0,'tools/wc3')
 from mpq import write_mpq
 import style as ST
@@ -145,12 +149,13 @@ class Melee:
         cu=[]; s.gv=[]
         for k,u in enumerate(s.units):
             if u['id']=='sloc': continue
-            dr='d' in u['tag'].split('camp')[-1]
+            dlv=_drop_level(u.get('tag',''))
+            dr=dlv is not None
             v='gg_unit_n%03d'%k if (u['id']=='ngol' or dr) else 'u'
             if v!='u': s.gv.append(v)
             cu.append("    set %s = CreateUnit(%s, '%s', %.1f, %.1f, %.1f)"%(v,own(u['o']),u['id'],u['x'],u['y'],u['a']))
             if u['id']=='ngol': cu.append('    call SetResourceAmount(%s, %d)'%(v,u['gold']))
-            if dr: cu.append('    call SaveInteger(gDrop, GetHandleId(%s), 0, %d)'%(v,int(u['tag'].split('d')[-1])))
+            if dr: cu.append('    call SaveInteger(gDrop, GetHandleId(%s), 0, %d)'%(v,dlv))
         dl=['    call DefineStartLocation(%d, %.1f, %.1f)'%(u['o'],u['x'],u['y']) for u in st]
         ps=[]
         for u in st:

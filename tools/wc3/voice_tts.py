@@ -127,14 +127,56 @@ def detect_wrappers(J):
             if idx(sp[1]) is None: continue
             W[fn]=(idx(sp[0]),idx(sp[1]),P.index(a[sp[2]]),idx(sp[3])); break
     return W
+def _split_comment(line):
+    """Split a JASS line into (code, comment) at the first // outside double-quoted strings."""
+    q = False
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if q:
+            if ch == '\\' and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                q = False
+        else:
+            if ch == '"':
+                q = True
+            elif ch == '/' and i + 1 < n and line[i + 1] == '/':
+                j = i
+                while j > 0 and line[j - 1] in ' \t':
+                    j -= 1
+                return line[:j], line[j:]
+        i += 1
+    return line, ''
+def _args_balanced(args):
+    """True when no argument contains an unquoted // comment or unbalanced parentheses."""
+    for arg in args:
+        q = False; d = 0; i = 0; n = len(arg)
+        while i < n:
+            ch = arg[i]
+            if q:
+                if ch == '\\' and i + 1 < n: i += 2; continue
+                if ch == '"': q = False
+            else:
+                if ch == '"': q = True
+                elif ch == '/' and i + 1 < n and arg[i + 1] == '/': return False
+                elif ch == '(': d += 1
+                elif ch == ')':
+                    d -= 1
+                    if d < 0: return False
+            i += 1
+        if q or d != 0: return False
+    return True
 def find_lines(J,wrappers=None):
     """[(line_no, func, args, spec)] of dialogue calls with literal name+text and a null sound, outside library Story*/Voice* bodies"""
     wrappers=dict(detect_wrappers(J),**(wrappers or {})); specs=dict(SPECS,**wrappers); res=[]; fn=''
     for n,l in enumerate(J.split('\n')):
-        s=l.strip()
+        code,_=_split_comment(l); s=code.strip()
         if s.startswith('function '): fn=s.split()[1]
         if fn.startswith(('Story','Voice')) or fn in wrappers: continue
-        m=re.match(r'call (\w+)\((.*)\)\s*(//.*)?$',s)
+        m=re.match(r'call (\w+)\((.*)\)$',s)
         if not m or m.group(1) not in specs: continue
         a=split_args(m.group(2)); sp=specs[m.group(1)]
         if max(i for i in sp if i is not None)>=len(a) or a[sp[2]]!='null' or not a[sp[1]].startswith('"'): continue
@@ -209,8 +251,10 @@ def apply(J,voices,prefix='m',workdir='.cache/vo',wrappers=None):
         if sp[3] is not None:
             try: a[sp[3]]='%.2f'%max(float(a[sp[3]]),ms/1000+0.25)
             except ValueError: a[sp[3]]='RMaxBJ(%s, %.2f)'%(a[sp[3]],ms/1000+0.25)
-        ind=lines[n][:len(lines[n])-len(lines[n].lstrip())]; cm=re.search(r'\s//.*$',lines[n])
-        lines[n]=ind+'call %s(%s)'%(f,', '.join(a))+(cm.group(0) if cm else '')
+        if not _args_balanced(a):
+            raise ValueError('voice_tts: malformed call arguments at j:%d (check // VO: comment syntax)'%(n+1))
+        ind=lines[n][:len(lines[n])-len(lines[n].lstrip())]; _,cm=_split_comment(lines[n])
+        lines[n]=ind+'call %s(%s)'%(f,', '.join(a))+cm
         inits.append('    set gVoice[%d] = CreateSound("%s", false, false, false, 10, 10, "")\n    call SetSoundDuration(gVoice[%d], %d)\n'
                      '    call SetSoundChannel(gVoice[%d], 0)\n    call SetSoundVolume(gVoice[%d], 127)'%(k,arch.replace('\\','\\\\'),k,ms,k,k))
         rows.append(dict(k=k,speaker=name,type=vt,voice=TYPES[vt][0],ms=ms,bytes=len(files[arch]),text=txt,file=arch,script=script,

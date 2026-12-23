@@ -3,7 +3,7 @@
  b) variety: a new map must not reuse the tree/texture pattern of an earlier delivered map (seeded noise bug)
  c) guard spread: guards of a neutral building / expansion mine spread over the front arc, spaced like the refs.
     Facing is checked against the open-ground side in ranked_rules_guard_open_ground (the old approach-facing check is retired)."""
-import sys,math,glob,json,os,numpy as np
+import sys,math,glob,json,os,re,numpy as np
 from collections import deque
 sys.path.insert(0,'tools/lib/wc3'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import w3parse, ranked_rules_guard_placement as GUARD_PLACEMENT_TOL
@@ -95,6 +95,34 @@ def arc_of(path):
         a=sorted(math.degrees(math.atan2(u['y']-o['y'],u['x']-o['x']))%360 for u in g)
         gaps=[(a[(k+1)%len(a)]-a[k])%360 for k in range(len(a))]; res[(round(o['x']),round(o['y']))]=360-max(gaps)
     return res
+_TEST_FILE_RE=re.compile(r'(?:chapter|trigger|race)[_ -]?test|test[_ -]?map|testmap|_test\.w3x$',re.I)
+_TEST_TITLE_RE=re.compile(r'chapter test|trigger test|test ?map|testmap|race test|main run',re.I)
+def is_test_map_path(p):
+    parts=[x.lower() for x in os.path.normpath(p).split(os.sep)]
+    if 'tests' in parts[:-1]: return True
+    return bool(_TEST_FILE_RE.search(os.path.basename(p)))
+def is_test_map_archive(B):
+    try:
+        m=B.get('m')
+        if not m: return False
+        if m.read('war3mapImported\\vwf_test_meta.json'): return True
+        w3i=B.get('w3i') or b''
+        if len(w3i)>16:
+            ver=int.from_bytes(w3i[0:4],'little',signed=True)
+            o=12+(16 if ver>=28 else 0)
+            z=w3i.find(b'\0',o)
+            if z>o:
+                t=w3i[o:z].decode('utf8','replace')
+                if t.startswith('TRIGSTR_'):
+                    wts=(m.read('war3map.wts') or b'').decode('utf8','replace')
+                    mm=re.search(r'STRING\s+%d\s*\{\s*(.*?)\s*\}'%int(t.split('_')[1]),wts,re.S)
+                    if mm: t=mm.group(1)
+                if _TEST_TITLE_RE.search(t): return True
+        j=(m.read('war3map.j') or b'').decode('utf8','replace')
+        if 'function TT_Run ' in j or 'function RT_Tick ' in j: return True
+    except Exception:
+        pass
+    return False
 def shared_pattern(path,others):
     A=w3parse.load(path)
     def inner(M):   # interior only: the border tree wall (8 cells inside the camera bound) is similar on every map by design (border_band)
@@ -102,9 +130,10 @@ def shared_pattern(path,others):
         return {(round(d['x']/64),round(d['y']/64)) for d in M['D'] if d['id'] in TREES and x0<=d['x']<=x1 and y0<=d['y']<=y1}
     ta=inner(A); best=(0,None)
     for p in others:
-        if os.path.abspath(p)==os.path.abspath(path): continue
+        if os.path.abspath(p)==os.path.abspath(path) or is_test_map_path(p): continue
         try: B=w3parse.load(p)
         except Exception: continue
+        if is_test_map_archive(B): continue
         if (B['E']['w'],B['E']['h'])!=(A['E']['w'],A['E']['h']): continue
         tb=inner(B)
         sh=len(ta&tb)/max(1,min(len(ta),len(tb)))
@@ -124,7 +153,7 @@ def run(path,I,F):
         if arc is not None and g['n']>=3 and not TOL['arc_min']<=arc<=TOL['arc_max']: why.append('front arc %d deg (want %d-%d)'%(arc,TOL['arc_min'],TOL['arc_max']))
         if why: F.append('area_incentive_c: %d guards of %s at (%d,%d): %s'%(g['n'],g['obj'],g['x'],g['y'],'; '.join(why)))
     I.append('area_incentive_c guard groups checked: %d'%len(G))
-    others=[p for p in glob.glob(globals().get('OTHERS','output/**/*.w3x'),recursive=True) if os.path.basename(p)!=os.path.basename(path)]   # your earlier maps (same file name = this map)
+    others=[p for p in glob.glob(globals().get('OTHERS','output/**/*.w3x'),recursive=True) if os.path.basename(p)!=os.path.basename(path) and not is_test_map_path(p)]   # your earlier maps (same file name & test maps excluded)
     sh,p=shared_pattern(path,others)
     I.append('area_incentive_b max shared interior tree spots with a delivered map: %.0f%% (%s)'%(sh*100,os.path.basename(p) if p else '-'))
     if sh>TOL['share']: F.append('area_incentive_b: %.0f%% of the tree spots repeat %s (signature pattern; seed the noise from the map seed)'%(sh*100,os.path.basename(p)))
