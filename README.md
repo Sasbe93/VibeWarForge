@@ -1,5 +1,7 @@
 # VibeWarForge
 
+**Asked to set up VibeWarForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+
 Guides, design rules, generators and checkers for making **Warcraft III: The Frozen Throne** content: campaign
 missions, ranked/melee maps, custom races and custom units.
 

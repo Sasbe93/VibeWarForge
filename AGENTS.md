@@ -1,5 +1,7 @@
 # AGENTS.md - start here
 
+**Asked to set up VibeWarForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using VibeWarForge to build Warcraft III: The
 Frozen Throne content. For a short copy-paste setup prompt for a new agent (it points to the full setup steps in the same file), see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
 `.cursor/rules/vibewarforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
