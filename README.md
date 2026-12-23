@@ -2,8 +2,10 @@
 
 **Asked to set up VibeWarForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
 
-Guides, design rules, generators and checkers for making **Warcraft III: The Frozen Throne** content: campaign
-missions, ranked/melee maps, custom races and custom units.
+**VibeWarForge** is an **agentic AI toolkit and AI framework for Warcraft III modding**. It equips AI coding agents
+(Claude Code, Cursor, Codex, Copilot, Gemini, and others) with design rules, generators, JASS/map checkers, and a
+quality gate to build and verify custom maps (`.w3x`), campaign missions, melee/ranked maps, custom races, and custom
+units for the **Warcraft III: The Frozen Throne / Reforged World Editor**.
 
 This repository contains **no finished maps, campaigns, races or units** and **no Blizzard assets**. It contains what
 you need to build and verify your own.
@@ -11,6 +13,8 @@ you need to build and verify your own.
 **AI agents: start with [`AGENTS.md`](AGENTS.md)** (short copy-paste setup prompt for new agents, pointing to the full setup steps: [`START_PROMPT.md`](START_PROMPT.md)) (fixed workflow per task, checks that must pass). Open the repository
 root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/lessons.md) and
 [`docs/quality-bar.md`](docs/quality-bar.md), and deliver only what `python3 tools/deliver.py MAP` packs.
+
+**Keep the forge up to date:** agents should run `git pull --ff-only` at the start of every session and before each new map, mission or campaign task, read new `CHANGELOG.md` entries and changed rules/docs if anything updated, re-run setup/preflight if `DEPENDENCIES.md` changed, and stop and tell the user if local changes block the pull (never discard local user work).
 
 > **Formerly VibeModForge.** This repository was split out of the VibeModForge repository (which covered Brood War
 > and Warcraft III together) with its full Git history. The StarCraft: Brood War part lives on in the sister project

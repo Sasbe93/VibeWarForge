@@ -8,6 +8,11 @@ Frozen Throne content. For a short copy-paste setup prompt for a new agent (it p
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
 ## Mandatory for every map, mission or campaign
+0. **Check for forge updates:** at the start of every session and before each new map, mission or campaign task, run
+   `git pull --ff-only` (or `git fetch` and fast-forward) in the repository root. If anything changed, read the new
+   `CHANGELOG.md` entries and re-read any changed rules or docs before continuing; re-run setup/preflight if
+   `DEPENDENCIES.md` changed. Never discard local user work — if uncommitted or local changes block the pull, stop and
+   tell the user.
 1. **Read before you build:** this file, `docs/lessons.md` (how agents got maps wrong before), `docs/wc3-mission-rules.md`
    (rule index: which rules a check enforces and which are judgement), `docs/quality-bar.md`
    (what delivery quality means and what the tools cannot judge), `docs/rules/` (every rule with why and how to verify; table: `docs/rules/traceability.md`), `docs/checklists/pre-build.md` and, before delivery, `docs/checklists/pre-delivery.md`; `docs/quality-system.md` explains the gate, then the guides for your task below.

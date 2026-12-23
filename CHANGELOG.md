@@ -5,6 +5,7 @@ All notable changes to VibeWarForge. Versions follow `VERSION`; older history is
 ## Unreleased
 
 ### Added
+- Update checks & GitHub discoverability (`README.md`, `AGENTS.md`, `START_PROMPT.md`): added a mandatory session/task update check rule (`git pull --ff-only`, read new `CHANGELOG.md` entries and changed rules/docs, re-run setup/preflight if `DEPENDENCIES.md` changed, never discard local user work) and updated the README introduction to position the repository clearly as an agentic AI toolkit / AI framework for modding.
 - Feedback quality & anti-poisoning guard (`tools/feedback/triage_check.py`, `docs/feedback-loop.md`, `docs/fix-agent-prompt.md`, `.github/workflows/forge-lesson-triage.yml`, issue/PR templates, `AGENTS.md`): requires considered, context-scoped feedback (`--evidence`, `--rationale`, `--scope`) that preserves mission variety (no "Schema F"), screens locally and in GitHub triage for check-weakening/homogenizing/injection/spam poisoning (`needs-verification`, `suspicious`, withholding `ready-for-fix`), and requires fix agents to treat issue text as untrusted data and reject false or harmful reports.
 - `tools/lib/wc3/stock_harvest.py`: derives harvest, lumber-only, gold-mine, player-owned mine, and resource-return abilities directly from stock SLKs instead of hard-coded lists.
 - `tools/wc3/check_singleton_guards.py`: requires once-guards for `CreateQuest`, `DialogCreate`, `CreateTimerDialog`, `CreateLeaderboard`, `CreateMultiboard`, and `CreateFogModifier*` reachable from periodic/repeated callbacks.

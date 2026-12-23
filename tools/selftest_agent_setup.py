@@ -81,6 +81,11 @@ need(len(_r['problems']) == 1 and len(_r['exceptions']) == 2, 'deliver.exception
 _ag = read('AGENTS.md') or ''
 for must in ('Self-review', 'docs/review-prompt.md', 'docs/wc3-mission-rules.md'):
     need(must in _ag, f'AGENTS.md lost {must!r}')
+for must in ('git pull', 'CHANGELOG.md'):
+    need(must in _ag, f'AGENTS.md lost update-check rule ({must!r})')
+_sp = read('START_PROMPT.md') or ''
+for must in ('git pull', 'CHANGELOG.md'):
+    need(must in _sp, f'START_PROMPT.md lost update-check rule ({must!r})')
 
 for e in E: print('FAIL', e)
 print('SELFTEST PASS' if not E else f'SELFTEST FAIL ({len(E)})')
