@@ -139,3 +139,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Code generated only by an external toolchain could not be maintained in the editor.
 - **Verify:** Manual: open the map in the World Editor.
 - **Enforcement:** manual
+
+### WC3-EDITOR-OPENS-CLEANLY: A delivered map opens in the target editor without errors
+
+- **Rule:** A map that runs in game but shows errors when opened in the World Editor is not cleanly delivered. The forge builds the TFT 1.31 map format (`w3i` version 25, 1.31 object data and doodad strings). Keep delivered maps within that format unless the Design Note declares `TARGET_VERSION: <version> :: <reason>` for a deliberately newer target, and name the target version in the delivery report. If the user reports editor errors (missing `WESTRING_DOOD_*` strings, unknown database fields, environment map failures), treat the map as not cleanly delivered and check the file versions and object data against the declared target.
+- **Why:** A delivered multiplayer map ran in game, but opening it in the editor produced many missing doodad strings, unknown database fields and a tileset environment map failure, because it carried newer-generation data than the editor understood.
+- **Verify:** `w3i` version and object-data files match the declared target; user report of editor errors is handled as a delivery defect.
+- **Enforcement:** manual
