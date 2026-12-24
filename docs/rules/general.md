@@ -419,3 +419,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** An ambiguous fun-map request was built as a singleplayer arena without asking, shipping with an unjustified invulnerable enemy hero, a campaign level cap, neutral units beside the start, and an unclear win point while passing the gate green.
 - **Verify:** Checks: `check_game_form`. Wired into `run_all_checks.sh`; fails missing `GAME_FORM:`, missing `START_STATE:`, unjustified permanent invulnerability, and unjustified `MaxHeroLevel < 10`.
 - **Enforcement:** automated
+
+### GEN-BOT-COMPLEXITY: Computer-controlled players: choose and record the bot level
+
+- **Rule:** When a map has computer-controlled player slots (bots) in a multiplayer custom map, decide how capable the bots are and record it as `BOT_LEVEL: <simple|standard|advanced> :: <what the bots do: lanes, retreat, shopping, abilities/ultimates, objectives, teamplay>` in the Design Note, and state the level in the delivery report so the user can ask for more. Follow a level the user named. Ask only when the request leaves the expected bot strength genuinely open (for example "add bots" for a competitive team map). Consistent with `GEN-DECIDE-AND-DEFEND`: no option menu by default. Simple bots are legitimate for simple game forms.
+- **Why:** A delivered team map had only simple scripted bots (lane attack-move, retreat at low life, random casts), and the user had expected stronger bots; the chosen level had never been stated.
+- **Verify:** Design note has `BOT_LEVEL:` when computer player slots are scripted as bots; delivery report names the level.
+- **Enforcement:** manual
+
+### GEN-MODEL-SOURCE: Custom units and heroes: choose and record the model source
+
+- **Rule:** For custom units or heroes, choose the model source yourself: stock models (default when a stock model fits the role), imported community models (rated and credited, see `WC3-MODELS-RATED-AND-CREDITED`), or newly made models. Record it as `MODEL_SOURCE: <stock|imported|new> :: <reason>` in the Design Note and name it in the delivery report. Follow a source the user named. Ask only when the request explicitly asks for a new or distinct look that stock models cannot give and the source is unclear. Consistent with `GEN-DECIDE-AND-DEFEND`.
+- **Why:** A custom-hero map used stock hero models with custom names, stats and abilities, and the user had expected the model source to be settled openly beforehand; the choice was never recorded.
+- **Verify:** Design note has `MODEL_SOURCE:` when the map defines custom units or heroes; delivery report names the source.
+- **Enforcement:** manual

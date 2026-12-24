@@ -8,6 +8,8 @@ GAME_FORM: <singleplayer|coop|competitive|survival|hybrid|melee> :: <player coun
 START_STATE: <what the player owns and sees at t=0, initial enemy activity, and the obvious win point>
 LEVEL_CAP_OK: <reason>      (only when MaxHeroLevel < 10 is deliberate, e.g. early campaign chapter)
 INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays invulnerable on purpose)
+BOT_LEVEL: <simple|standard|advanced> :: <what the bots do>      (when computer player slots are scripted as bots)
+MODEL_SOURCE: <stock|imported|new> :: <reason>      (when the map defines custom units or heroes)
 
 ## Campaign outline
 Chapter list of the campaign this mission belongs to (a stand-alone mission still gets a short outline first).
