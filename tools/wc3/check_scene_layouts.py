@@ -9,8 +9,8 @@ Checks:
 
 Exemption in design note: RING_OK <name_or_x,y> :: <reason>
 Usage:
-  check_scene_layouts.py map.w3x [note.md]   -> exit 1 on FAIL
-  check_scene_layouts.py --catalogue [scenes.json] -> validate catalogue layout_type fields"""
+  check_scene_layouts.py map.w3x [note.md] -> exit 1 on FAIL
+  check_scene_layouts.py --composer        -> validate dynamic scene_compose.py output across spots/tilesets"""
 import glob
 import json
 import math
@@ -110,28 +110,57 @@ def _cluster_props(props, eps=310.0):
     return [g for g in groups.values() if 5 <= len(g) <= 20]
 
 
-def check_catalogue(path=None):
-    if path is None:
-        path = os.path.join(H, '..', '..', 'catalogues', 'wc3_scenes', 'scenes.json')
-    data = json.load(open(path, encoding='utf8'))
-    scenes = data.get('scenes', [])
+def check_composer():
+    """Validate dynamic scene composition across tilesets, terrain contexts, families and purposes."""
+    import camp_props_fit as CPF
+    import doodad_terrain_fit as TRF
+    import doodad_tileset_fit as TSF
+    import scene_compose as SC
+
+    stock = TRF.table()
+    samples = [
+        ('L', 'path',        'humanoid',        'camp'),
+        ('F', 'cliff,trees', 'humanoid',        'graveyard'),
+        ('N', 'cliff',       'arachnid',        'nest'),
+        ('B', 'open',        'humanoid',        'supply'),
+        ('A', 'water,trees', 'humanoid',        'wreck'),
+        ('C', 'trees',       'mindless_undead', 'ritual'),
+        ('L', 'open',        'humanoid',        'farm'),
+        ('B', 'path,cliff',  'beast',           'battle_aftermath'),
+        ('J', 'open',        'humanoid',        'ruin'),
+        ('N', 'path',        'elemental',       'landmark'),
+        ('F', 'water',       'humanoid',        'settlement'),
+        ('L', 'trees',       'humanoid',        'festival'),
+    ]
     errs = []
     warns = []
     cnt = Counter()
-    for sc in scenes:
-        sid = sc.get('id', '?')
-        lt = sc.get('layout_type')
+    avoid = []
+    for i, (ts, terr, fam, purp) in enumerate(samples):
+        sc = SC.compose(tileset=ts, terrain=terr, family=fam, purpose=purp, seed=100 + i * 17, avoid_layouts=avoid[-3:])
+        lt = sc['layout']
         if lt not in SL.LAYOUT_TYPES:
-            errs.append(f'scene_unknown_layout: {sid} {sc.get("name", "")} has invalid layout_type={lt!r}')
+            errs.append(f'scene_unknown_layout: composed ({ts},{terr},{purp}) has invalid layout={lt!r}')
             continue
         cnt[lt] += 1
-        if lt == 'ring' and not SL.is_ring_allowed(name=sc.get('name', ''), story=sc.get('story', '')):
-            errs.append(f'scene_ring_misuse: {sid} {sc.get("name", "")} uses ring without ritual/small_camp/festival/arena fit')
-    if len(scenes) >= 3 and len(cnt) == 1:
-        warns.append(f'scene_single_layout: all {len(scenes)} catalogue scenes share layout {next(iter(cnt))!r}')
-    if cnt.get('ring', 0) > max(1, int(len(scenes) * 0.15)):
-        warns.append(f'scene_ring_overuse: {cnt["ring"]}/{len(scenes)} catalogue scenes use ring (>15 %)')
-    return errs, warns, [f'{len(scenes)} scenes, layouts={dict(cnt.most_common())}']
+        avoid.append(lt)
+        if lt == 'ring' and not SL.is_ring_allowed(purpose=purp):
+            errs.append(f'scene_ring_misuse: composed ({ts},{terr},{purp}) used ring without ritual/small_camp/festival/arena fit')
+        for did in sc['doodads']:
+            if did not in stock:
+                errs.append(f'scene_unknown_doodad: composed ({ts},{terr},{purp}) emitted non-stock id {did!r}')
+            else:
+                ok, why = TSF.fits(did, ts)
+                if not ok:
+                    errs.append(f'scene_tileset_unfit: composed ({ts},{terr},{purp}) emitted {did!r}: {why}')
+            bad = CPF.forbidden(did, fam)
+            if bad:
+                errs.append(f'scene_family_unfit: composed ({ts},{terr},{fam},{purp}) emitted {did!r} forbidden ({bad})')
+    if len(samples) >= 3 and len(cnt) == 1:
+        warns.append(f'scene_single_layout: all {len(samples)} composed samples share layout {next(iter(cnt))!r}')
+    if cnt.get('ring', 0) > max(1, int(len(samples) * 0.15)):
+        warns.append(f'scene_ring_overuse: {cnt["ring"]}/{len(samples)} composed samples use ring (>15 %)')
+    return errs, warns, [f'{len(samples)} composed samples, layouts={dict(cnt.most_common())}']
 
 
 def check_map(path, notes=()):
@@ -230,8 +259,8 @@ def main():
     if not args:
         print(__doc__.strip())
         sys.exit(2)
-    if args[0] == '--catalogue':
-        errs, warns, info = check_catalogue(args[1] if len(args) > 1 else None)
+    if args[0] == '--composer':
+        errs, warns, info = check_composer()
     else:
         errs, warns, info = check_map(args[0], args[1:])
     for e in errs:

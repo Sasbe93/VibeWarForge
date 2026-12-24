@@ -115,28 +115,60 @@ class Mission(wc3water.MeleeW):
         bundle while it carries resources home and loop `work` while it repairs (jass_worker_anims.j, injected at build)"""
         if not hasattr(s,'wanims'): s.wanims=[]
         s.wanims.append(dict(unit=unit,needs=[n.strip() for n in needs.split(',') if n.strip()],attach=attach,work=work))
-    def scene(s,c,ids,r=260,salt=0,solid=(),family=None,name=None,purpose=None,link='',density='medium',layout=None,facing=None):
-        """landmark scene: places props around c using a non-circular spatial layout chosen from `layout` or
-        defaulted from `purpose`/`name`/`salt` (see tools/wc3/scene_layouts.py: line_along_path, against_backdrop,
-        pile, scattered_cluster, rows_grid, enclosure, arc, ring). `ring` is restricted to ritual, small_camp,
-        festival and arena scenes. The prop list, the centre and the dressing must be unique to THIS mission:
-        never copy a previous chapter's scene list or place the same cluster at the same cells relative to a start.
+    def scene(s,c,ids=None,r=260,salt=0,solid=(),family=None,name=None,purpose=None,link='',density='medium',layout=None,facing=None,terrain='open'):
+        """landmark scene: places props around c using a spatial layout chosen from `layout` or dynamically
+        derived from `terrain`, `purpose`, `family`, `density`, and the map seed (see tools/wc3/scene_compose.py
+        and tools/wc3/scene_layouts.py: line_along_path, against_backdrop, pile, scattered_cluster, rows_grid,
+        enclosure, arc, ring). When `ids` is omitted or empty, props are composed dynamically for the tileset and
+        location instead of pulled from a fixed list. `ring` is restricted to ritual, small_camp, festival and arena
+        scenes. The prop list, the centre and the dressing must be unique to THIS mission: never copy a previous
+        chapter's scene list or place the same cluster at the same cells relative to a start.
         `solid` is accepted for compatibility and ignored: props block by their own pathing (pathing blockers are
         allowed in campaigns, just never on/at trees)."""
         import scene_layouts as SL
-        if purpose:   # scene_purpose: fill the scene up to its preset (nest = dense webs, egg sacs, victims, tunnels ...)
+        composed=None
+        if not ids:   # dynamic scene composition from tileset, terrain, family and purpose
+            import scene_compose as SC
+            _avoid=[x['layout'] for x in s.scenes[-3:] if x.get('layout')]
+            composed=SC.compose(
+                tileset=s.TILESET,
+                terrain=terrain,
+                family=family or 'humanoid',
+                purpose=purpose or 'camp',
+                density=density,
+                seed=s.seed*1009+salt+len(s.scenes)*37,
+                avoid_layouts=_avoid,
+                facing=facing,
+                radius=r,
+                name=name or '',
+                story=link,
+            )
+            ids=[d.encode() for d in composed['doodads']]
+            if not ids: return
+        elif purpose:   # scene_purpose: fill explicit ids up to the preset (nest = dense webs, egg sacs, victims, tunnels ...)
             import scene_purpose as SPU, math as _m
-            _P=SPU.presets()['presets'][purpose]; _f=SPU.presets()['density'].get(density,1.0)
-            ids=list(ids); _k=0; _enc=(lambda d: d.encode() if ids and isinstance(ids[0],bytes) else d)
-            for _cl,_n in _P['need'].items():   # first every needed class (webs, egg sacs, victims, tunnels ...)
-                _have=sum(1 for d in ids if _cl in SPU.classes(d.decode() if isinstance(d,bytes) else d,''))
-                _cand=[d for d in _P['props'] if _cl in SPU.classes(d,'')]
-                for _q in range(max(0,_m.ceil(_n*_f)-_have)):
-                    if _cand: ids.append(_enc(_cand[_q%len(_cand)]))
-            while len(ids)<_m.ceil(_P['min']*_f) and _P['props']:
-                ids.append(_enc(_P['props'][_k%len(_P['props'])])); _k+=1
-            r=min(r,_P['radius']*0.8)
-        lt=layout or SL.default_layout(purpose=purpose,name=name,salt=salt+len(s.scenes))
+            _P=SPU.presets()['presets'].get(purpose)
+            if _P:
+                _f=SPU.presets()['density'].get(density,1.0)
+                ids=list(ids); _k=0; _enc=(lambda d: d.encode() if ids and isinstance(ids[0],bytes) else d)
+                for _cl,_n in _P['need'].items():   # first every needed class (webs, egg sacs, victims, tunnels ...)
+                    _have=sum(1 for d in ids if _cl in SPU.classes(d.decode() if isinstance(d,bytes) else d,''))
+                    _cand=[d for d in _P['props'] if _cl in SPU.classes(d,'')]
+                    for _q in range(max(0,_m.ceil(_n*_f)-_have)):
+                        if _cand: ids.append(_enc(_cand[_q%len(_cand)]))
+                while len(ids)<_m.ceil(_P['min']*_f) and _P['props']:
+                    ids.append(_enc(_P['props'][_k%len(_P['props'])])); _k+=1
+                r=min(r,_P['radius']*0.8)
+        if layout:
+            lt=layout
+        elif composed is not None:
+            lt=composed['layout']
+        elif terrain and terrain != 'open':
+            import scene_compose as SC
+            _avoid=[x['layout'] for x in s.scenes[-3:] if x.get('layout')]
+            lt=SC.choose_layout(terrain=terrain,purpose=purpose or 'camp',seed=s.seed*1009+salt+len(s.scenes)*37,avoid_layouts=_avoid,name=name or '',story=link)
+        else:
+            lt=SL.default_layout(purpose=purpose,name=name,salt=salt+len(s.scenes))
         if lt not in SL.LAYOUT_TYPES:
             raise ValueError('unknown scene layout %r (expected one of %s)'%(lt,', '.join(SL.LAYOUT_TYPES)))
         if name: s.scenes.append(dict(name=name,xy=list(s.wxy(c)),purpose=purpose or '',link=link,density=density,layout=lt))

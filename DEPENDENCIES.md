@@ -16,7 +16,7 @@ Classes: **(a)** shipped in this repo or freely installable · **(b)** not shipp
 | `data/wc3/tech/build_json.py` (overlay), `tools/wc3/check_summon_food.py` | Liquipedia page scrapes | (c) | Bundled in `data/wc3/tech/sources/` and `lq_verified.json` (CC BY-SA) |
 | `render_wc3.py`, `render_preview.py`, `render_wc3_portrait.py` | Blender (`bpy`) + WC3 models | (b) | Optional preview rendering only |
 | `tools/lib/wc3_bridges/analyse.py`, `tools/wc3/camp_metrics.py` | Reference maps | (b)/(c) | Results bundled (`bridges_ref.json`, `camp_metrics.json`) |
-| Doodad IDs (`data/wc3/doodad_ids.txt`), scene catalogue | - | (a) | Derived ID lists, no game assets |
+| Doodad IDs (`data/wc3/doodad_ids.txt`) | - | (a) | Derived ID lists, no game assets |
 
 
 ## Voiced dialogue (tools/wc3/voice_tts.py)

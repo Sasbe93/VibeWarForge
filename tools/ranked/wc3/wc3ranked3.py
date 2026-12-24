@@ -155,24 +155,19 @@ class MeleeR(Melee):
            'nmr':('ZOsh','LOt1','NObo'),'ngs':('NObc','NObk','NObo'),'ngr':('NObc','NObk','NObo'),'nsp':('LOsc','LOic','NObo'),
            'nban':('NOfp','NOft','LOt1'),'nrog':('NOfp','NOft','LOt1'),'nass':('NOfp','NOft','LOt1'),'nenf':('NOfp','NOft','LOt1'),
            'nhar':('LOss','NObo','LOsk'),'ncen':('LOsk','NObo','NOft'),'nsat':('AOnt','LOsk','NObo')}
-    # scene_props: scene catalogue (catalogues/wc3_scenes/scenes.json): camps pick a fitting scene (tileset, creep family, ranked use)
+    # dynamic scene dressing: derives camp props and layout from tileset, local terrain and creep family (scene_compose.py)
     TILESET_NAME={b'L':'Lordaeron Summer',b'F':'Lordaeron Fall',b'B':'Barrens',b'J':'Dalaran Ruins',b'N':'Northrend',b'A':'Ashenvale',b'C':'Felwood'}
-    SCENES=None
-    @classmethod
-    def scenes(cls):
-        if cls.SCENES is None:
-            import json
-            try: cls.SCENES=json.load(open('catalogues/wc3_scenes/scenes.json'))['scenes']
-            except Exception: cls.SCENES=[]
-        return cls.SCENES
-    def pick_scene(s,ids):
-        fam=s.family(ids); tn=s.TILESET_NAME.get(s.TILESET)
-        used=getattr(s,'_scenes_used',set()); s._scenes_used=used
-        ok=[x for x in s.scenes() if x['use'] in ('both','ranked') and x['tileset']==tn
-            and s.family([x['creeps']['center']]+list(x['creeps']['flank']))==fam]
-        if not ok: return None
-        fresh=[x for x in ok if x['id'] not in used] or ok          # variety: no repeat per side (mirrored copy is automatic)
-        x=fresh[(len(used)*7+len(s.camps))%len(fresh)]; used.add(x['id']); return x
+    def _camp_terrain(s,c,rad=4):
+        cx,cy=int(round(c[0])),int(round(c[1]))
+        H,W=s.road.shape
+        y0,y1=max(0,cy-rad),min(H,cy+rad+1)
+        x0,x1=max(0,cx-rad),min(W,cx+rad+1)
+        tags=[]
+        if s.road[y0:y1,x0:x1].any(): tags.append('path')
+        if s.wet[max(0,cy-rad):min(s.wet.shape[0],cy+rad+1),max(0,cx-rad):min(s.wet.shape[1],cx+rad+1)].any(): tags.append('water')
+        if s.grove[y0:y1,x0:x1].any(): tags.append('trees')
+        if s.rock[y0:y1,x0:x1].any(): tags.append('cliff')
+        return ','.join(tags) if tags else 'open'
     @staticmethod
     def family(ids):
         for id in ids:
@@ -213,24 +208,53 @@ class MeleeR(Melee):
         d0=len(s.dress)
         for (did,dc) in dress: s.dress.append((did,dc))
         fam=s.family(ids)
-        sc=s.pick_scene(ids) if theme and fam else None
         import sys as _s
         if 'tools/wc3' not in _s.path: _s.path.insert(0,'tools/wc3')
         import scene_layouts as _SL
+        import scene_compose as _SC
         _crr=random.Random(s.vseed*1009+len(s.camps)*37)
         _f_ang=math.atan2(fy,fx)
-        if sc:                                                 # scene_props: scene dressing; ranked filters: no graves (edge_props dirt patch) / farm props (farm_props) at camps
-            GR={'LOgr','LOpg','NOgv','NOtb','YOgr','ZOgr'}
+        _sc_tag=None
+        if theme and fam:                                      # dynamic scene dressing; ranked filters: no graves / farm props at camps
             import doodad_tileset_fit as _TF   # tileset fit
-            dd=[d for d in sc['doodads'] if d not in GR and d not in FARM and d[1:2]=='O' and _TF.fits(d,s.TILESET.decode())[0]][:4]
-            lt=sc.get('layout_type') or _SL.default_layout(name=sc.get('name',''),salt=len(s.camps))
-            if lt=='ring' and not _SL.is_ring_allowed(name=sc.get('name',''),story=sc.get('story','')):
+            GR={'LOgr','LOpg','NOgv','NOtb','YOgr','ZOgr'}
+            _used_lt=getattr(s,'_layouts_used',[])
+            _terr=s._camp_terrain(c)
+            _purp='small_camp' if len(ids)<=3 and guard is None else 'camp'
+            _comp=_SC.compose(
+                tileset=s.TILESET,
+                terrain=_terr,
+                family=fam,
+                purpose=_purp,
+                density='medium',
+                seed=s.vseed*1009+len(s.camps)*37,
+                count=4,
+                avoid_layouts=_used_lt[-3:],
+                ranked=True,
+                ranked_o_only=True,
+                facing=_f_ang,
+                radius=1.7*128.0,
+            )
+            _ts_s=s.TILESET.decode()
+            dd=[]
+            for d in _comp['doodads']:
+                if d in GR or d in FARM: continue
+                if d[1:2]!='O':
+                    d=_TF.substitute(d,_ts_s)
+                    if not d or d in GR or d in FARM or d[1:2]!='O': continue
+                if _TF.fits(d,_ts_s)[0]:
+                    dd.append(d)
+            dd=dd[:4]
+            lt=_comp['layout']
+            if lt=='ring' and not _SL.is_ring_allowed(purpose=_purp,name='',story=''):
                 lt='against_backdrop'
             if dd:
+                s._layouts_used=_used_lt+[lt]
+                _sc_tag=f'{_purp}:{lt}'
                 for did,(dx,dy,_ang) in zip(dd,_SL.place_offsets(lt,len(dd),rr=_crr,radius_cells=1.7,facing=_f_ang)):
                     s.dress.append((did,(c[0]+dx,c[1]+dy)))
             if len(dd)>=2: theme=False
-        s.campscene=getattr(s,'campscene',[])+[(c,sc['id'] if sc else None)]
+        s.campscene=getattr(s,'campscene',[])+[(c,_sc_tag)]
         if theme and fam:                                     # camp_formation: >=2 themed props behind/beside the camp (varied non-ring layout)
             th=s.THEME[fam]; have=sum(1 for (did,_) in dress if did in th)
             need=max(0,2-have)+(1 if have==0 else 0)

@@ -114,9 +114,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-SCENE-LAYOUTS: Scene layouts match their story; reserve rings for fitting scenes
 
-- **Rule:** Choose a scene's spatial arrangement from its story and terrain instead of placing every scene in a circle. Derived from an analysis of 35 Blizzard WC3 campaign and melee maps (464 prop-scene clusters of 3-24 props; 46 maps incl. 11 community ladder maps = 660 clusters), use `line_along_path` (~49 %), `against_backdrop` (~23 %), `pile` (~13 %), `scattered_cluster` (~5 %), `rows_grid` (~4.5 %), `enclosure` (~3 %), or `arc` (~3 %) by default. Reserve `ring` (closed circle, ~0.2 % in shipped Blizzard maps) strictly for `ritual`, `small_camp`, `festival`, and `arena` scenes, and vary layout types across a map.
-- **Why:** Every scene in the catalogue and builder defaulted to a circle or half-circle, making graveyards, camps, supply piles, ruins and mines look mechanical and repetitive.
-- **Verify:** Checks: `check_scene_layouts`. Scene layout check on `<map>.scenes.json`, `war3map.doo` and `catalogues/wc3_scenes/scenes.json`. Exemption: `RING_OK <name_or_x,y> :: reason`.
+- **Rule:** Derive each scene's props and spatial arrangement dynamically from the place, story, inhabitants and local terrain (`tools/wc3/scene_compose.py`) instead of picking from fixed example lists or placing every scene in a circle. Blizzard's empirical shares (35 Blizzard WC3 campaign and melee maps, 464 prop-scene clusters; 46 maps incl. 11 community ladder maps = 660 clusters) act only as soft weights: `line_along_path` (~49 %), `against_backdrop` (~23 %), `pile` (~13 %), `scattered_cluster` (~5 %), `rows_grid` (~4.5 %), `enclosure` (~3 %), `arc` (~3 %, open half-ring allowed for general scenes), and `ring` (~0.2 %). Reserve `ring` (closed circle) strictly for `ritual`, `small_camp`, `festival`, and `arena` scenes, and vary layout types across a map.
+- **Why:** Fixed example scenes and default circles/half-circles made graveyards, camps, supply piles, ruins and mines look mechanical and repetitive.
+- **Verify:** Checks: `check_scene_layouts`. Scene layout check on `<map>.scenes.json`, `war3map.doo`, and dynamic composer output (`--composer`). Exemption: `RING_OK <name_or_x,y> :: reason`.
 - **Enforcement:** automated
 
 ### WC3-PROPS-FIT-SCENE: Props fit their scene, faction and lore

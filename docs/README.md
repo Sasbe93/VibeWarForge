@@ -10,7 +10,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | Forge info | `forge-info.md` (rough capability overview; shown when the user writes the forge info command, see `AGENTS.md`) |
 | Skills | `skills/` (`skills/README.md` lists them) |
 | Workflows | `docs/workflows.md`, `AGENTS.md` "Campaign mission" |
-| Knowledge base | this page: the guides below, `data/`, `catalogues/`, `templates/` |
+| Knowledge base | this page: the guides below, `data/`, `templates/` |
 | Decision logic | `docs/decision-logic.md` |
 | Tools | `tools/README.md`, `docs/tools-overview.md` (every script), `DEPENDENCIES.md` |
 | Memory (experience and context) | `docs/rules/` (every rule with why, verify, enforcement), `docs/lessons.md` (working mistakes) |

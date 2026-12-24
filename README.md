@@ -31,7 +31,7 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 | `examples/` | Good and bad examples with the checks that catch them (`examples/good-vs-bad/`). Learn from them, never copy them. |
 | `tools/` | Checkers, generators and libraries (see `tools/README.md`). |
 | `data/` | Derived data: stock tech trees of the five base races (Human, Orc, Undead, Night Elf, Naga) as JSON + PNG charts, ability references, reference map metrics (see `data/README.md`). |
-| `catalogues/` | A 100-scene catalogue for dressing campaign maps. |
+| `catalogues/` | Notes on retired catalogues; scenes are composed dynamically with `tools/wc3/scene_compose.py`. |
 | `templates/` | Design note template and a worked example. |
 | `external/` | Empty: place third-party/Blizzard files here yourself (see `external/README.md`). |
 | `output/` | Generated files (git-ignored). |

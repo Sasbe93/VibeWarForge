@@ -1,3 +1,3 @@
 # catalogues/
 
-- `wc3_scenes/`: 100 scene ideas for Warcraft III maps and missions (`WC3_Scene_Catalogue_100.md`, `scenes.json`), with unit/doodad IDs.
+Fixed Warcraft III scene example catalogues were removed because hardcoded scene lists encourage repetitive copy-paste layouts. Compose scenes dynamically for each location (tileset, local terrain, creep family, story purpose and seed) using `tools/wc3/scene_compose.py` and `tools/wc3/scene_layouts.py`.

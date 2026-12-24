@@ -415,7 +415,8 @@ Pathing-blocking doodads/destructables (non-tree; trees have own symmetry) must 
 - Hay bales/clumps (LOhb, LOhc, LOrh), hay carts (LOch/LOcb/LOrc/LOxx), troughs LOtr, wheelbarrows LOwb/LOwr, hitching posts LOhp are artificial props and only stand in a farm scene: a fence (VOfs/VOas/VOfl/VOal/NOfl/NOal/LOsw) or >=3 farm props within 450 wu, at an edge (<=3 cells). A market, shop or camp alone is no context.
 - Builder: farm ids are removed from context_scatter and edge-theme filler; camp themes use fire pits/trash instead of carts/wheelbarrows; m.farmstead(c) builds the scene (fence run + bale + hay clump + cart + trough + wheelbarrow), moved to an edge like graveyards.
 
-## Scene catalogue
+## Dynamic scenes
+- Camp scenes are composed dynamically per location with `tools/wc3/scene_compose.py` from tileset, local terrain (path, cliff, water, trees, open), creep family, purpose and map seed. Fixed scene example lists are not used.
 
 ## Border band / margin like the refs
 - Cause: the Build edge filler put a doodad on 40 % of all margin cells (outside the camera bound). One test map had 446 LOhb/LOhc hay, 484 LRrk and 529 LSst stumps there, 0.30/cell. The test map had the same, with AOhs.
@@ -460,4 +461,4 @@ Pathing-blocking doodads/destructables (non-tree; trees have own symmetry) must 
 - Module `tools/wc3/doodad_tileset_fit.py` with data `doodad_tileset_fit.json` (stock `tilesets` field of the doodad/destructable tables plus per-family usage counts from 67 reference ranked maps). Families: temperate L F Q V A J X Y Z C, snow W N I, barren B O D G K.
 - A doodad fits if its stock tilesets are `*` or contain the map tileset, or share its family, or at least 2 reference maps of that family use it, or the map's ground palette contains a tile of the doodad's family.
 - Checker (`check_ranked_wc3.py`): FAIL for snow/ice-family props on a non-snow map without snow/ice ground (only 2 of 67 reference maps do this); other off-family ids are info only.
-- Builder (`wc3ranked3.py`) is strict: it substitutes (`NObo`/`NObc`/`NObk`->`LOrb`, `NOgv`/`NOtb`->`LOgr`, `NRic`/`IRrk`->`LRrk`, `NWf1`->`LOsk`) or drops unfitting doodads; scene picks skip them; each scene in `catalogues/wc3_scenes/scenes.json` lists them in `tileset_unfit`. Camp dressing places props using each scene's `layout_type` (`tools/wc3/scene_layouts.py`, reserving `ring` for ritual/small_camp/festival/arena scenes), and graveyards sit in ordered `rows_grid` rows rather than circles.
+- Builder (`wc3ranked3.py`) is strict: it substitutes (`NObo`/`NObc`/`NObk`->`LOrb`, `NOgv`/`NOtb`->`LOgr`, `NRic`/`IRrk`->`LRrk`, `NWf1`->`LOsk`) or drops unfitting doodads; dynamic camp composition (`tools/wc3/scene_compose.py`) skips unfitting ids and filters by tileset, family, farm and grave rules. Camp dressing places props using the composed layout (`tools/wc3/scene_layouts.py`, reserving `ring` for ritual/small_camp/festival/arena scenes and varying layouts across camps on a map), and graveyards sit in ordered `rows_grid` rows rather than circles.

@@ -257,7 +257,7 @@ Ranked-specific thresholds, checkers and builder notes are in `wc3-ranked-maps.m
 - **Not only narrow paths:** mostly wide lanes and some open fighting fields, with a few deliberate chokes.
 - **Edges:** follow the general Map edge rule (section 1, Map layout basics).
 - **Creep camps:** back to a blocker, facing the open approach with one shared facing; identical units flank, the unique or strongest unit stands in the middle; props that match the creep family.
-- **Silent visual stories:** small prop scenes, e.g. wolves digging bones out of a graveyard (see `catalogues/wc3_scenes/`).
+- **Silent visual stories:** small prop scenes derived dynamically from the place, terrain, inhabitants and story (use `tools/wc3/scene_compose.py`; fixed scene lists are not used).
 - **Signature variety:** no fixed signature features repeated from map to map; random patterns derive from the map seed, not the map size or constants.
 - **Camp behaviour:** creeps created in war3map.j need `SetUnitAcquireRange(u, 200)`; Marketplaces only stock items from `UnitDropItem` creep drops.
 - **Blocker symmetry (symmetric maps):** pathing blockers block the same spots on each side, ideally with different ids of the same footprint.
@@ -334,11 +334,11 @@ Every visible name fits the story and the mission's factions, also for neutral u
 - Every doodad cluster is a scene with a stated story purpose and matching props and density. Design note line: `SCENE <name> [@ x,y] :: <purpose>; <story link>; <sparse|medium|dense>`.
 - Presets (`tools/wc3/scene_presets.json`): nest (dense webs, egg sacs, cocooned prey or victims, tunnels), trap (on the escape route: webs across the path, caught victims), lair, camp, settlement, wreck, graveyard, ruin, landmark.
 - A scene tells its story visually. Dialogue mentions are optional and only for scenes that really matter to the mission; no check requires them.
-- Builder: `Mission.scene(c, ids, name=, purpose=, link=, density=, family=, layout=, facing=)` fills the scene up to its preset (every needed class first, then the minimum count), arranges props via `tools/wc3/scene_layouts.py` (`line_along_path`, `against_backdrop`, `pile`, `scattered_cluster`, `rows_grid`, `enclosure`, `arc`, or `ring` restricted to `ritual`/`small_camp`/`festival`/`arena`), writes `<map>.scenes.json` (incl. `layout`) and prints the SCENE lines for the design note. Culture props such as nerubian egg sacs fit any tileset (doodad_tileset_fit CULTURE).
+- Builder: `Mission.scene(c, ids=None, name=, purpose=, link=, density=, family=, layout=, facing=, terrain='open')` composes fitting stock props dynamically via `tools/wc3/scene_compose.py` when `ids` is omitted or empty (tileset, terrain context, creep family, purpose, density and seed; fixed example lists are not used), or fills explicit `ids` up to the preset. It arranges props via `tools/wc3/scene_layouts.py` (`line_along_path`, `against_backdrop`, `pile`, `scattered_cluster`, `rows_grid`, `enclosure`, `arc`, or `ring` restricted to `ritual`/`small_camp`/`festival`/`arena`), writes `<map>.scenes.json` (incl. `layout`) and prints the SCENE lines for the design note. Culture props such as nerubian egg sacs fit any tileset (doodad_tileset_fit CULTURE).
 - Check `tools/wc3/scene_purpose.py` (in run_all_checks): FAIL for a cluster without a SCENE line, an unknown purpose, or too few props / a missing class for the purpose and density.
 
 ## Decoration is unique to each mission
-Never copy a previous mission's doodad list, scene centre or building cells; invent dressing from this chapter's place and story. A scene ring starts at a seed-dependent angle, but the list and the place must still be new. Check: `check_doodad_cluster_repeat.py`.
+Never copy a previous mission's doodad list, scene centre or building cells; invent dressing from this chapter's place and story. A composed scene varies props, layout and facing from the spot's terrain and map seed, and both the props and the place must still be new. Check: `check_doodad_cluster_repeat.py`.
 
 ## Items need a reason
 An item is placed only as a creep drop, in a destructable container, at a guarded camp, as a quest/script reward or as a declared secret; never loose on open ground as an area incentive. Check: `check_item_unguarded_loose.py`.
