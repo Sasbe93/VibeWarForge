@@ -212,9 +212,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-EFFECTS-SIGNALED-IN-WORLD: Gameplay effects are visible where they apply
 
-- **Rule:** Every gameplay effect is visually signaled in the world where it applies. Area, lane, zone or aura bonuses (for example regeneration on a lane) get a visible ground marking, doodad, glow, particle or unit effect at that location while they are active or available, not only UI text, pings or tooltips. The marker is removed or changed when the effect ends. Purely informational states may stay in the UI.
-- **Why:** A lane that granted life and mana regeneration showed no visual indication on the lane, so players could not see where the bonus applied or that it was active.
-- **Verify:** Self-review lists each area/zone/aura effect and the world marker that shows it; look at the preview or play it.
+- **Rule:** Every gameplay effect is visually signaled in the world where it applies. Area, lane, zone or aura bonuses (for example regeneration on a lane) get a visible ground marking, doodad, glow, particle or unit effect at that location while they are active or available, not only UI text, pings or tooltips. The marker is removed or changed when the effect ends. Ongoing stat modifiers (movement speed, attack speed, armor, damage) must also show a buff or debuff whose sign matches the actual effect: never apply a slow or penalty with no negative buff icon, and never leave a green bonus readout on a stat that is actually reduced. Deliberate invisible mechanics may remain when justified in the Design Note; purely informational states may stay in the UI.
+- **Why:** A lane that granted life and mana regeneration showed no visual indication on the lane, and custom abilities/penalties slowed heroes with no negative buff icon while movement speed still displayed green as if bonused, misleading players about the game state.
+- **Verify:** Self-review lists each area/zone/aura effect with its world marker and each ongoing stat modifier with its matching buff/debuff; verify buff polarity and HUD stat color in game (cannot be proven statically).
 - **Enforcement:** manual
 
 ### WC3-CHANNEL-ORDERS: Channel abilities use valid engine order strings matching target type

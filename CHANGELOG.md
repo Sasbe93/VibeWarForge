@@ -27,6 +27,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 - Rule `WC3-EDITOR-OPENS-CLEANLY` (`docs/rules/wc3-editor-and-delivery.md`, `templates/Design_Note_template.md`): a map that runs in game but errors on editor open is not cleanly delivered; newer targets are declared with `TARGET_VERSION:` (issue #11).
 
 ### Changed
+- Rule `WC3-EFFECTS-SIGNALED-IN-WORLD` (`docs/rules/wc3-heroes-abilities-and-units.md`): extended with ongoing stat-modifier clarity (every persistent slow/penalty/bonus shows a buff or debuff whose sign matches the actual effect, never a green bonus readout for a penalty; deliberate invisible mechanics allowed if justified in the Design Note) (issue #23; world VFX part was already covered by issue #17).
 - Fun-map pacing guidance (`docs/funmap-patterns.md`, `docs/wc3-map-design.md`, `docs/rules/wc3-story-cinematics-and-voice.md`): clarified that campaign intro cinematic expectations do not apply to multiplayer custom/fun maps by default; a short announcer/briefing is enough unless an intro is deliberately justified in the Design Note (issue #21).
 - Former umbrella repository renamed from VibeModForge to ModSkillForge; docs and messages use the new name. Maps and provenance records that carry the old umbrella name are still recognised.
 - Repository renamed from VibeWarForge to WarSkillForge: repository name, links, the info command (`#warskillforgeinfo`) and the Cursor rule file (`.cursor/rules/warskillforge.mdc`). Maps and provenance records built under the old name are still read.
