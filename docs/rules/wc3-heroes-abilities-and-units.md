@@ -209,3 +209,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Placing air or invisible enemies with no reachable counter forces frustrating attrition or soft-blocks camps.
 - **Verify:** Checks: `check_enemy_answers`. Known static limit: verifies mission-wide type reachability rather than the exact minute a player first enters a camp.
 - **Enforcement:** partial
+
+### WC3-EFFECTS-SIGNALED-IN-WORLD: Gameplay effects are visible where they apply
+
+- **Rule:** Every gameplay effect is visually signaled in the world where it applies. Area, lane, zone or aura bonuses (for example regeneration on a lane) get a visible ground marking, doodad, glow, particle or unit effect at that location while they are active or available, not only UI text, pings or tooltips. The marker is removed or changed when the effect ends. Purely informational states may stay in the UI.
+- **Why:** A lane that granted life and mana regeneration showed no visual indication on the lane, so players could not see where the bonus applied or that it was active.
+- **Verify:** Self-review lists each area/zone/aura effect and the world marker that shows it; look at the preview or play it.
+- **Enforcement:** manual
