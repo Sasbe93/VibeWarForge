@@ -206,6 +206,44 @@ def test_issue_19_quest_registry_and_hero_atar():
     assert 'quest_registry: TT_RegQuest does not lazily initialize gTTH when null' in open(os.path.join(ROOT, 'tools', 'wc3', 'check_test_results.py'), encoding='utf-8').read()
 
 
+def test_issue_20_channel_orders():
+    import check_channel_orders as CCO
+    known = CCO.load_stock_orders()
+    assert len(known) >= 200, len(known)
+    # Real orders cited in issue #20 must pass for matching Ncl2
+    real = {
+        'A001': ('ANcl', {'Ncl6': {1: 'stomp'}, 'Ncl2': {1: 0}}),
+        'A002': ('ANcl', {'Ncl6': {1: 'spiritwolf'}, 'Ncl2': {1: 0}}),
+        'A003': ('ANcl', {'Ncl6': {1: 'summonfactory'}, 'Ncl2': {1: 2}}),
+        'A004': ('ANcl', {'Ncl6': {1: 'stasistrap'}, 'Ncl2': {1: 2}}),
+        'A005': ('ANcl', {'Ncl6': {1: 'rejuvination'}, 'Ncl2': {1: 1}}),
+        'A006': ('ANcl', {'Ncl6': {1: 'channel'}, 'Ncl2': {1: 3}}),
+        'A007': ('ANcl', {'Ncl2': {1: 1}}),  # inherits default 'channel'
+    }
+    F, W, _I, n = CCO.check_data(real, known_orders=known)
+    assert n == 7 and not F and not W, (F, W, n)
+    # Unknown / typo / slot names must FAIL
+    bad = {
+        'A010': ('ANcl', {'Ncl6': {1: 'rejuvenation'}, 'Ncl2': {1: 1}}),
+        'A011': ('ANcl', {'Ncl6': {1: 'stormbolt'}, 'Ncl2': {1: 1}}),
+        'A012': ('ANcl', {'Ncl6': {1: 'warstomp'}, 'Ncl2': {1: 0}}),
+        'A013': ('ANcl', {'Ncl6': {1: 'pocketfactory'}, 'Ncl2': {1: 2}}),
+        'A014': ('ANcl', {'Ncl6': {1: 'q'}, 'Ncl2': {1: 0}}),
+        'A015': ('ANcl', {'Ncl6': {1: ''}, 'Ncl2': {1: 0}}),
+    }
+    F2, _W2, _I2, _n2 = CCO.check_data(bad, known_orders=known)
+    assert len(F2) == 6, F2
+    # Exemption downgrades FAIL to WARN
+    F3, W3, _I3, _n3 = CCO.check_data({'A014': bad['A014']}, notes_text='CHANNEL_ORDER_OK A014 :: custom test order verified in game', known_orders=known)
+    assert not F3 and any('CHANNEL_ORDER_OK' in w for w in W3), (F3, W3)
+    # Target-type mismatch warns without failing
+    F4, W4, _I4, _n4 = CCO.check_data({'A020': ('ANcl', {'Ncl6': {1: 'stomp'}, 'Ncl2': {1: 1}}), 'A021': ('ANcl', {'Ncl6': {1: 'thunderbolt'}, 'Ncl2': {1: 0}})}, known_orders=known)
+    assert not F4 and len(W4) == 2 and all('channel_order_target_mismatch' in w for w in W4), (F4, W4)
+    # Verify gen_trigger_test does NOT force 1-USER / 11-COMPUTER slot normalization (issue #22 correction)
+    gtt_src = open(os.path.join(ROOT, 'tools', 'wc3', 'mission_testmap', 'gen_trigger_test.py'), encoding='utf-8').read()
+    assert 'SetPlayerSlotAvailable' not in gtt_src and 'MAP_CONTROL_COMPUTER' not in gtt_src
+
+
 def main():
     tests = [
         test_issue_1_drop_tags,
@@ -215,6 +253,7 @@ def main():
         test_issue_5_and_6_spoiler_visibility_and_deliver_readme,
         test_issue_7_and_8_check_game_form,
         test_issue_19_quest_registry_and_hero_atar,
+        test_issue_20_channel_orders,
     ]
     for fn in tests:
         fn()

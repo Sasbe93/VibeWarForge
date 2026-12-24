@@ -216,3 +216,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A lane that granted life and mana regeneration showed no visual indication on the lane, so players could not see where the bonus applied or that it was active.
 - **Verify:** Self-review lists each area/zone/aura effect and the world marker that shows it; look at the preview or play it.
 - **Enforcement:** manual
+
+### WC3-CHANNEL-ORDERS: Channel abilities use valid engine order strings matching target type
+
+- **Rule:** Every custom ability based on Channel (`ANcl`) must use a real Warcraft III engine order string in `Ncl6` (never a slot name such as `q`/`w`/`e`/`r`, a typo such as `rejuvenation` for `rejuvination`, or an invented name such as `stormbolt`/`warstomp`/`pocketfactory`). Choose an order whose target mode matches `Ncl2` (instant, unit, point, or unit/point), and keep orders distinct per ability on the same unit.
+- **Why:** Unknown order strings evaluate to `OrderId == 0`, so `IssueOrder` returns `false` and scripts, AI and unit tests cannot cast the ability; orders chosen by ability slot instead of target type mismatch `Ncl2`.
+- **Verify:** Checks: `check_channel_orders`. Validates `ANcl` `Ncl6` against stock `*abilityfunc.txt` order strings and warns on verified target-mode conflicts with `Ncl2`.
+- **Enforcement:** automated
