@@ -1,6 +1,6 @@
 # Decision logic
 
-How an agent working with VibeWarForge decides, in tables and trees. Everything here is derived from `AGENTS.md`,
+How an agent working with WarSkillForge decides, in tables and trees. Everything here is derived from `AGENTS.md`,
 `docs/rules/`, `docs/lessons.md`, the guides and the gate; where a decision is a rule, the rule ID or file is named.
 If this page and `AGENTS.md` ever disagree, `AGENTS.md` wins and this page is stale: fix it.
 

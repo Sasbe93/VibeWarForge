@@ -1,6 +1,6 @@
 ---
 name: wc3-quality-gate
-description: Use before delivering any Warcraft III map built with VibeWarForge - self-review, opening review, delivery gate, rule traceability, provenance record and the honest report.
+description: Use before delivering any Warcraft III map built with WarSkillForge - self-review, opening review, delivery gate, rule traceability, provenance record and the honest report.
 ---
 # Quality gate and delivery
 

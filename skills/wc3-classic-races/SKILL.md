@@ -1,6 +1,6 @@
 ---
 name: wc3-classic-races
-description: Use when designing a complete new classic-style (Warcraft III-like) custom race with VibeWarForge - mission-independent full tech tree, concept, roster, casters, model and voice per unit, heroes, test harness.
+description: Use when designing a complete new classic-style (Warcraft III-like) custom race with WarSkillForge - mission-independent full tech tree, concept, roster, casters, model and voice per unit, heroes, test harness.
 ---
 # Classic custom races for Warcraft III
 

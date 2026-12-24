@@ -1,6 +1,6 @@
 ---
 name: wc3-ranked-maps
-description: Use when building or checking Warcraft III ranked/melee maps with VibeWarForge - reference pool, symmetry, expansions, creep camps, trees, borders, diversity dice, ranked checks and delivery.
+description: Use when building or checking Warcraft III ranked/melee maps with WarSkillForge - reference pool, symmetry, expansions, creep camps, trees, borders, diversity dice, ranked checks and delivery.
 ---
 # Warcraft III ranked maps
 

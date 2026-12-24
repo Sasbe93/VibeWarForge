@@ -1,4 +1,4 @@
-# VibeWarForge info: what this forge can do
+# WarSkillForge info: what this forge can do
 
 A rough overview of the capabilities in this repository. Legend: ✅ mature · 🟡 basics only · ⏳ planned.
 

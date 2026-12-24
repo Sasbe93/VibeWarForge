@@ -1,8 +1,8 @@
-# VibeWarForge
+# WarSkillForge
 
-**Asked to set up VibeWarForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+**Asked to set up WarSkillForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
 
-**VibeWarForge** is an **agentic AI toolkit and AI framework for Warcraft III modding**. It equips AI coding agents
+**WarSkillForge** is an **agentic AI toolkit and AI framework for Warcraft III modding**. It equips AI coding agents
 (Claude Code, Cursor, Codex, Copilot, Gemini, and others) with design rules, generators, JASS/map checkers, and a
 quality gate to build and verify custom maps (`.w3x`), campaign missions, melee/ranked maps, custom races, and custom
 units for the **Warcraft III: The Frozen Throne / Reforged World Editor**.
@@ -14,13 +14,13 @@ you need to build and verify your own.
 root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/lessons.md) and
 [`docs/quality-bar.md`](docs/quality-bar.md), and deliver only what `python3 tools/deliver.py MAP` packs.
 
-**What can this forge do?** Write `#vibewarforgeinfo` to your agent to get a rough overview of its capabilities ([`docs/forge-info.md`](docs/forge-info.md)).
+**What can this forge do?** Write `#warskillforgeinfo` to your agent to get a rough overview of its capabilities ([`docs/forge-info.md`](docs/forge-info.md)).
 
 **Keep the forge up to date:** agents should run `git pull --ff-only` at the start of every session and before each new map, mission or campaign task, read new `CHANGELOG.md` entries and changed rules/docs if anything updated, re-run setup/preflight if `DEPENDENCIES.md` changed, and stop and tell the user if local changes block the pull (never discard local user work).
 
 > **Formerly VibeModForge.** This repository was split out of the VibeModForge repository (which covered Brood War
 > and Warcraft III together) with its full Git history. The StarCraft: Brood War part lives on in the sister project
-> [VibeBroodForge](https://github.com/Sasbe93/VibeBroodForge). Maps built before the split carry provenance records
+> [BroodSkillForge](https://github.com/Sasbe93/BroodSkillForge). Maps built before the split carry provenance records
 > that name VibeModForge; the tools here still read them.
 
 ## Contents
@@ -38,7 +38,7 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 
 ## Quick start
 ```
-git clone https://github.com/Sasbe93/VibeWarForge.git && cd VibeWarForge
+git clone https://github.com/Sasbe93/WarSkillForge.git && cd WarSkillForge
 python3 -m pip install -r requirements.txt
 python3 tools/wc3/fetch_external.py             # fetch pjass, JASS headers, stock data and Kokoro voice model
 python3 tools/ranked/wc3/example_2p.py          # generate an example melee map into output/
@@ -64,7 +64,7 @@ headers, stock SLKs). Reference maps are not needed: their measurements are bund
 
 ## License
 
-VibeWarForge is released under the MIT License (see `LICENSE`). If you fork, copy or modify it, please keep the
+WarSkillForge is released under the MIT License (see `LICENSE`). If you fork, copy or modify it, please keep the
 copyright notice including the link to the original repository, so changes can be traced back to it.
 
 Exception: the Liquipedia-derived files listed in `data/README.md` remain under CC BY-SA 3.0.

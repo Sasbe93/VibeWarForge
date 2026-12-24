@@ -1,6 +1,6 @@
 ---
 name: wc3-modified-content
-description: Use when changing EXISTING Warcraft III objects (stock or custom units, buildings, heroes, abilities, upgrades) with VibeWarForge - identity preservation, before/after diff, re-review, balance comparison, affected missions and regression test.
+description: Use when changing EXISTING Warcraft III objects (stock or custom units, buildings, heroes, abilities, upgrades) with WarSkillForge - identity preservation, before/after diff, re-review, balance comparison, affected missions and regression test.
 ---
 # Modifying existing Warcraft III content
 

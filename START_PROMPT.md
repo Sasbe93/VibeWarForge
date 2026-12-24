@@ -2,10 +2,10 @@
 
 ## Quick start (copy and paste this)
 
-Paste this short prompt into a new AI agent when setting up VibeWarForge for the first time. The repository's README.md and AGENTS.md tell the agent to follow the full setup instructions below, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
+Paste this short prompt into a new AI agent when setting up WarSkillForge for the first time. The repository's README.md and AGENTS.md tell the agent to follow the full setup instructions below, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
 
 ```text
-Set up VibeWarForge for me: https://github.com/Sasbe93/VibeWarForge
+Set up WarSkillForge for me: https://github.com/Sasbe93/WarSkillForge
 ```
 
 ## Full setup instructions
@@ -13,11 +13,11 @@ Set up VibeWarForge for me: https://github.com/Sasbe93/VibeWarForge
 These are the complete setup steps. The agent finds and follows them on its own after the quick-start prompt above. You can also paste the block below directly if your agent cannot read files from the repository before setup.
 
 ```text
-Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarForge
+Set yourself up to work with WarSkillForge: https://github.com/Sasbe93/WarSkillForge
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/wc3-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
-   During this first setup, tell me that the command `#vibewarforgeinfo` gives me an overview of what VibeWarForge can do (docs/forge-info.md).
+   During this first setup, tell me that the command `#warskillforgeinfo` gives me an overview of what WarSkillForge can do (docs/forge-info.md).
 3. Install ALL dependencies from DEPENDENCIES.md and external/README.md YOURSELF (you can run python3 tools/wc3/fetch_external.py and python3 -m pip install -r requirements.txt):
    - stock SLK data (warpack-stock-data) into external/wc3data/,
    - JASS headers (common.j, Blizzard.j, common.ai from a public JASS header repository matching the game version) into external/jass/,
@@ -47,9 +47,9 @@ Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarFor
 6. On this first setup, ask me once who should test maps in game, and record my answer in the repository (AGENTS.md "Feedback" notes or the project's settings) so later sessions follow it without asking again:
    a) You (the agent) test the maps yourself. If your own machine cannot run the game, you may need access to my computer for that; say so clearly and ask before using it.
    b) I (the player) test the maps myself and send you the results (replays, logs, screenshots).
-7. On this first setup, ask me once whether sanitized error reports and playtest quality feedback may be submitted to VibeWarForge in the future — covering (1) error reports (`--scope error`) and (2) playtest quality feedback (`--scope playtest`, asked only after I say I played a map) — and save my choices separately in `feedback/consent.json` (`python3 tools/feedback/report.py consent --scope error|playtest|all --set always|ask|no`) so later sessions follow them without asking again. Only sanitized patterns or generic design lessons are ever sent — never maps, story details, names, paths, emails, or game files — and you can change either choice at any time:
+7. On this first setup, ask me once whether sanitized error reports and playtest quality feedback may be submitted to WarSkillForge in the future — covering (1) error reports (`--scope error`) and (2) playtest quality feedback (`--scope playtest`, asked only after I say I played a map) — and save my choices separately in `feedback/consent.json` (`python3 tools/feedback/report.py consent --scope error|playtest|all --set always|ask|no`) so later sessions follow them without asking again. Only sanitized patterns or generic design lessons are ever sent — never maps, story details, names, paths, emails, or game files — and you can change either choice at any time:
    a) Yes, always (recommended)
    b) Ask me each time
    c) No
-8. Report back briefly what was installed and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of VibeWarForge (skills/README.md).
+8. Report back briefly what was installed and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of WarSkillForge (skills/README.md).
 ```

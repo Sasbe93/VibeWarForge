@@ -229,7 +229,7 @@ def write_script_md(path,title,rows,profiles,genders=None):
     (default: from the rows' voice 'type', female_* / spirit = female) -> '## Speaker voices' section, read by
     tools/wc3/check_unit_voice.py (unit sound-set gender must match). Human- and agent-readable."""
     L=['# Voice script: %s'%title,'',
-       'VO markup v1 (VibeWarForge docs/voice-delivery-markup.md). Subtitle = text shown in game; Delivery = how to speak it.',
+       'VO markup v1 (WarSkillForge docs/voice-delivery-markup.md). Subtitle = text shown in game; Delivery = how to speak it.',
        'Pauses inside a line 0.1-0.6 s; between lines the mission rules apply (<= 1 s, interruptions immediately).','',
        '## Speaker profiles','']
     for sp in sorted({r['speaker'] for r in rows}):

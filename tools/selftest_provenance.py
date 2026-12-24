@@ -42,7 +42,7 @@ def test_wc3(d):
     ok(rec is not None and 'war3map.imp' in loc or 'import' in loc, 'record readable from ' + str(loc))
     ok(rec['summary']['prompt_count'] == 1, 'prompt count 1')
     ok('[email]' in rec['prompts'][0]['text'] and 'someone@' not in json.dumps(rec), 'email scrubbed from the prompt')
-    ok(rec['events'][-1]['tools'].get('tool') == 'VibeWarForge' and rec['events'][-1]['tools']['VibeWarForge'] not in (None, 'unknown'), 'VibeWarForge version recorded')
+    ok(rec['events'][-1]['tools'].get('tool') == 'WarSkillForge' and rec['events'][-1]['tools']['WarSkillForge'] not in (None, 'unknown'), 'WarSkillForge version recorded')
     files = P.read_wc3_files(open(m, 'rb').read())
     imp = P._wc3_imp_parse(files['war3map.imp'])
     ok((13, P.WC3_MAP_PATH) in imp, 'listed in war3map.imp as a custom-path import (World Editor keeps imports)')

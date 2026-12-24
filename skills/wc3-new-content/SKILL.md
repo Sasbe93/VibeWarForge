@@ -1,6 +1,6 @@
 ---
 name: wc3-new-content
-description: Use when designing or building individual NEW Warcraft III custom units, buildings or heroes with VibeWarForge (for a mission or for an existing race, not a whole race) - role fit, ability review, model and voice, hero rules, checks and test map.
+description: Use when designing or building individual NEW Warcraft III custom units, buildings or heroes with WarSkillForge (for a mission or for an existing race, not a whole race) - role fit, ability review, model and voice, hero rules, checks and test map.
 ---
 # New Warcraft III units, buildings and heroes
 

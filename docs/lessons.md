@@ -10,7 +10,7 @@ that a human playtester rejected.
   the rule into the fitting guide (game rule), into this file (working mistake), and into a check where the property
   can be measured. Without being asked. A rule that lives only in an agent's private memory is lost for the next
   agent (`AGENTS.md` "Feedback").
-- **P2 This repository is Warcraft III: The Frozen Throne only.** Rules from another game (also from the sister project VibeBroodForge for StarCraft: Brood War) are not
+- **P2 This repository is Warcraft III: The Frozen Throne only.** Rules from another game (also from the sister project BroodSkillForge for StarCraft: Brood War) are not
   copied in unless the user gives them for Warcraft III. Never write "feature X does not exist in this game" notes into
   a guide or check; a catalogue pattern that does not apply is left out.
 - **P3 Future maps only.** A new rule applies to maps built after it. Never rebuild or "fix" a map that was already

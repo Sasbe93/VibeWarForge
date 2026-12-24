@@ -1,5 +1,5 @@
 ---
-description: VibeWarForge entry point for Warcraft III: The Frozen Throne maps, missions and campaigns
+description: WarSkillForge entry point for Warcraft III: The Frozen Throne maps, missions and campaigns
 alwaysApply: true
 ---
 Before any map, mission, campaign, race or unit work in this repository, open and read `AGENTS.md` at the repository

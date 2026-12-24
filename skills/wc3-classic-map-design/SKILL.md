@@ -1,6 +1,6 @@
 ---
 name: wc3-classic-map-design
-description: Use when designing the layout and flow of a Warcraft III map or mission with VibeWarForge - terrain and height levels, bases, gold mines and expansions, creep camps, doodads and scenes, paths and chokepoints, pacing, difficulty, quests and cinematics (general, campaign, multiplayer and fun maps).
+description: Use when designing the layout and flow of a Warcraft III map or mission with WarSkillForge - terrain and height levels, bases, gold mines and expansions, creep camps, doodads and scenes, paths and chokepoints, pacing, difficulty, quests and cinematics (general, campaign, multiplayer and fun maps).
 ---
 # Warcraft III classic map design
 

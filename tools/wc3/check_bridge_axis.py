@@ -54,7 +54,7 @@ def check(path):
     dd = os.path.dirname(os.path.abspath(path))
     notes = J + ''.join(open(q, encoding='utf8', errors='replace').read() for q in glob.glob(os.path.join(dd, 'Design_Note*.md')))
     ok = set(re.findall(r'BRIDGE_AXIS_OK\s+(-?\d+,-?\d+)\s*::\s*\S', notes))
-    built = 'VibeWarForge' in J or 'VibeModForge' in J or 'bridge_ends' in J   # VibeModForge: maps built before the split (former name)
+    built = 'WarSkillForge' in J or 'VibeWarForge' in J or 'VibeModForge' in J or 'bridge_ends' in J   # VibeWarForge: maps built before the rename; VibeModForge: maps built before the split
     n = 0
     for b in w3parse.doo(m.read('war3map.doo')):
         if b['id'] not in B.bridge_ids(): continue

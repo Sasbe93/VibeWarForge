@@ -1,6 +1,6 @@
 ---
 name: wc3-feedback-and-learning
-description: Use when the user reports a problem or gives playtest feedback on a Warcraft III map built with VibeWarForge, or says "learning mode" - classify feedback, fix the root cause in the repository, do not rebuild delivered maps unless asked, re-check good examples.
+description: Use when the user reports a problem or gives playtest feedback on a Warcraft III map built with WarSkillForge, or says "learning mode" - classify feedback, fix the root cause in the repository, do not rebuild delivered maps unless asked, re-check good examples.
 ---
 # Feedback and learning mode
 

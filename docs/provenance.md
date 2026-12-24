@@ -1,12 +1,12 @@
 # Provenance record: prompts, agents, models, tool versions, human edits
 
-Every map and campaign built with VibeWarForge carries a hidden provenance record. Players never see it. Anyone can
+Every map and campaign built with WarSkillForge carries a hidden provenance record. Players never see it. Anyone can
 read it from outside the game, and the maps stay normal, editable maps. The record answers:
 
 - how many prompts went into this map or campaign, and what they were (or a hash if a prompt was redacted),
 - which agent (Cursor, Grok Bot, Claude Code, Codex, Dots, ...) and which agent version wrote it, and with which AI
   model and model version,
-- which tool version built it (**VibeWarForge**, the Warcraft III: The Frozen Throne tool), plus the git commit,
+- which tool version built it (**WarSkillForge**, the Warcraft III: The Frozen Throne tool), plus the git commit,
 - every build by the tools (a *prompt edit*), kept apart from every *human edit* made in an editor.
 
 Code: `tools/lib/forge_provenance.py` (library and build hooks), `tools/provenance.py` (CLI),
@@ -78,10 +78,10 @@ and collects prompts before the first build. The embedded copy is the one that t
 
 ## Versioning
 
-- `VERSION` holds the VibeWarForge version (semantic versioning `MAJOR.MINOR.PATCH`). It continues the numbering of the
+- `VERSION` holds the WarSkillForge version (semantic versioning `MAJOR.MINOR.PATCH`). It continues the numbering of the
   former VibeModForge repository: 0.9.0 introduced the record, 0.10.0 is the first release as its own repository.
 - Bump PATCH for fixes, MINOR for new rules, checks or features, MAJOR for breaking changes to formats or workflows.
-- The record stores `tools.tool` (`VibeWarForge`), the version, the git commit and a `dirty` flag, so a build from
+- The record stores `tools.tool` (`WarSkillForge`), the version, the git commit and a `dirty` flag, so a build from
   uncommitted tools is visible. Records written before the split list `VibeModForge`, `VibeBroodForge` and
   `VibeWarForge` versions instead; `show` prints both kinds.
 

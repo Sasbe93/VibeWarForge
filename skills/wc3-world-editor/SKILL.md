@@ -1,6 +1,6 @@
 ---
 name: wc3-world-editor
-description: Use for technical Warcraft III World Editor work with VibeWarForge - w3x/w3n/MPQ files, JASS, object data, icons, command buttons, tooltips, import-free packaging, validators, automatic test maps and engine pitfalls.
+description: Use for technical Warcraft III World Editor work with WarSkillForge - w3x/w3n/MPQ files, JASS, object data, icons, command buttons, tooltips, import-free packaging, validators, automatic test maps and engine pitfalls.
 ---
 # Warcraft III World Editor technical work
 

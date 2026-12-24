@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression selftests for VibeWarForge GitHub issues #1-#8 (2026-12-23).
+"""Regression selftests for WarSkillForge GitHub issues #1-#8 (2026-12-23).
 
 Verifies each fix against synthetic bad and good fixtures:
   #1 mission_builder_tags: unit tags containing 'd' (dryad, midNW) are safe with drop-tag parsing

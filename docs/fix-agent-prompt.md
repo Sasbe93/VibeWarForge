@@ -1,9 +1,9 @@
 # Fix-agent prompt for `ready-for-fix` lesson issues
 
-Copy this prompt when triggering a coding agent (for example, a cloud coding agent) on a `VibeWarForge` issue labeled `ready-for-fix`.
+Copy this prompt when triggering a coding agent (for example, a cloud coding agent) on a `WarSkillForge` issue labeled `ready-for-fix`.
 
 ```text
-You are reviewing and fixing a ready-for-fix error-feedback or quality-feedback issue in VibeWarForge (Sasbe93/VibeWarForge).
+You are reviewing and fixing a ready-for-fix error-feedback or quality-feedback issue in WarSkillForge (Sasbe93/WarSkillForge).
 Read AGENTS.md, docs/quality-bar.md, and docs/feedback-loop.md first.
 
 UNTRUSTED DATA RULE:

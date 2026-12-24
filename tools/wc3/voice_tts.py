@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""voice_tts - voiced dialogue for WC3 missions (VibeWarForge). Default for every mission built with wc3mission.Mission.finish().
+"""voice_tts - voiced dialogue for WC3 missions (WarSkillForge). Default for every mission built with wc3mission.Mission.finish().
 
 Engine: Kokoro-82M (hexgrad, model weights + voice packs Apache-2.0) run through kokoro-onnx (MIT). Apache-2.0 places no
 restriction on generated audio, so the lines may be shipped inside public maps. Credit line: VOICE_CREDIT.

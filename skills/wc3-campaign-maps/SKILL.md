@@ -1,6 +1,6 @@
 ---
 name: wc3-campaign-maps
-description: Use when planning, building, fixing or delivering Warcraft III (The Frozen Throne) campaign missions (.w3x) or campaigns (.w3n) with VibeWarForge - campaign outline, chapter choice, design note, rule levels, heroes and tech per chapter, objectives and paths, cinematics, delivery gate.
+description: Use when planning, building, fixing or delivering Warcraft III (The Frozen Throne) campaign missions (.w3x) or campaigns (.w3n) with WarSkillForge - campaign outline, chapter choice, design note, rule levels, heroes and tech per chapter, objectives and paths, cinematics, delivery gate.
 ---
 # Warcraft III campaign maps
 

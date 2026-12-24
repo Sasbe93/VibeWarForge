@@ -22,12 +22,12 @@ def read(p):
 agents = read('AGENTS.md')
 need(agents is not None, 'AGENTS.md missing at the repository root')
 for p, rx in [('CLAUDE.md', r'^@\.?/?AGENTS\.md\s*$'), ('GEMINI.md', r'^@\.?/?AGENTS\.md\s*$'),
-              ('.github/copilot-instructions.md', r'AGENTS\.md'), ('.cursor/rules/vibewarforge.mdc', r'AGENTS\.md')]:
+              ('.github/copilot-instructions.md', r'AGENTS\.md'), ('.cursor/rules/warskillforge.mdc', r'AGENTS\.md')]:
     t = read(p)
     need(t is not None, f'{p} missing')
     if t: need(re.search(rx, t, re.M), f'{p} does not point to AGENTS.md')
-    if t and p != '.cursor/rules/vibewarforge.mdc': need(len(t) < 2000, f'{p} is longer than a pointer file: keep rules in AGENTS.md')
-mdc = read('.cursor/rules/vibewarforge.mdc') or ''
+    if t and p != '.cursor/rules/warskillforge.mdc': need(len(t) < 2000, f'{p} is longer than a pointer file: keep rules in AGENTS.md')
+mdc = read('.cursor/rules/warskillforge.mdc') or ''
 need(re.match(r'---\n(.*\n)*?alwaysApply:\s*true\n(.*\n)*?---\n', mdc), '.cursor rule lacks frontmatter with alwaysApply: true')
 for p in ('README.md', 'AGENTS.md', 'tools/README.md'):
     t = read(p) or ''

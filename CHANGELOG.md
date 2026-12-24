@@ -1,14 +1,17 @@
 # Changelog
 
-All notable changes to VibeWarForge. Versions follow `VERSION`; older history is in `git log`.
+All notable changes to WarSkillForge. Versions follow `VERSION`; older history is in `git log`.
 
 ## Unreleased
 
+### Changed
+- Repository renamed from VibeWarForge to WarSkillForge: repository name, links, the info command (`#warskillforgeinfo`) and the Cursor rule file (`.cursor/rules/warskillforge.mdc`). Maps and provenance records built under the old name are still read.
+
 ### Added
 - Forge info restructured (`docs/forge-info.md`): two clearly separated parts, AI-assisted (you make the creative decisions, the agent helps) first, then Vibecode (the agent itself becomes creative); capabilities that work both ways are listed in both parts, worded to fit each part. Maturity marks unchanged.
-- Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#vibewarforgeinfo` shows a rough capability overview of VibeWarForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
+- Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#warskillforgeinfo` shows a rough capability overview of WarSkillForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
 - `tools/wc3/check_game_form.py` (wired into `tools/wc3/run_all_checks.sh`) and rule `GEN-GAME-FORM-AND-START-STATE` (`docs/rules/general.md`, `templates/Design_Note_template.md`): require every map to declare `GAME_FORM:` and `START_STATE:`, ask multiplayer vs. singleplayer on ambiguous fun-map requests, and fail unjustified permanent invulnerability (`INVULN_OK`) or reduced hero level caps (`MaxHeroLevel < 10` without `LEVEL_CAP_OK`) (Fixes #7, #8).
-- `tools/wc3/selftest_feedback_issues.py`: regression selftests covering VibeWarForge issues #1–#8.
+- `tools/wc3/selftest_feedback_issues.py`: regression selftests covering WarSkillForge issues #1–#8.
 - Update checks & GitHub discoverability (`README.md`, `AGENTS.md`, `START_PROMPT.md`): added a mandatory session/task update check rule (`git pull --ff-only`, read new `CHANGELOG.md` entries and changed rules/docs, re-run setup/preflight if `DEPENDENCIES.md` changed, never discard local user work) and updated the README introduction to position the repository clearly as an agentic AI toolkit / AI framework for modding.
 - Feedback quality & anti-poisoning guard (`tools/feedback/triage_check.py`, `docs/feedback-loop.md`, `docs/fix-agent-prompt.md`, `.github/workflows/forge-lesson-triage.yml`, issue/PR templates, `AGENTS.md`): requires considered, context-scoped feedback (`--evidence`, `--rationale`, `--scope`) that preserves mission variety (no "Schema F"), screens locally and in GitHub triage for check-weakening/homogenizing/injection/spam poisoning (`needs-verification`, `suspicious`, withholding `ready-for-fix`), and requires fix agents to treat issue text as untrusted data and reject false or harmful reports.
 - `tools/lib/wc3/stock_harvest.py`: derives harvest, lumber-only, gold-mine, player-owned mine, and resource-return abilities directly from stock SLKs instead of hard-coded lists.

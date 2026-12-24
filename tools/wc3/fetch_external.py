@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch and build the public external dependencies VibeWarForge checks need into git-ignored external/.
+"""Fetch and build the public external dependencies WarSkillForge checks need into git-ignored external/.
 
 Installs:
   - external/wc3data/warpack-stock-data-0.0.1/data/  (stock SLK tables from crates.io warpack-stock-data 0.0.1)
@@ -33,7 +33,7 @@ KOKORO_FILES = ('kokoro-v1.0.onnx', 'voices-v1.0.bin')
 def download(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + '.part'
-    req = urllib.request.Request(url, headers={'User-Agent': 'VibeWarForge-fetch-external/1.0'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'WarSkillForge-fetch-external/1.0'})
     with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, 'wb') as out:
         shutil.copyfileobj(resp, out)
     os.replace(tmp, dest)
@@ -116,7 +116,7 @@ def fetch_kokoro(kokoro_dir):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Fetch public external dependencies for VibeWarForge.')
+    ap = argparse.ArgumentParser(description='Fetch public external dependencies for WarSkillForge.')
     ap.add_argument('--external-dir', default=os.path.join(ROOT, 'external'), help='Target external/ directory')
     ap.add_argument('--kokoro-dir', default=os.path.expanduser(os.environ.get('VWF_KOKORO_DIR', '~/tts/kokoro')),
                     help='Target directory for Kokoro TTS model files')
