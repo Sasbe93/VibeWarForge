@@ -4,6 +4,20 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Fixed
+- Editor conversion is safe to repeat (`tools/lib/wc3/wegen.py`, `tools/wc3/selftest_wegen_idempotent.py`): a second conversion of an already converted script (injector or test-map generator regenerating `wtg`/`wct`) keeps the shipped `war3map.j` byte for byte, so the mission setup in `InitTrig_GS_Mission` stays, the editor-owned `gg_trg_GS_Mission` is never turned into a user variable `udg_gg_trg_GS_Mission`, and string-literal globals such as the results path keep their value (issues #14, #15, #16).
+- Race/ability test maps write `sloc` start-location records for every `DefineStartLocation`, so the editor shows the player start points (issue #16).
+
+### Added
+- `tools/wc3/check_test_results.py`: `editor_compile` (no `udg_gg_*`), `start_wired` (`InitTrig_GS_Mission` present with the setup), `start_locations` (a `sloc` record per `DefineStartLocation`) and `fog_off` (unit/race test maps turn fog and black mask off) for shipped test maps (issues #15, #16).
+- Trigger test visibility follows the game form (`gen_trigger_test.py --visibility auto|protected|full`): tests of multiplayer custom maps start fully visible without spoiler protection or `-spoiler` command; campaign tests keep spoiler protection (`docs/mission-trigger-test.md`) (issue #12).
+- Trigger test for multiplayer custom maps waits for a probe hero created after the start (hero draft), running the stage drive first, and counts a `CustomDefeatBJ` of an enemy player as the probe team's victory (issue #14).
+- Trigger test closes any other dialog a map shows (draft, mode choice) right away and logs it as WATCH, so auto tests need no player choice (`docs/mission-trigger-test.md`) (issue #18).
+- Docs: custom units, heroes or abilities require the unit/ability test map (`tools/wc3/race_testmap/gen_testmap.py`) in addition to the trigger test (`AGENTS.md`, `docs/mission-trigger-test.md`, `docs/checklists/pre-delivery.md`) (issue #13).
+- Rules `GEN-BOT-COMPLEXITY` and `GEN-MODEL-SOURCE` (`docs/rules/general.md`, `templates/Design_Note_template.md`): record the chosen bot level and model source in the Design Note and delivery report; ask only when the request leaves it unclear (issues #9, #10).
+- Rule `WC3-EFFECTS-SIGNALED-IN-WORLD` (`docs/rules/wc3-heroes-abilities-and-units.md`): gameplay effects are visually signaled in the world where they apply (issue #17).
+- Rule `WC3-EDITOR-OPENS-CLEANLY` (`docs/rules/wc3-editor-and-delivery.md`, `templates/Design_Note_template.md`): a map that runs in game but errors on editor open is not cleanly delivered; newer targets are declared with `TARGET_VERSION:` (issue #11).
+
 ### Changed
 - Former umbrella repository renamed from VibeModForge to ModSkillForge; docs and messages use the new name. Maps and provenance records that carry the old umbrella name are still recognised.
 - Repository renamed from VibeWarForge to WarSkillForge: repository name, links, the info command (`#warskillforgeinfo`) and the Cursor rule file (`.cursor/rules/warskillforge.mdc`). Maps and provenance records built under the old name are still read.
