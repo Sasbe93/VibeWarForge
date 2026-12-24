@@ -7,6 +7,8 @@ Example: templates/Design_Note_example_wc3_mission.md.
 GAME_FORM: <singleplayer|coop|competitive|survival|hybrid|melee> :: <player count, alliances, and mode>
 SPECIAL_FEATURES: <special feature>; <special feature>      (multiplayer custom maps: every special feature the quest log must explain)
 CREDITS: <who did what>      (only when the map has credits; multiplayer custom maps list them in the quest log)
+FUNMAP_TYPE: <type>[, <type>]      (optional fun-map layout check hint: mazing_td, versus_td, random_defense, tower_survivor, auto_lane, hero_army, moba, survival_tag, hero_defense, hero_arena, orpg, minigame, board)
+SPAWN_EXIT: <label> :: <x1>,<y1> -> <x2>,<y2>      (optional explicit ground spawn-to-exit check pair in world units)
 START_STATE: <what the player owns and sees at t=0, initial enemy activity, and the obvious win point>
 LEVEL_CAP_OK: <reason>      (only when MaxHeroLevel < 10 is deliberate, e.g. early campaign chapter)
 INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays invulnerable on purpose)

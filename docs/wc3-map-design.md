@@ -211,6 +211,7 @@ They are options drawn from public guides and listings, not mandatory templates,
 feedback. Declare the game form (`GAME_FORM:`) and ask multiplayer vs. singleplayer when the request is ambiguous
 (rule GEN-GAME-FORM-AND-START-STATE). Multiplayer fun maps do not require or default to a campaign-style intro scenario or cinematic; a short announcer or briefing is enough unless the Design Note deliberately chooses an intro. The quest log of a multiplayer custom map states the victory
 condition, explains every special feature, and lists credits when present (rule `WC3-MP-QUEST-LOG-INFO`).
+Per-type layout options, map-size ranges, lane/build-zone guidance and symmetry rules (derived from public map listings, guides and WC3 geometry — options, not templates): `docs/funmap-layouts.md`, rules `docs/rules/wc3-funmap-layouts.md` (`WC3-FUNMAP-*`), check `tools/wc3/check_funmap_layout.py`.
 
 ## Symmetry tolerance
 - Maps need not be 100 % symmetric. Required: gameplay fairness per start (same resources, comparable path/rush distances within a few %, equal choke widths, equal creep/expansion value, equal access to centre/shops).

@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Added
+- Fun-map layouts per type (`docs/funmap-layouts.md`), rules `WC3-FUNMAP-*` (`docs/rules/wc3-funmap-layouts.md`), and check `tools/wc3/check_funmap_layout.py` (wired into `tools/wc3/run_all_checks.sh`, linked from `docs/funmap-patterns.md`, `docs/wc3-map-design.md` section 4, `docs/README.md`, and optional keys in `templates/Design_Note_template.md`): options and ranges for all 13 fun-map types sourced from public map listings and guides plus WC3 engine geometry (no third-party `.w3x` archives bundled or parsed; evidence level marked `[S]` vs `[H]`). Fails objectively on disconnected ground spawn→exit paths and unwalkable spawn regions; warns heuristically on map-size ranges, versus start/lane asymmetry, narrow chokes, short lanes, camera-bounds ratio and visibility defaults. Campaign, singleplayer without `FUNMAP_TYPE:`, melee, ranked and test maps are skipped.
 - Rule `WC3-MP-QUEST-LOG-INFO` (`docs/rules/wc3-quests-items-and-rewards.md`, `docs/funmap-patterns.md`, `docs/wc3-map-design.md` section 4, `templates/Design_Note_template.md`) and check `tools/wc3/check_mp_quest_log.py` (wired into `tools/wc3/run_all_checks.sh`): in multiplayer custom maps the quest log states the victory condition (WARN if missing), explains every declared special feature and lists declared credits (WARN, heuristic). Campaign, singleplayer, melee, ranked and test maps are skipped (issue #24).
 
 ### Changed

@@ -5,6 +5,7 @@ They are **options, not templates or requirements**: a good fun map may mix type
 no popular map does. The user's request and the Design Note decide the design. Popular maps are named only as examples of a
 type; no third-party map content (layouts, numbers, names of units or items, triggers) is reproduced here.
 
+Layout options, map sizes, lane/zone ranges and symmetry guidance per type: `docs/funmap-layouts.md` (rules `WC3-FUNMAP-*`, check `tools/wc3/check_funmap_layout.py`).
 Summary and placement in the design guide: `docs/wc3-map-design.md`, section "4. Fun maps". The game form is declared as
 `GAME_FORM:` (rule GEN-GAME-FORM-AND-START-STATE).
 

@@ -25,6 +25,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `wc3-campaign-design.md` | Campaign rules, rule levels, heroes, tech, objectives, paths, rewards |
 | `wc3-map-design.md` | Terrain, bases, creeps, doodads, pacing, multiplayer and fun maps |
 | `funmap-patterns.md` | Optional fun-map design patterns per type, with sources |
+| `funmap-layouts.md` | Optional fun-map layouts, sizes and zone ranges per type (sourced + derived) |
 | `wc3-storytelling-cinematics.md` | Cinematics, dialogue, quests, skip, pacing |
 | `wc3-world-editor-technical.md` | File formats, JASS, object data, icons, tooltips, test maps |
 | `wc3-checker-conventions.md` | Files next to the map, script conventions, design-note fields, exemption markers |
