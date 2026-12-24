@@ -1,5 +1,7 @@
 # Mission trigger test map (rule mission_trigger_test)
 
+**Custom units, heroes and abilities need the unit/ability test map (issue #13):** the mission trigger test only drives triggers (quests, regions, deaths, victory/defeat). It never casts a custom ability, and on a multiplayer custom map its campaign assumptions (probe hero at second 1, quests, single-player victory) report failures that say nothing about the content. Whenever a map, campaign or multiplayer custom map has new or changed units, heroes or abilities, ALSO build the unit/ability test map with `tools/wc3/race_testmap/gen_testmap.py` (`docs/race-test-harness.md`), which spawns every custom unit/hero and casts every custom ability, and deliver it in `Tests/` together with the trigger test. A delivery with custom content and only the trigger test is incomplete.
+
 `tools/wc3/mission_testmap/gen_trigger_test.py` takes a **built** mission `.w3x` and writes a test variant that runs the mission's triggers and mechanics by itself. The source map is only read. It is the mission counterpart of the unit test harness (`tools/wc3/race_testmap`, see `docs/race-test-harness.md`) and uses the same conventions:
 - the `[m:ss] -- ` log format;
 - results written with Preload to `CustomMapData\<Project>\trigger_main_results.txt` or `trigger_defeat_results.txt` (default project = map name, `--project X` / `--logdir X`), the same folder as the unit test's `unit_results.txt`;

@@ -100,6 +100,7 @@ When the user writes `#warskillforgeinfo`, answer with the capability overview (
    terrain with at least three cliff levels and several ramps, every quarter dressed with a story scene, multi-phase
    flow, dynamic intro cinematic, voiced dialogue, campaign AI that attacks from mission start.
 5. **Trigger test:** `python3 tools/wc3/mission_testmap/gen_trigger_test.py MAP.w3x` (`docs/mission-trigger-test.md`);
+   **Custom units, heroes or abilities (any map form, also multiplayer custom maps):** also build and deliver the unit/ability test map `tools/wc3/race_testmap/gen_testmap.py` (`docs/race-test-harness.md`). The trigger test never casts custom abilities and does not replace it.
    AI observation test for attacking AI (`tools/wc3/ai_observation_test.py`).
 6. **Checks:** `bash tools/wc3/run_all_checks.sh MAP.w3x` exits 0 only with 0 FAIL and prints a summary of every
    failing check (it includes ability_softlock, objective_semantics and opening_review); `python3 tools/wc3/quality_metrics.py MAP.w3x` compares the map with the reference band.
