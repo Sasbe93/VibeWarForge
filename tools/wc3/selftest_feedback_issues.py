@@ -184,6 +184,28 @@ LEVEL_CAP_OK :: Early chapter hero cap keeps progression balanced across the cam
     assert len(F3) == 0, f'example mission Design Note failed check_game_form: {F3}'
 
 
+def test_issue_19_quest_registry_and_hero_atar():
+    import check_ability_targets as CAT
+    import check_test_results as CTR
+    # atar with hero without nonhero emits WARN (not FAIL) so deliberate hero-only spells stay allowed
+    w3a = {'A001': ('ANcl', {'atar': {1: 'hero,enemy,ground'}, 'anam': {0: 'Test Spell'}})}
+    F, W, _I, _n = CAT.check_data(w3a, stock_ab={'ANcl': {'targs1': '_'}})
+    assert len(F) == 0, F
+    assert any('target_hero_without_nonhero' in w for w in W), W
+    # Adding nonhero clears the warning
+    w3a_ok = {'A001': ('ANcl', {'atar': {1: 'hero,nonhero,enemy,ground'}, 'anam': {0: 'Test Spell'}})}
+    F2, W2, _I2, _n2 = CAT.check_data(w3a_ok, stock_ab={'ANcl': {'targs1': '_'}})
+    assert len(F2) == 0 and not any('target_hero_without_nonhero' in w for w in W2), (F2, W2)
+    # Trigger test TT_RegQuest lazy init source check
+    src = open(os.path.join(ROOT, 'tools', 'wc3', 'mission_testmap', 'gen_trigger_test.py'), encoding='utf-8').read()
+    assert 'if gTTH == null then' in src and 'set gTTH = InitHashtable()' in src
+    assert 'function TT_QName' in src and 'if gTTH != null and HaveSavedString' in src
+    # Gate cast respects Ncl2 instead of hardcoding 'imm'
+    assert "o = (list(mods['Ncl6'].values())[0], {1: 'target', 2: 'point', 3: 'point'}.get(_tt, 'imm'))" in src
+    # check_test_results flags TT_RegQuest missing lazy init
+    assert 'quest_registry: TT_RegQuest does not lazily initialize gTTH when null' in open(os.path.join(ROOT, 'tools', 'wc3', 'check_test_results.py'), encoding='utf-8').read()
+
+
 def main():
     tests = [
         test_issue_1_drop_tags,
@@ -192,6 +214,7 @@ def main():
         test_issue_4_voice_tts_comment_split,
         test_issue_5_and_6_spoiler_visibility_and_deliver_readme,
         test_issue_7_and_8_check_game_form,
+        test_issue_19_quest_registry_and_hero_atar,
     ]
     for fn in tests:
         fn()

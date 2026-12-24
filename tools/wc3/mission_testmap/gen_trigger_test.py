@@ -239,7 +239,9 @@ def analyse(J, w3a=None):
                 if kind == 'gate':
                     base, mods = abil_base.get(spell.group(1), (spell.group(1), {}))
                     o = ORDERS.get(base)
-                    if base == 'ANcl' and 'Ncl6' in mods: o = (list(mods['Ncl6'].values())[0], 'imm')
+                    if base == 'ANcl' and 'Ncl6' in mods:
+                        _tt = int(float(list(mods.get('Ncl2', {0: 0}).values())[0] or 0))
+                        o = (list(mods['Ncl6'].values())[0], {1: 'target', 2: 'point', 3: 'point'}.get(_tt, 'imm'))
                     t.update(abil=spell.group(1), base=base, order=o[0] if o else None, otype=o[1] if o else None)
                 if (t.get('guards_unparsed') or t.get('pre_unparsed')) and kind == 'prox':
                     A['notes'].append('complex guard/precondition in %s not statically evaluable: guards=%s pre=%s' % (name, t.get('guards_unparsed'), t.get('pre_unparsed')))
@@ -875,6 +877,9 @@ function TT_RemovePlayer takes player p, playergameresult r returns nothing
     call TT_Log("event: RemovePlayer intercepted (player " + I2S(GetPlayerId(p)) + ")")
 endfunction
 function TT_RegQuest takes quest q, string t returns nothing
+    if gTTH == null then
+        set gTTH = InitHashtable()
+    endif
     if not HaveSavedString(gTTH, GetHandleId(q), 0) then
         set gTTQ[gTTQN] = q
         set gTTQN = gTTQN + 1
@@ -882,7 +887,7 @@ function TT_RegQuest takes quest q, string t returns nothing
     call SaveStr(gTTH, GetHandleId(q), 0, t)
 endfunction
 function TT_QName takes quest q returns string
-    if HaveSavedString(gTTH, GetHandleId(q), 0) then
+    if gTTH != null and HaveSavedString(gTTH, GetHandleId(q), 0) then
         return LoadStr(gTTH, GetHandleId(q), 0)
     endif
     return "(untitled quest)"
@@ -1785,6 +1790,9 @@ endfunction
 function TT_Start takes nothing returns nothing
     local trigger t = CreateTrigger()
     local trigger te = CreateTrigger()
+    if gTTH == null then
+        set gTTH = InitHashtable()
+    endif
     call TriggerRegisterPlayerEvent(te, Player(0), EVENT_PLAYER_END_CINEMATIC)
     call TriggerAddAction(te, function TT_EscSkip)
     call PreloadGenClear()

@@ -14,6 +14,7 @@ Rules:
                  PlayDialogueFromSpeaker(Type)Ex), the wrappers and TT_Trans/TT_TransType play nothing while gTTSpoiler
   victory_gate   trigger tests: the victory kills wait for gated (invulnerable/paused) victory units first - TT_GateWait runs
                  before TT_KillVictoryUnits and TT_VictoryGated checks invulnerable + paused (a boss was killed before its ritual)
+  quest_registry trigger tests: TT_RegQuest lazily initializes gTTH when null (survives World Editor dropping InitHashtable())
   orderok_cast   unit/race tests: ORDEROK (131072) also passes for unit casts on order accepted + SPELL_EFFECT (it was
                  only set by the research path); AHIDE (16384) also counts a self-hidden PASSIVE caster (v30)
 editor_compile / start_wired / start_locations / fog_off   shipped test maps start and survive an editor re-save (see start_checks)
@@ -73,6 +74,11 @@ def check(path):
         if 'TT_VictoryGated' not in fd: F.append('victory_gate: TT_VictoryGated missing')
         elif re.search(r'UnitAlive', vg) and not ('BlzIsUnitInvulnerable' in vg and 'IsUnitPaused' in vg):
             F.append('victory_gate: TT_VictoryGated does not test both invulnerable and paused')
+        rq = fd.get('TT_RegQuest', '')
+        if 'TT_RegQuest' not in fd:
+            F.append('quest_registry: TT_RegQuest missing')
+        elif not re.search(r'if\s+(?:udg_)?gTTH\s*==\s*null\s+then.*?set\s+(?:udg_)?gTTH\s*=\s*InitHashtable\(\)', rq, re.S):
+            F.append('quest_registry: TT_RegQuest does not lazily initialize gTTH when null')
     if base == 'RT_FILE':
         ev = fd.get('RT_Eval', '')
         if not re.search(r'gRTIssued and (?:udg_)?gRTEvEff', ev): F.append('orderok_cast: RT_Eval ORDEROK ignores unit casts (order accepted + SPELL_EFFECT)')

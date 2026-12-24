@@ -99,6 +99,15 @@ def check_data(w3a_objs, notes_text='', wts=None, stock_ab=None):
                 f'atar target flags (inherits: {",".join(sorted(flags))})'
             )
 
+        # Hero-only target flag warning (issue #19): setting 'hero' without 'nonhero' blocks casting on creeps/regular units.
+        # Kept as WARN so deliberate hero-only spells remain allowed.
+        if 'hero' in flags and 'nonhero' not in flags and flags != {'self'} and aid not in ok:
+            warns.append(
+                f'WARN target_hero_without_nonhero: {aid} ({disp}, base {base}): targs1 allows hero without nonhero '
+                f'({",".join(sorted(flags))}), so regular units and creeps cannot be targeted '
+                f'(add nonhero or ABILITY_TARGET_OK {aid} :: <reason>)'
+            )
+
         if not tip or not flags:
             continue
 
