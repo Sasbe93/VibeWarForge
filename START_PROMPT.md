@@ -17,6 +17,7 @@ Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarFor
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/wc3-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
+   During this first setup, tell me that the command `#vibewarforgeinfo` gives me an overview of what VibeWarForge can do (docs/forge-info.md).
 3. Install ALL dependencies from DEPENDENCIES.md and external/README.md YOURSELF (you can run python3 tools/wc3/fetch_external.py and python3 -m pip install -r requirements.txt):
    - stock SLK data (warpack-stock-data) into external/wc3data/,
    - JASS headers (common.j, Blizzard.j, common.ai from a public JASS header repository matching the game version) into external/jass/,
@@ -50,5 +51,5 @@ Set yourself up to work with VibeWarForge: https://github.com/Sasbe93/VibeWarFor
    a) Yes, always (recommended)
    b) Ask me each time
    c) No
-8. Report back briefly what was installed and confirm that the preflight and selftests are green.
+8. Report back briefly what was installed and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of VibeWarForge (skills/README.md).
 ```

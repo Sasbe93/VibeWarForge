@@ -7,6 +7,9 @@ Frozen Throne content. For a short copy-paste setup prompt for a new agent (it p
 `.cursor/rules/vibewarforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
+## Forge info command
+When the user writes `#vibewarforgeinfo`, answer with the capability overview (✅ mature / 🟡 basics only / ⏳ planned) in [`docs/forge-info.md`](docs/forge-info.md).
+
 ## Mandatory for every map, mission or campaign
 0. **Check for forge updates:** at the start of every session and before each new map, mission or campaign task, run
    `git pull --ff-only` (or `git fetch` and fast-forward) in the repository root. If anything changed, read the new

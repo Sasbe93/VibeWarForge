@@ -5,6 +5,7 @@ All notable changes to VibeWarForge. Versions follow `VERSION`; older history is
 ## Unreleased
 
 ### Added
+- Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#vibewarforgeinfo` shows a rough capability overview of VibeWarForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
 - `tools/wc3/check_game_form.py` (wired into `tools/wc3/run_all_checks.sh`) and rule `GEN-GAME-FORM-AND-START-STATE` (`docs/rules/general.md`, `templates/Design_Note_template.md`): require every map to declare `GAME_FORM:` and `START_STATE:`, ask multiplayer vs. singleplayer on ambiguous fun-map requests, and fail unjustified permanent invulnerability (`INVULN_OK`) or reduced hero level caps (`MaxHeroLevel < 10` without `LEVEL_CAP_OK`) (Fixes #7, #8).
 - `tools/wc3/selftest_feedback_issues.py`: regression selftests covering VibeWarForge issues #1–#8.
 - Update checks & GitHub discoverability (`README.md`, `AGENTS.md`, `START_PROMPT.md`): added a mandatory session/task update check rule (`git pull --ff-only`, read new `CHANGELOG.md` entries and changed rules/docs, re-run setup/preflight if `DEPENDENCIES.md` changed, never discard local user work) and updated the README introduction to position the repository clearly as an agentic AI toolkit / AI framework for modding.

@@ -7,6 +7,7 @@ The ten parts of an exportable agent and where they live in this repository:
 |---|---|
 | System prompt (role, identity, rules, goals) | `AGENTS.md`; pointers `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/vibewarforge.mdc`, `.github/copilot-instructions.md` |
 | Instructions | `AGENTS.md` (mandatory workflow), `docs/checklists/pre-build.md`, `docs/checklists/pre-delivery.md` |
+| Forge info | `forge-info.md` (rough capability overview; shown when the user writes the forge info command, see `AGENTS.md`) |
 | Skills | `skills/` (`skills/README.md` lists them) |
 | Workflows | `docs/workflows.md`, `AGENTS.md` "Campaign mission" |
 | Knowledge base | this page: the guides below, `data/`, `catalogues/`, `templates/` |
