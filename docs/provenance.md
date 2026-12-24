@@ -11,7 +11,7 @@ read it from outside the game, and the maps stay normal, editable maps. The reco
 
 Code: `tools/lib/forge_provenance.py` (library and build hooks), `tools/provenance.py` (CLI),
 `tools/selftest_provenance.py` (self-test). The record format (`vibeforge-provenance/1`) is shared with the sister
-project for the other game and with maps built before the split of the former VibeModForge repository; `show` reads
+project for the other game and with maps built before the split of the former ModSkillForge repository; `show` reads
 those older records too.
 
 ## For agents: the mandatory workflow
@@ -79,10 +79,10 @@ and collects prompts before the first build. The embedded copy is the one that t
 ## Versioning
 
 - `VERSION` holds the WarSkillForge version (semantic versioning `MAJOR.MINOR.PATCH`). It continues the numbering of the
-  former VibeModForge repository: 0.9.0 introduced the record, 0.10.0 is the first release as its own repository.
+  former ModSkillForge repository: 0.9.0 introduced the record, 0.10.0 is the first release as its own repository.
 - Bump PATCH for fixes, MINOR for new rules, checks or features, MAJOR for breaking changes to formats or workflows.
 - The record stores `tools.tool` (`WarSkillForge`), the version, the git commit and a `dirty` flag, so a build from
-  uncommitted tools is visible. Records written before the split list `VibeModForge`, `VibeBroodForge` and
+  uncommitted tools is visible. Records written before the split list `VibeModForge` (former umbrella repository, now ModSkillForge), `VibeBroodForge` and
   `VibeWarForge` versions instead; `show` prints both kinds.
 
 ## Privacy

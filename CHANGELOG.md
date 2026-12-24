@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Changed
+- Former umbrella repository renamed from VibeModForge to ModSkillForge; docs and messages use the new name. Maps and provenance records that carry the old umbrella name are still recognised.
 - Repository renamed from VibeWarForge to WarSkillForge: repository name, links, the info command (`#warskillforgeinfo`) and the Cursor rule file (`.cursor/rules/warskillforge.mdc`). Maps and provenance records built under the old name are still read.
 
 ### Added

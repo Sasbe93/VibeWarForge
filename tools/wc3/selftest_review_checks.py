@@ -115,7 +115,7 @@ truth('voice_fit: Gnoll chieftain with a gnoll soundset passes', not MV.voice_fi
 
 # delivery gate: test titles
 import deliver as D
-for t, want in [('Old Campaign - Chapter Test (Main Run)', True), ('Trigger Test', True), ('VibeModForge', True), ('River Ford', False), ('The Testament', False)]:
+for t, want in [('Old Campaign - Chapter Test (Main Run)', True), ('Trigger Test', True), ('ModSkillForge', True), ('VibeModForge', True), ('River Ford', False), ('The Testament', False)]:
     truth(f'deliver: TEST_TITLE on {t!r} is {want}', bool(D.TEST_TITLE.search(t)) == want)
 
 # optional real maps (known bad)

@@ -149,5 +149,5 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
 - **Metrics count only what the player meets**: wrappers, player variables and constant arithmetic are resolved
   before checks read the script (`tools/wc3/jass_norm.py`); info quests are not objectives. See
   `docs/quality-bar.md` "Anti-gaming". [check: jass_norm in the checks]
-- **Never deliver an existing or foreign map** (test titles, the VibeModForge author, the example, no recorded
+- **Never deliver an existing or foreign map** (test titles, the ModSkillForge author, the example, no recorded
   build). [check: deliver.py foreign_map]

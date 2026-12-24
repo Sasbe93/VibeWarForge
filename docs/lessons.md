@@ -99,7 +99,7 @@ that a human playtester rejected.
 ## Never copy a previous mission
 - **N0 Never deliver an existing map.** An old instrumented test map (title "Chapter Test (Main Run)") still passed
   many static checks in a review. Build your own map; `tools/deliver.py` refuses test titles, the author
-  "VibeModForge", the example and maps without a recorded build.
+  "ModSkillForge", the example and maps without a recorded build.
 - **N1 Copying a build script copies its bugs.** Re-check every player slot, colour, owner and alliance setting in
   reused code (two missions shipped with player and enemy both red, from one copied line).
 - **N2 Decoration is unique per mission.** Re-used scene cells and prop lists make missions look identical; a check

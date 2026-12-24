@@ -73,7 +73,7 @@ When the user writes `#warskillforgeinfo`, answer with the capability overview (
   first. No flat placeholder terrain, no text-only missions as a fallback.
 - Never deliver an existing map as your result: not an old test map, not an example, not a map someone else made.
   Build the mission with the repository's builders; `tools/deliver.py` refuses test titles ("Chapter Test", "Main
-  Run", "Trigger Test"), the author "VibeModForge", the unchanged example and maps without a build in the provenance
+  Run", "Trigger Test"), the author "ModSkillForge", the unchanged example and maps without a build in the provenance
   record. If you were given a wrong or old file, say so instead of passing it on.
 - Never game a check: no empty terrain zones or unused cliff levels to raise a metric, no exception line with a
   placeholder reason, no dead triggers or copied waves to raise a count, no renamed function to hide a pattern. A

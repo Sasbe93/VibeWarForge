@@ -18,10 +18,10 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 
 **Keep the forge up to date:** agents should run `git pull --ff-only` at the start of every session and before each new map, mission or campaign task, read new `CHANGELOG.md` entries and changed rules/docs if anything updated, re-run setup/preflight if `DEPENDENCIES.md` changed, and stop and tell the user if local changes block the pull (never discard local user work).
 
-> **Formerly VibeModForge.** This repository was split out of the VibeModForge repository (which covered Brood War
+> **Formerly ModSkillForge.** This repository was split out of the ModSkillForge repository (which covered Brood War
 > and Warcraft III together) with its full Git history. The StarCraft: Brood War part lives on in the sister project
 > [BroodSkillForge](https://github.com/Sasbe93/BroodSkillForge). Maps built before the split carry provenance records
-> that name VibeModForge; the tools here still read them.
+> that name ModSkillForge; the tools here still read them.
 
 ## Contents
 | Folder | What |
