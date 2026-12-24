@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Added
+- Installation mode choice (`START_PROMPT.md`, new `docs/install-options.md`, `AGENTS.md`): at setup the agent asks for a complete or a specific installation. A specific installation asks which parts (AI-assisted and/or Creative), whether to install the Tech-Tree-Maker, TTS voice generation, auto-test maps, feedback opt-in, focus and automatic updates; a complete installation uses the defaults and asks only for download consent. The answers are recorded in the local `feedback/forge-install.json` and respected, including the update check. Forge info (`docs/forge-info.md`): the second part is renamed from "Vibecode" to "Creative"; models are listed under Creative; the Tech-Tree-Maker is mentioned. Listed in `docs/README.md`.
 - Fun-map guidance: filled the "4. Fun maps" placeholder in `docs/wc3-map-design.md` with a short pointer to the new `docs/funmap-patterns.md` (optional design patterns per fun-map type, drawn from public guides, map pages and popularity listings, not play sessions; options, not templates; sources listed). Listed in `docs/README.md`.
 
 ### Fixed

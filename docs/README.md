@@ -38,6 +38,11 @@ The ten parts of an exportable agent and where they live in this repository:
 | `campaign-design-catalog.md` | Gameplay and story pattern catalogue (inspiration only) |
 | `voice-delivery-markup.md` | Voice delivery markup |
 
+## Setup
+| File | Topic |
+|---|---|
+| `install-options.md` | Installation mode (complete or specific), question list, recorded choices in `feedback/forge-install.json` |
+
 ## Process and quality
 | File | Topic |
 |---|---|

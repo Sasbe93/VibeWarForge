@@ -1,6 +1,6 @@
 # AGENTS.md - start here
 
-**Asked to set up WarSkillForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+**Asked to set up WarSkillForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done. The setup asks for the installation mode (complete or specific) and records the choices in `feedback/forge-install.json` (`docs/install-options.md`); respect them.
 
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using WarSkillForge to build Warcraft III: The
 Frozen Throne content. For a short copy-paste setup prompt for a new agent (it points to the full setup steps in the same file), see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
@@ -8,10 +8,10 @@ Frozen Throne content. For a short copy-paste setup prompt for a new agent (it p
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
 ## Forge info command
-When the user writes `#warskillforgeinfo`, answer with the capability overview (✅ mature / 🟡 basics only / ⏳ planned) in [`docs/forge-info.md`](docs/forge-info.md).
+When the user writes `#warskillforgeinfo`, answer with the capability overview (✅ mature / 🟡 basics only / ⏳ planned) in [`docs/forge-info.md`](docs/forge-info.md). Show only the installed parts and options recorded in `feedback/forge-install.json` (all, if the file is missing).
 
 ## Mandatory for every map, mission or campaign
-0. **Check for forge updates:** at the start of every session and before each new map, mission or campaign task, run
+0. **Check for forge updates:** skip this step if `feedback/forge-install.json` has `"auto_updates": false`. Otherwise, at the start of every session and before each new map, mission or campaign task, run
    `git pull --ff-only` (or `git fetch` and fast-forward) in the repository root. If anything changed, read the new
    `CHANGELOG.md` entries and re-read any changed rules or docs before continuing; re-run setup/preflight if
    `DEPENDENCIES.md` changed. Never discard local user work — if uncommitted or local changes block the pull, stop and
