@@ -4,6 +4,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Added
+- Rule `WC3-MP-QUEST-LOG-INFO` (`docs/rules/wc3-quests-items-and-rewards.md`, `docs/funmap-patterns.md`, `docs/wc3-map-design.md` section 4, `templates/Design_Note_template.md`) and check `tools/wc3/check_mp_quest_log.py` (wired into `tools/wc3/run_all_checks.sh`): in multiplayer custom maps the quest log states the victory condition (WARN if missing), explains every declared special feature and lists declared credits (WARN, heuristic). Campaign, singleplayer, melee, ranked and test maps are skipped (issue #24).
+
 ### Changed
 - Dynamic WC3 scene composition (`tools/wc3/scene_compose.py`): removed the fixed 100-scene catalogue (`catalogues/wc3_scenes/`) and replaced it with dynamic per-location scene composition from tileset, local terrain (path, cliff, water, trees, open), creep family, story purpose, density and seed using existing stock doodad/tileset/family tables. Blizzard-derived layout shares remain soft weights only. Wired into `Mission.scene()` (when `ids` is omitted or empty) and `wc3ranked3.py` camp dressing (replacing `pick_scene`), keeping existing tileset/farm/grave filters. Updated `check_scene_layouts.py` (`--composer`), `selftest_scene_layouts.py`, rule `WC3-SCENE-LAYOUTS` and docs.
 

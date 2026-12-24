@@ -146,3 +146,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Unchecked optional systems, excessive free rescues, fake sacrifice choices, and accidental double resources slip past technical checks.
 - **Verify:** Checks: `gate:design_brief`. Enforced by `tools/lib/design_brief.py`.
 - **Enforcement:** automated
+
+### WC3-MP-QUEST-LOG-INFO: Multiplayer custom maps explain themselves in the quest log
+
+- **Rule:** In multiplayer custom maps (MOBA, coop, competitive, survival and other fun-map variants), the quest log contains the victory condition, an explanation of every special feature, and the credits when the map has credits. Declare the special features in the Design Note as `SPECIAL_FEATURES: <name>; <name>` and credits as `CREDITS:` or a `## Credits` section. Campaign missions keep their story objectives; this rule does not change them.
+- **Why:** A multiplayer custom map's quest log stated neither how to win nor what its special features do, and listed no credits, so new players could not learn the game mode in the game and credits were not findable (issue #24).
+- **Verify:** Checks: `check_mp_quest_log`. A missing victory entry, missing feature explanations, undeclared features and missing credits are WARNs because text matching is heuristic; review them in the self-review. Selftest: `python3 tools/wc3/check_mp_quest_log.py --selftest`.
+- **Enforcement:** partial
