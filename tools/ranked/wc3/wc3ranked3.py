@@ -214,19 +214,29 @@ class MeleeR(Melee):
         for (did,dc) in dress: s.dress.append((did,dc))
         fam=s.family(ids)
         sc=s.pick_scene(ids) if theme and fam else None
+        import sys as _s
+        if 'tools/wc3' not in _s.path: _s.path.insert(0,'tools/wc3')
+        import scene_layouts as _SL
+        _crr=random.Random(s.vseed*1009+len(s.camps)*37)
+        _f_ang=math.atan2(fy,fx)
         if sc:                                                 # scene_props: scene dressing; ranked filters: no graves (edge_props dirt patch) / farm props (farm_props) at camps
             GR={'LOgr','LOpg','NOgv','NOtb','YOgr','ZOgr'}
-            import sys as _s; _s.path.insert(0,'tools/wc3'); import doodad_tileset_fit as _TF   # tileset fit
+            import doodad_tileset_fit as _TF   # tileset fit
             dd=[d for d in sc['doodads'] if d not in GR and d not in FARM and d[1:2]=='O' and _TF.fits(d,s.TILESET.decode())[0]][:4]
-            spots=[(-fx*1.8,-fy*1.8),(-fx*1.3-fy*1.5,-fy*1.3+fx*1.5),(-fx*1.3+fy*1.5,-fy*1.3-fx*1.5),(-fx*0.6-fy*2.0,-fy*0.6+fx*2.0)]
-            for k,did in enumerate(dd): s.dress.append((did,(c[0]+spots[k][0],c[1]+spots[k][1])))
+            lt=sc.get('layout_type') or _SL.default_layout(name=sc.get('name',''),salt=len(s.camps))
+            if lt=='ring' and not _SL.is_ring_allowed(name=sc.get('name',''),story=sc.get('story','')):
+                lt='against_backdrop'
+            if dd:
+                for did,(dx,dy,_ang) in zip(dd,_SL.place_offsets(lt,len(dd),rr=_crr,radius_cells=1.7,facing=_f_ang)):
+                    s.dress.append((did,(c[0]+dx,c[1]+dy)))
             if len(dd)>=2: theme=False
         s.campscene=getattr(s,'campscene',[])+[(c,sc['id'] if sc else None)]
-        if theme and fam:                                     # camp_formation: >=2 themed props behind/beside the camp (den, bones, fire...)
+        if theme and fam:                                     # camp_formation: >=2 themed props behind/beside the camp (varied non-ring layout)
             th=s.THEME[fam]; have=sum(1 for (did,_) in dress if did in th)
-            spots=[(-fx*1.7,-fy*1.7),(-fx*1.2-fy*1.4,-fy*1.2+fx*1.4),(-fx*1.2+fy*1.4,-fy*1.2-fx*1.4)]
-            for k in range(max(0,2-have)+ (1 if have==0 else 0)):
-                dx,dy=spots[k%3]; s.dress.append((th[k%len(th)],(c[0]+dx,c[1]+dy)))
+            need=max(0,2-have)+(1 if have==0 else 0)
+            lt=('against_backdrop','line_along_path','pile')[len(s.camps)%3]
+            for k,(dx,dy,_ang) in enumerate(_SL.place_offsets(lt,need,rr=_crr,radius_cells=1.6,facing=_f_ang)):
+                s.dress.append((th[k%len(th)],(c[0]+dx,c[1]+dy)))
         if fam and guard is None: s.trees((c[0]-fx*2.9,c[1]-fy*2.9),1.7)   # camp_formation/camp_back_cover: back of the camp against a grove, not open space
         s.campinfo.append(dict(c=c,guard=guard,dress=(d0,len(s.dress)),fam=fam))
     # --- build
@@ -674,10 +684,13 @@ class MeleeR(Melee):
                     for k in range(-1,2): put('VOfs',int(c[0]+k*1),int(c[1]+1))
                     for did,(dx,dy) in (('LOhb',(-1,0)),('LOhc',(0,0)),('LOch',(1,0)),('LOtr',(0,-1)),('LOwb',(-1,-1))): put(did,int(c[0]+dx),int(c[1]+dy))
                     continue
+                cols=max(2,math.ceil(n/2))   # rows_grid: graves sit in ordered parallel rows (never a circle)
                 for k in range(n):
-                    a=k*2*math.pi/n; put(ids[k%len(ids)],int(c[0]+math.cos(a)*1.2),int(c[1]+math.sin(a)*1.2))
-                for k,did in enumerate(('NObo','LOrb','AOhs')):   # edge_props: bones + dead stump at the rim of the dug-up patch
-                    a=k*2*math.pi/3+0.5; put(did,int(c[0]+math.cos(a)*2.0),int(c[1]+math.sin(a)*2.0))
+                    row,col=divmod(k,cols)
+                    dx=int(round(col-(cols-1)/2.0)); dy=int(round(row-0.5))
+                    put(ids[k%len(ids)],int(c[0]+dx),int(c[1]+dy))
+                for k,did in enumerate(('NObo','LOrb','AOhs')):   # edge_props: bones + dead stump tucked along one rim edge (line_along_path)
+                    put(did,int(c[0]+(k-1)),int(c[1]-2))
         # camp dressing (ranked_rule_set): non-solid visual doodads; rot2 copies with different variation (terrain_fairness)
         for (did,dc) in s.dress:
             x,y=s.wxy(dc)

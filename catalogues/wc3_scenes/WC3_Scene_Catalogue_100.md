@@ -1,272 +1,335 @@
-# WC3 Scenes-Catalogue: 100 Environmental Stories
+# WC3 Scene Catalogue: 100 Environmental Stories
 
-Rawcodes checked against the stock data on the box (doodads.slk, destructabledata.slk, unitdata.slk, terrain.slk): **404 of 404 verified** (all found).
+Rawcodes verified against stock WC3 data (`doodads.slk`, `destructabledata.slk`, `unitdata.slk`, `terrain.slk`).
 
-Basic rules for each scene: unique unit in the middle with the back to a blocker, flanking equal units, open side to the march (guard_placement/camp_formation). Ranked: graves only as cemetery on rebuked earth at the edge (edge_props), no single props (contextual_props), blocking doodads symmetrical (symmetric_blockers), nothing on mine paths (natural_choke). Markets only with item offer (market_stock).
+## Layout Types (derived from WC3 map analysis)
+
+Analysis of 35 Blizzard campaign and melee maps (464 prop-scene clusters of 3-24 props) shows that closed circular rings are rare (~0.2 %). Real scenes use varied geometric arrangements matched to their story:
+
+| `layout_type` | Blizzard Share | Catalogue Count | Best For |
+|---|---:|---:|---|
+| `line_along_path` | 48.7 % | 21 | Roads, shores, bridgeheads, cliff rims, caravans, border walls, lookout strips |
+| `against_backdrop` | 22.8 % | 18 | Caves, cliff mines, grottoes, tree-backed camps, wall shrines, overhangs |
+| `pile` | 12.9 % | 13 | Hoards, supply stashes, bone heaps, wreckage, clutches, quarry rubble |
+| `scattered_cluster` | 5.2 % | 15 | Nests, wild groves, mushroom patches, fire scars, plague pits, beaches |
+| `rows_grid` | 4.5 % | 10 | Graveyards, crypts, crop fields, pillar avenues, market lanes, throne halls |
+| `enclosure` | 2.8 % | 7 | Pens, barricaded towers, farmyards, courtyards, fortified camps |
+| `arc` | 2.8 % | 9 | Open semicircular framing for shrines, statues, fountains, ruined plazas |
+| `ring` | 0.2 % | 7 | **Restricted** to `ritual`, `small_camp`, `festival`, and `arena` scenes only |
+
+Basic rules for each scene: unique unit in the middle with back to a blocker, identical flanking units on left/right, open side facing the approach route (`guard_placement`/`camp_formation`). Ranked: graves only as a cemetery on dug-up earth at the edge (`edge_props`), no isolated stray props (`contextual_props`), blocking doodads symmetric (`symmetric_blockers`), nothing blocking mine/lumber paths (`natural_choke`).
 
 ## S001 Wolf Graveyard
-* Wolves have stirred up graves at the edge of the forest and gnawed the bones.
+*Wolves have stirred up graves at the edge of the forest and gnaw at the bones.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldro`
+- **Tileset / ground:** Lordaeron Summer / `Ldro`
 - **Creeps:** Center `nwld`, flanks `nwlt`, `nwlt`
-- **Doodads/Destructables:** `LOgr`, `LOpg`, `LORB`, `LESK`, `AOhs`
-- **Establishment:** Middle: nwld (back to LTlt); flanks left/right: nwlt, nwlt; decoration in half circle behind/next to the camp: LOgr, Lopg, LORB, LOsk, AOhs; open side to the march route free (guard_placement/camp_formation).
-- **variants:** puppies (nwlt) instead of pack · winter variant NOgv+NObo on Ndrd · lead wolf nwlg instead of nwld
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOgr`, `LOpg`, `LOrb`, `LOsk`, `AOhs`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nwld (back to LTlt); flanks left/right: nwlt, nwlt; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (LOgr, LOpg, LOrb, LOsk, AOhs) (guard_placement/camp_formation).
+- **Variations:** Pups (nwlt) instead of a pack · Winter variant NOgv+NObo on Ndrd · Alpha wolf nwlg instead of nwld
+- **Use:** Ranked + Campaign
 - **Rule:** Ranked: Graves only on dug-up ground (Fdro/Ldro patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S002 Gnoll Poachers
-*Gnolle have a deer camp with skins and cages on the edge of the forest.*
+*Gnolls keep a poaching camp with hides and cages at the edge of the forest.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `ngns`, flanks `ngno`, `ngnb`
-- **Doodads/Destructables:** `LOce`, `LOct`, `LOWP`, ` LOfl`, `Lobr`
-- **Establishment:** Middle: ngns (back to LTlt); flanks left/right: ngno, ngnb; decoration in half circle behind/next to the camp: LOce, LOct, LOwp, LOfl, LObr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Cage with critter and next to it · Fall set with FTtw · Brute pair instead of Gnoll
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOce`, `LOct`, `LOwp`, `LOfl`, `LObr`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ngns (back to LTlt); flanks left/right: ngno, ngnb; layout=against_backdrop: props tucked in a shallow band against the LTlt backdrop (LOce, LOct, LOwp, LOfl, LObr), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Cage with critter ner next to it · Cage set with FTtw · Brute pair instead of gnolls
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S003 Kobold Mine
-* Goblins dig for gold on the cliff, Loren stand around.
+*Kobolds dig for gold against the cliff while mine carts stand around.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `nkol`, flanks `nkob`, `nkog`
-- **Doodads/Destructables:** `Domc`, `Dome`, `DOjp`, `LTrc`, `LObz`
-- **Establishment:** Middle: nkol (back to cliff); flanks left/right: nkob, nkog; decoration in half circle behind/next to the camp: DOmc, DOme, DOjp, LTrc, LObz; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** empty lore collapsed · tunneler nkot in the center · Dungeon cave entrance LCc0
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `DOmc`, `DOme`, `DOjp`, `LTrc`, `LObz`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nkol (back to cliff); flanks left/right: nkob, nkog; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (DOmc, DOme, DOjp, LTrc, LObz), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** empty lore overturned · Tunneler nkot in the center · Dungeon cave entrance LCc0
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S004 Burned Farm
 *Bandits burned down a farm and looted the barn.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldrg`
+- **Tileset / ground:** Lordaeron Summer / `Ldrg`
 - **Creeps:** Center `nbld`, flanks `nbrg`, `nrog`
-- **Doodads/Destructables:** `LSsb`, `LSsf`, `LPcw`, `LOcb`,`LOsm`, `Lotr`
-- **Establishment:** Middle: nbld (back to LSsb); flanks left/right: nbrg, nrog; decoration in half circle behind/next to the camp: LSsB, LSsf, LPcw, LOcb, LOsm, LOtr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Granary LSgs instead of barn · only smoke without fire · Assassin wet as guard
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LSsb`, `LSsf`, `LPcw`, `LOcb`, `LOsm`, `LOtr`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nbld (back to LSsb); flanks left/right: nbrg, nrog; layout=enclosure: props forming a U-shaped 3-sided enclosure (LSsb, LSsf, LPcw, LOcb, LOsm, LOtr) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Granary LSgs instead of a barn · only smoke without fire · Assassin nass as guard
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S005 Ogre Kitchen
-*Oger cook heads in the cauldron in front of their cave.*
+*Ogres boil heads in a cauldron in front of their cave.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdro`
+- **Tileset / ground:** Lordaeron Fall / `Fdro`
 - **Creeps:** Center `nogl`, flanks `nogr`, `nogm`
-- **Doodads/Destructables:** `LOca`, `LOsh`, `Lorb`, `Lock`, `NOfp`
-- **Establishment:** Middle: nogl (back to cliff); flanks left/right: nogr, nogm; decoration in half circle behind/next to the camp: LOca, LOsh, LOrb, LOsk, NOfp; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Fire place with pig NOfg · Ogre magi nomg in the center · Barrens version on Bdrr
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOca`, `LOsh`, `LOrb`, `LOsk`, `NOfp`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nogl (back to cliff); flanks left/right: nogr, nogm; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (LOca, LOsh, LOrb, LOsk, NOfp), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Fire place with pig NOfg · Ogre magi nomg in the center · Barrens version on Bdrr
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S006 Murloc Cove
 *Murlocs have collected fish and stranded boats at seawater.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nmrm`, flanks `nmrl`, `nmrr`
-- **Doodads/Destructables:** `NWrd`, `LPrs`, `COdf`, `ZOsh`, `LLPlp`
-- **Establishment:** Middle: nmrm (back to water edge); flanks left/right: nmrl, nmrr; decoration in half circle behind/next to the camp: NWrd, LPrs, COdf, ZOsh, LPlp; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Flesheater nmfs feeding circle · Plaguebearer search with LOfl · Pier ASpt
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `NWrd`, `LPrs`, `COdf`, `ZOsh`, `LPlp`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nmrm (back to water edge); flanks left/right: nmrl, nmrr; layout=line_along_path: props aligned in a line along the path, rim or shore (NWrd, LPrs, COdf, ZOsh, LPlp), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Flesheater nmfs feeding circle · Plaguebearer disease with LOfl · Pier ASpt
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S007 Spider Nest
-*Riesenspinnen have spun hikers in cocoons on rocks.*
+*Giant spiders have wrapped travellers in cocoons against the rocks.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `nsgt`, flanks `nspr`, `nspr`
-- **Doodads/Destructables:** `NRwr`, `DTes`, `LOsc`, `Lorb`
-- **Establishment:** Middle: nsgt (back to rocks); flanks left/right: nspr, nspr; decoration in half circle behind/next to the camp: NRwr, DTes, LOsc, LOrb; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Northrend Nrwr+Nsnw · Spitting Spider nssp · Egg bags as edge
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `NRwr`, `DTes`, `LOsc`, `LOrb`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nsgt (back to rocks); flanks left/right: nspr, nspr; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (NRwr, DTes, LOsc, LOrb) (guard_placement/camp_formation).
+- **Variations:** Northrend NRwr+Nsnw · Spitting Spider nssp · Egg sacks as margin
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S008 Troll Shrine
-*Waldtrolle pray at a shrine with totem and coal basin.
+*Forest trolls pray at a shrine with totem and coal basins.*
 
-- **Tileset / soil:** Lordaeron summer / `Lgrd`
+- **Tileset / ground:** Lordaeron Summer / `Lgrd`
 - **Creeps:** Center `nftk`, flanks `nftr`, `nfsp`
-- **Doodads/Destructables:** `AOnt`, `LObz`, `loss`, `Lock`
-- **Establishment:** Middle: nftk (back to LTlt); flanks left/right: nftr, nfsp; decoration in half circle behind/next to the camp: AOnt, LObz, LOss, LOsk; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Berserker guard nftb · Dark Trolls ndth on Fdrt · Totem replaced by AOob
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AOnt`, `LObz`, `LOss`, `LOsk`
+- **Layout type:** `arc`
+- **Layout:** Center: nftk (back to LTlt); flanks left/right: nftr, nfsp; layout=arc: props arranged in an open semicircular arc framing the focal spot (AOnt, LObz, LOss, LOsk), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Berserker guard nftb · Dark trolls on Fdrt · Totem replaced by AOob
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S009 Satyr Grove
-*Satyrn spoils a grove with devil's runes. *
+*Satyrs corrupt a grove with demonic runes.*
 
-- **Tileset / soil:** Ashenvale / `Adrd`
+- **Tileset / ground:** Ashenvale / `Adrd`
 - **Creeps:** Center `nsth`, flanks `nsty`, `nsat`
 - **Doodads/Destructables:** `CObl`, `APtv`, `ZZgr`, `AOsr`
-- **Establishment:** Center: nsth (back to ATtr); flanks left/right: nsty, nsat; decoration in half circle behind/next to the camp: CObl, APtv, ZZgr, AOsr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Felwood version CTtr · Soulstealer nstl · Leave out runs for Ranked
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nsth (back to ATtr); flanks left/right: nsty, nsat; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (CObl, APtv, ZZgr, AOsr) (guard_placement/camp_formation).
+- **Variations:** Felwood version CTtr · Soulstealer nstl · Leave out runes for Ranked
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S010 Furbolg Den
 *Furbolgs live in a hollow giant stump with supplies.*
 
-- **Tileset / soil:** Ashenvale / `Agrd`
+- **Tileset / ground:** Ashenvale / `Agrd`
 - **Creeps:** Center `nfre`, flanks `nfrl`, `nfrs`
-- **Doodads/Destructables:** `AOhs`, `AOlg`, ` AOla`, `LOhb`
-- **Establishment:** Middle: nfre (back to ATtr); flanks left/right: nfrl, nfrs; decoration in half circle behind/next to the camp: AOhs, AOlg, AOla, LOhb; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Champion nfrg · Polar Furbolgs nfpe on Nsnw · Support Tracker nfrb
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AOhs`, `AOlg`, `AOla`, `LOhb`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nfre (back to ATtr); flanks left/right: nfrl, nfrs; layout=against_backdrop: props tucked in a shallow band against the ATtr backdrop (AOhs, AOlg, AOla, LOhb), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Champion nfrg · Polar furbolgs nfpe on Nsnw · Trackers nfrb on the flanks
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S011 Harpy Roost
-*Harpyias live on a rocky top full of bones.
+*Harpies nest on a rocky spire littered with bones.*
 
-- **Tileset / floor:** Barrens / `Bdrr`
+- **Tileset / ground:** Barrens / `Bdrr`
 - **Creeps:** Center `nhrq`, flanks `nhar`, `nhrw`
 - **Doodads/Destructables:** `BRrs`, `BObo`, `BRrk`
-- **Establishment:** Middle: nhrq (back to BRsp); flanks left/right: nhar, nhrw; decoration in half circle behind/next to camp: BRrs, BObo, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Storm Hag nhrh · Rogue-Roodle nhrr · Felwood with CRrs
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: nhrq (back to BRsp); flanks left/right: nhar, nhrw; layout=pile: props heaped into one tight compact pile (BRrs, BObo, BRrk) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Storm Hag nhrh · Rogue pack nhrr · Felwood with CRrs
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S012 Centaur Camp
-*Zentaurs race on a totem in the steppe.
+*Centaurs race on a totem in the steppe.*
 
-- **Tileset / floor:** Barrens / `Bdrh`
+- **Tileset / ground:** Barrens / `Bdrh`
 - **Creeps:** Center `ncnk`, flanks `ncea`, `ncer`
-- **Doodads/Destructables:** `BOct`, `BObo`, `LOSS`, `BRrk`
-- **Establishment:** Middle: ncnk (back to BRrp); flanks left/right: ncea, ncer; decoration in half circle behind/next to camp: BOct, BObo, LOss, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **variants:** Sorcerer ncks · Drudge group only · with cactus BPca at the edge
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `BOct`, `BObo`, `LOss`, `BRrk`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ncnk (back to BRrp); flanks left/right: ncea, ncer; layout=against_backdrop: props tucked in a shallow band against the BRrp backdrop (BOct, BObo, LOss, BRrk), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Sorcerer ncks · only Drudge group · with cactus BPca at the edge
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S013 Quillboar Pen
-*Stacheleber defend their thornhill.
+*Quillboars defend their thorny mound pen.*
 
-- **Tileset / floor:** Barrens / `Bgrr`
+- **Tileset / ground:** Barrens / `Bgrr`
 - **Creeps:** Center `nrzm`, flanks `nqb1`, `nrzs`
-- **Doodads/Destructables:** `APtv`, `BObo`, `Bott`, `BRrk`
-- **Establishment:** Middle: nrzm (back to BRrs); flanks left/right: nqb1, nrzs; decoration in half circle behind/next to camp: APtv, BObo, BOtt, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Brute nrzb · Geomancer nrzg · Ashenvale thorns
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `APtv`, `BObo`, `BOtt`, `BRrk`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nrzm (back to BRrs); flanks left/right: nqb1, nrzs; layout=enclosure: props forming a U-shaped 3-sided enclosure (APtv, BObo, BOtt, BRrk) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Brute nrzb · Geomancer nrzg · Ashenvale thorns
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S014 Crater Worm
-*A Donnerlurch lies in a crater with bones.*
+*A thunder lizard lies inside a bone-strewn crater.*
 
-- **Tileset / floor:** Barrens / `Bdsd`
+- **Tileset / ground:** Barrens / `Bdsd`
 - **Creeps:** Center `nthl`, flanks `nstw`, `nstw`
 - **Doodads/Destructables:** `BRcr`, `BObo`, `BRrk`
-- **Establishment:** Middle: nthl (back to BRcr); flanks left/right: nstw, nstw; decoration in half circle behind/next to camp: BRcr, BObo, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Lightning Lizard nltc · Geyser BRgs beside it · only desert edge
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: nthl (back to BRcr); flanks left/right: nstw, nstw; layout=pile: props heaped into one tight compact pile (BRcr, BObo, BRrk) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Lightning Lizard nltc · Geyser BRgs beside it · only desert edge
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S015 Mud Bath
-*Schlammgolems rise from a pond at the cliff foot.
+*Mud golems rise from a pond at the cliff foot.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrg`
+- **Tileset / ground:** Lordaeron Fall / `Fdrg`
 - **Creeps:** Center `ngst`, flanks `ngrk`, `ngrk`
 - **Doodads/Destructables:** `LPrs`, `LRrk`, `LTrc`
-- **Establishment:** Middle: ngst (back to cliff); flanks left/right: ngrk, ngrk; decoration in half circle behind/next to camp: LPrs, LRrk, LTrc; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Granite golem nggr · Felwood Cpos · with water lilies
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ngst (back to cliff); flanks left/right: ngrk, ngrk; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (LPrs, LRrk, LTrc), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Granite golem nggr · Felwood Cpos · With water lilies
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S016 Undead Churchyard
-*Skeletons get out of a cemetery at the map corner.*
+*Skeletons rise from a cemetery at the corner of the map.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdro`
+- **Tileset / ground:** Lordaeron Fall / `Fdro`
 - **Creeps:** Center `nskg`, flanks `nske`, `nskm`
-- **Doodads/Destructables:** `LOgr`, `LOpg`, `YOgr`,`LOrb`, `Lock`, `NOtb`
-- **Establishment:** Center: nskg (back to the edge of the map); flanks left/right: nske, nskm; decoration in half circle behind/next to the camp: LOgr, Lopg, YOgr, LOrb, LOsk, NOtb; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Zombies nzom instead of skeletons · Northrend NSct Krypta · Ghosts ngh1
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOgr`, `LOpg`, `YOgr`, `LOrb`, `LOsk`, `NOtb`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nskg (back to map edge); flanks left/right: nske, nskm; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (LOgr, LOpg, YOgr, LOrb, LOsk, NOtb) (guard_placement/camp_formation).
+- **Variations:** Zombies nzom instead of skeletons · Northrend NSct Krypta · Ghosts ngh1
+- **Use:** Ranked + Campaign
 - **Rule:** Ranked: Graves only on dug-up ground (Fdro/Ldro patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S017 Fallen Knight
-*A Wraith watches over a knight's body at a chapel ruin.
+*A Wraith watches over a knight's body at a chapel ruin.*
 
-- **Tileset / soil:** Dalaran ruins / `Xdtr`
+- **Tileset / ground:** Dalaran Ruins / `Xdtr`
 - **Creeps:** Center `ngh2`, flanks `ngh1`, `ngh1`
-- **Doodads/Destructables:** `YOks`, `ZOsb`, `LOsc`, `LOWP`
-- **Establishment:** Middle: ngh2 (back to ZSrb); flanks left/right: ngh1, ngh1; decoration in semicircle behind/next to the camp: YOks, ZOsb, LOsc, LOwp; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Statue overturned · Autumn version · without ruin only Campaign
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `YOks`, `ZOsb`, `LOsc`, `LOwp`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ngh2 (back to ZSrb); flanks left/right: ngh1, ngh1; layout=against_backdrop: props tucked in a shallow band against the ZSrb backdrop (YOks, ZOsb, LOsc, LOwp), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Statue overturned · Fall version · without ruin only Campaign
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S018 Gnoll Watchtower
-*Gnolls have occupied a destroyed tower.*
+*Gnolls occupy a ruined watchtower.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldro`
+- **Tileset / ground:** Lordaeron Summer / `Ldro`
 - **Creeps:** Center `ngnw`, flanks `ngno`, `ngno`
-- **Doodads/Destructables:** `LSst`, `LOh1`, `LOWp`, `LTba`
-- **Establishment:** Middle: ngnw (back to LSst); flanks left/right: ngno, ngno; decoration in half circle behind/next to the camp: LSst, LOh1, LOwp, LTba; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Overseas ngns · Tower ruin ZOdt · with barricades LTba
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LSst`, `LOh1`, `LOwp`, `LTba`
+- **Layout type:** `enclosure`
+- **Layout:** Center: ngnw (back to LSst); flanks left/right: ngno, ngno; layout=enclosure: props forming a U-shaped 3-sided enclosure (LSst, LOh1, LOwp, LTba) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Overseer ngns · Tower ruin ZOdt · with barricades LTba
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S019 Burning Mill
-*A mill burns, bandits flee with sacks.
+*A mill burns, bandits flee with sacks.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldrg`
+- **Tileset / ground:** Lordaeron Summer / `Ldrg`
 - **Creeps:** Center `nenf`, flanks `nban`, `nban`
-- **Doodads/Destructables:** `LSwb`, `LPcw`, `LOhb`,`LOWr`, `YOtf`
-- **Establishment:** Middle: nenf (back to LSwb); flanks left/right: nban, nban; decoration in half circle behind/next to the camp: LSwB, LPcw, LOhb, LOwr, YOtf; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** without fire emitter · crop field LPwh · Assassin wet
-- **Use:** campaign only
+- **Doodads/Destructables:** `LSwb`, `LPcw`, `LOhb`, `LOwr`, `YOtf`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nenf (back to LSwb); flanks left/right: nban, nban; layout=enclosure: props forming a U-shaped 3-sided enclosure (LSwb, LPcw, LOhb, LOwr, YOtf) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** without fire emitter · Wheat field LPwh · Assassin nass
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S020 Elven Spring
-*Wildkin bathing at a decayed elves spring.*
+*Wildkin bathe at a decaying elven spring.*
 
-- **Tileset / soil:** Ashenvale / `Agrs`
+- **Tileset / ground:** Ashenvale / `Agrs`
 - **Creeps:** Center `nowk`, flanks `nowb`, `nowb`
 - **Doodads/Destructables:** `ZOfo`, `AOob`, `AWfl`, `APct`
-- **Establishment:** Middle: nowk (back to ATtr); flanks left/right: nowb, nowb; decoration in half circle behind/next to the camp: ZOfo, AOob, AWfl, APct; open side to the march route free (guard_placement/camp_formation).
-- **variants:** Moonkin nowe · Ruins version ZOfo on Zgrs · without source only water lilies
-- **Between:** Ranked + Campaign
+- **Layout type:** `arc`
+- **Layout:** Center: nowk (back to ATtr); flanks left/right: nowb, nowb; layout=arc: props arranged in an open semicircular arc framing the focal spot (ZOfo, AOob, AWfl, APct), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Moonkin nowe · Ruins version ZOfo on Zgrs · without source only water lilies
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S021 Dragon Hoard
 *A black dragon rests on a treasure trove in the cave.*
 
-- **Tileset / soil:** Lordaeron autumn / `Frok`
+- **Tileset / ground:** Lordaeron Fall / `Frok`
 - **Creeps:** Center `nbwm`, flanks `nbdk`, `nbdr`
-- **Doodads/Destructables:** `DOtp`, `LOsk`, `Lorb`, `LCc0`
-- **Establishment:** Middle: nbwm (back to cliff); flanks left/right: nbdk, nbdr; decoration in half circle behind/next to camp: DOtp, LOsk, LORB, LCc0; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Green Dragon ngrd · Blue nadr in Northrend · Puppies group
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `DOtp`, `LOsk`, `LOrb`, `LCc0`
+- **Layout type:** `pile`
+- **Layout:** Center: nbwm (back to cliff); flanks left/right: nbdk, nbdr; layout=pile: props heaped into one tight compact pile (DOtp, LOsk, LOrb, LCc0) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Green Dragon ngrd · Blue nadr in Northrend · Pup group
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S022 Whelp Clutch
-*Dragon puppies nest in eggs between rocks.
+*Dragon whelps nest among eggs between the rocks.*
 
-- **Tileset / floor:** Barrens / `Bdrr`
+- **Tileset / ground:** Barrens / `Bdrr`
 - **Creeps:** Center `nbdk`, flanks `nbdr`, `nbdr`
 - **Doodads/Destructables:** `DTes`, `BRrk`, `BObo`
-- **Establishment:** Middle: nbdk (back to BRrs); flanks left/right: nbr, nbdr; decoration in half circle behind/next to camp: DTes, BRrk, BObo; open side to the march route free (guard_placement/camp_formation).
-- **variants:** green puppies ngdk · ice variant nadk · clutch without dragon
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: nbdk (back to BRrs); flanks left/right: nbdr, nbdr; layout=pile: props heaped into one tight compact pile (DTes, BRrk, BObo) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** green puppies ngdk · Ice variant nadk · Clutch without dragon
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S023 Wendigo Cave
-Wendigos lurk in an ice cave with bones.
+*Wendigos lurk in an ice cave with bones.*
 
-- **Tileset / soil:** Northrend / `Nsnr`
+- **Tileset / ground:** Northrend / `Nsnr`
 - **Creeps:** Center `nwna`, flanks `nwen`, `nwns`
 - **Doodads/Destructables:** `NObo`, `NRic`, `IRrk`, `LCc0`
-- **Establishment:** Middle: nwna (back to cliff); flanks left/right: nwen, nwns; decoration in half circle behind/next to camp: NObo, NRic, IRrk, LCc0; open side to the march route free (guard_placement/camp_formation).
-- **variants:** Elder nwnr · without cave only ice blocks · Sasquatch note
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nwna (back to cliff); flanks left/right: nwen, nwns; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (NObo, NRic, IRrk, LCc0), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Elder nwnr · without cave only ice blocks · Sasquatch note
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S024 Ice Troll Camp
-♪ Eistrolle roast a pig at the fire ♪
+*Ice trolls roast a pig around a small campfire.*
 
-- **Tileset / soil:** Northrend / `Ndrd`
+- **Tileset / ground:** Northrend / `Ndrd`
 - **Creeps:** Center `nitw`, flanks `nitr`, `nith`
-- **Doodads/Destructables:** `NOfg`, `NOfp`, `Nobo`, `NOal`
-- **Establishment:** Middle: nitw (back to NTtw); flanks left/right: nitr, nith; decoration in half circle behind/next to camp: NOfg, NOfp, NObo, NOal; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Trapper nitt · two fires · Igloo ITig for campaign
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `NOfg`, `NOfp`, `NObo`, `NOal`
+- **Layout type:** `ring`
+- **Layout:** Center: nitw (back to NTtw); flanks left/right: nitr, nith; layout=ring: props placed in a closed circular ring around the focal centre (NOfg, NOfp, NObo, NOal) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Trapper nitt · two fires · Igloo ITig for campaign
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S025 Mammoth Trail
 *Magnataur drives a mammoth past ice floes.*
@@ -274,810 +337,962 @@ Wendigos lurk in an ice cave with bones.
 - **Tileset / ground:** Northrend / `Nsnw`
 - **Creeps:** Center `nmgd`, flanks `nmgw`, `nmgr`
 - **Doodads/Destructables:** `NWf1`, `NRic`, `NObo`
-- **Establishment:** Middle: nmgd (back to IRgc); flanks left/right: nmgw, nmgr; decoration in half circle behind/next to the camp: NWf1, NRic, NObo; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Mammut nmam instead of warrior · Reaver pair · Glacier at the edge
-- **Between:** Ranked + Campaign
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nmgd (back to IRgc); flanks left/right: nmgw, nmgr; layout=line_along_path: props aligned in a line along the path, rim or shore (NWf1, NRic, NObo), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Mammoth nmam instead of warriors · Reaver pair · Glacier at the edge
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S026 Tuskarr Fishery
 *Tuskarr fishing on a jetty with rowing boats.*
 
-- **Tileset / soil:** Northrend / `Nice`
+- **Tileset / ground:** Northrend / `Nice`
 - **Creeps:** Center `ntkc`, flanks `ntka`, `ntkf`
-- **Doodads/Destructables:** `NWrw`, `NWfb`, `NFfp`, `ASpr`
-- **Establishment:** Middle: ntkc (back to water edge); flanks left/right: ntka, ntkf; decoration in half circle behind/next to the camp: NWrw, NWfb, NWFp, ASpr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Healer ntkh · Wreck NWrd · Seals nsea as critters
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `NWrw`, `NWfb`, `NWfp`, `ASpr`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: ntkc (back to water edge); flanks left/right: ntka, ntkf; layout=line_along_path: props aligned in a line along the path, rim or shore (NWrw, NWfb, NWfp, ASpr), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Healer ntkh · Wreck NWrd · Seals nsea as critters
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S027 Nerubian Burrow
-- No, no, no. - No, I'm not.
+*Nerubians have undermined a tomb and filled it with egg sacs.*
 
-- **Tileset / soil:** Northrend / `Ndrd`
+- **Tileset / ground:** Northrend / `Ndrd`
 - **Creeps:** Center `nnwq`, flanks `nnwl`, `nnws`
 - **Doodads/Destructables:** `NSct`, `DTes`, `NRwr`, `NObo`
-- **Establishment:** Middle: nnwq (back to NSct); flanks left/right: nnwl, nnws; decoration in half circle behind/next to the camp: NSct, DTes, NRwr, NObo; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Ravager nnwr · Arachnathids nanb · Spider statues IOss
-- **Between:** Ranked + Campaign
-- **Rule:** Ranked: Graves only on buried ground (Fleck from Ndrd) at the edge of the forest, cliff or map, never on grass (edge_props).
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nnwq (back to NSct); flanks left/right: nnwl, nnws; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (NSct, DTes, NRwr, NObo) (guard_placement/camp_formation).
+- **Variations:** Ravager nnwr · Arachnathids nanb · Spider statues IOss
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: Graves only on dug-up ground (Ndrd patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S028 Stranded Ship
-*A battleship wreck on the coast, Makrura looting it.*
+*A wrecked ship lies stranded on the coast while makrura loot it.*
 
-- **Tileset / soil:** Northrend / `Ndrt`
+- **Tileset / ground:** Northrend / `Ndrt`
 - **Creeps:** Center `nlds`, flanks `nlpr`, `nltl`
-- **Doodads/Destructables:** `NWsd`, `NWfb`, ` NWfp`, `ZOsh`
-- **Establishment:** Middle: nlds (back to NWsd); flanks left/right: nlpr, nltl; decoration in half circle behind/next to the camp: NWsD, NWfb, NWFp, ZOsh; open side to the march route free (guard_placement/camp_formation).
-- **variants:** Murgul nmcf · summer coast · only planks
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `NWsd`, `NWfb`, `NWfp`, `ZOsh`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nlds (back to NWsd); flanks left/right: nlpr, nltl; layout=line_along_path: props aligned in a line along the path, rim or shore (NWsd, NWfb, NWfp, ZOsh), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Murgul nmcf · Summer coast · Planks only
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S029 Naga Ritual Circle
-*Nagas conjure on a circle on the water.
+*Naga conjure a spell inside a ritual circle by the water.*
 
-- **Tileset / soil:** Dalaran ruins / `Zdrt`
+- **Tileset / ground:** Dalaran Ruins / `Zdrt`
 - **Creeps:** Center `nnrg`, flanks `nnmg`, `nnsw`
-- **Doodads/Destructables:** `ZTnc`, `ZOrp`, ` ZWcl`, `zPlp`
-- **Establishment:** Middle: nnrg (back to ZTtw); flanks left/right: nnmg, nnsw; decoration in half circle behind/next to the camp: ZTnc, ZOrp, ZWcl, ZPlp; open side to the march route free (guard_placement/camp_formation).
-- **variants:** siren pair · coral ZWca · without circle only pillars
-- **Use:** campaign only
+- **Doodads/Destructables:** `ZTnc`, `ZOrp`, `ZWcl`, `ZPlp`
+- **Layout type:** `ring`
+- **Layout:** Center: nnrg (back to ZTtw); flanks left/right: nnmg, nnsw; layout=ring: props placed in a closed circular ring around the focal centre (ZTnc, ZOrp, ZWcl, ZPlp) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Siren pair · Corals ZWca · without circle only pillars
+- **Use:** Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S030 Dalaran Library
-*Arcan beings guard scattered books of a ruin.*
+*Arcane guardians watch over scattered books inside a ruin.*
 
-- **Tileset / soil:** Dalaran ruins / `Xblm`
+- **Tileset / ground:** Dalaran Ruins / `Xblm`
 - **Creeps:** Center `nwzr`, flanks `nwiz`, `nwiz`
-- **Doodads/Destructables:** `Zols`, `ZOrc`, `DObk`, `XOmr`
-- **Establishment:** Middle: nwzr (back to ZOdt); flanks left/right: nwiz, nwiz; decoration in half circle behind/next to the camp: ZOls, ZOrc, Dobk, XOmr; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Revenants · Crystals central · Bookshelves overthrown
-- **Use:** campaign only
+- **Doodads/Destructables:** `ZOls`, `ZOrc`, `DObk`, `XOmr`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nwzr (back to ZOdt); flanks left/right: nwiz, nwiz; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (ZOls, ZOrc, DObk, XOmr) (guard_placement/camp_formation).
+- **Variations:** Revenants · Crystals in the centre · Bookshelves overturned
+- **Use:** Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S031 Cursed Tower
-*Rogue magicians have defended a Dalaran tower against hikers.*
+*Rogue mages defend a ruined Dalaran tower against intruders.*
 
-- **Tileset / soil:** Dalaran ruins / `Xdtr`
+- **Tileset / ground:** Dalaran Ruins / `Xdtr`
 - **Creeps:** Center `nwzd`, flanks `nwzr`, `nwzg`
-- **Doodads/Destructables:** `ZOdt`, `ZOD2`, `XOcl`, ` XOmr`
-- **Establishment:** Middle: nwzd (back to ZOdt); flanks left/right: nwtzr, nwzg; decoration in half circle behind/next to the camp: ZOdd, ZOd2, XOcl, XOmr; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Dark Wizard nwzd with Apprentices nwiz · Tower Base ZOrb · Rune Circle
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZOdt`, `ZOd2`, `XOcl`, `XOmr`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nwzd (back to ZOdt); flanks left/right: nwzr, nwzg; layout=enclosure: props forming a U-shaped 3-sided enclosure (ZOdt, ZOd2, XOcl, XOmr) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Dark Wizard nwzd with Apprentices nwiz · Tower base ZOrb · Rune circle
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S032 Arcane Crystals
 *Crystal golems grow from a crystal field.*
 
-- **Tileset / soil:** Dalaran ruins / `Xgsb`
+- **Tileset / ground:** Dalaran Ruins / `Xgsb`
 - **Creeps:** Center `nggr`, flanks `ngrk`, `ngst`
 - **Doodads/Destructables:** `ZOrc`, `IRcy`, `ZRrk`
-- **Establishment:** Middle: nggr (back to ZRrs); flanks left/right: ngrk, ngst; decoration in half circle behind/next to the camp: ZOrc, IRcy, ZRrk; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Ice Crystals IRcy · Rocks instead of crystals · Elementary ngrk
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nggr (back to ZRrs); flanks left/right: ngrk, ngst; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (ZOrc, IRcy, ZRrk) (guard_placement/camp_formation).
+- **Variations:** Ice crystals IRcy · Rocks instead of crystals · Elemental ngrk
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S033 Bear Cave
-*An Ursa sleeps in front of his cave, fish remains lie around.*
+*A bear sleeps in front of its cave surrounded by fish remains.*
 
-- **Tileset / soil:** Ashenvale / `Adrt`
+- **Tileset / ground:** Ashenvale / `Adrt`
 - **Creeps:** Center `nfrg`, flanks `nfrb`, `nfrb`
 - **Doodads/Destructables:** `COdf`, `AOhs`, `LCc2`, `ARrk`
-- **Establishment:** Middle: nfrg (back to cliff); flanks left/right: nfrb, nfrb; decoration in half circle behind/next to camp: COdf, AOhs, LCc2, ARrk; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Polar furbolg nfpc · Puppies as crib · Autumn version
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nfrg (back to cliff); flanks left/right: nfrb, nfrb; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (COdf, AOhs, LCc2, ARrk), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Polar furbolg nfpc · Pups as critters · Fall version
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S034 Troll Stone Bridge
-♪ Trolls demand tolls on an old bridge ♪
+*Trolls demand tolls at an old bridge.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nftb`, flanks `nftr`, `nftt`
 - **Doodads/Destructables:** `LOss`, `LObz`, `LT04`
-- **Establishment:** Center: nftb (back to bridge head); flanks left/right: nftr, nftt; decoration in half circle behind/next to camp: LOss, LObz, LT04; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Dark Troll · LT00 wooden bridge · without inch torches
-- **Use:** campaign only
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nftb (back to Bridgehead); flanks left/right: nftr, nftt; layout=line_along_path: props aligned in a line along the path, rim or shore (LOss, LObz, LT04), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Dark trolls · LT00 wooden bridge · without toll torches
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S035 Cultist Altar
-*Apostate magicians sacrifice at a bloody altar in the forest.
+*Cultists perform a sacrifice at a blood-stained altar in the forest.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `nwzd`, flanks `nwzg`, `nwzg`
-- **Doodads/Destructables:** `ZOba`, `LOtz`, `Lock`, `Loic`
-- **Establishment:** Middle: nwzd (back to FTtw); flanks left/right: nwtzg, nwzg; decoration in half circle behind/next to the camp: ZOba, LOtz, LOsk, LOic; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Rogue Wizard nwzr · Altar OOal · poles LOSS
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZOba`, `LOtz`, `LOsk`, `LOic`
+- **Layout type:** `ring`
+- **Layout:** Center: nwzd (back to FTtw); flanks left/right: nwzg, nwzg; layout=ring: props placed in a closed circular ring around the focal centre (ZOba, LOtz, LOsk, LOic) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Rogue Wizard nwzr · Altar OOal · Pillars LOSSS
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S036 Plague Field
-*A disease-treant poisons a cornfield next to the farm.
+*A disease-treant poisons a cornfield next to the farm.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldrg`
+- **Tileset / ground:** Lordaeron Summer / `Ldrg`
 - **Creeps:** Center `nepl`, flanks `nenp`, `nenp`
-- **Doodads/Destructables:** `LPcw`, `LOfl`, `LSsf`, `Lorh`
-- **Establishment:** Middle: nepl (back to LSsf); flanks left/right: nenp, nep; decoration in half circle behind/next to the camp: LPcw, LOfl, LSf, LOrh; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Corrupted Treant nenc · Fly swarm · Fall
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LPcw`, `LOfl`, `LSsf`, `LOrh`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nepl (back to LSsf); flanks left/right: nenp, nenp; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (LPcw, LOfl, LSsf, LOrh) (guard_placement/camp_formation).
+- **Variations:** Corrupted Treant nenc · Fly swarm · Fall
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S037 Treant Grove
-*Awakened trees form a circle around an old stump.*
+*Awakened trees form a protective circle around an ancient stump.*
 
-- **Tileset / soil:** Ashenvale / `Agrd`
+- **Tileset / ground:** Ashenvale / `Agrd`
 - **Creeps:** Center `nenc`, flanks `nenp`, `nenp`
 - **Doodads/Destructables:** `AOhs`, `AOlg`, `APbs`
-- **Establishment:** Middle: nenc (back to ATtr); flanks left/right: nenp, nenp; decoration in half circle behind/next to camp: AOhs, AOlg, APbs; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Felwood treants · Ruins variant · Shrines AOob
-- **Between:** Ranked + Campaign
+- **Layout type:** `ring`
+- **Layout:** Center: nenc (back to ATtr); flanks left/right: nenp, nenp; layout=ring: props placed in a closed circular ring around the focal centre (AOhs, AOlg, APbs) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Felwood treants · Ruins variant · Shrines AOob
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S038 Hellhound Pit
-*Devil beasts dig at a demonic crater.
+*Fel hounds dig around a demonic crater.*
 
-- **Tileset / soil:** Felwood / `Cdrd`
+- **Tileset / ground:** Felwood / `Cdrd`
 - **Creeps:** Center `nfgu`, flanks `nfel`, `nfel`
 - **Doodads/Destructables:** `DRfc`, `DOlc`, `CObl`, `OOsk`
-- **Establishment:** Center: nfgu (back to CRrs); flanks left/right: nfel, nfel; decoration in half circle behind/next to the camp: DRfc, DOlc, CObl, OOSk; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Doom Guard nbal · Infernal ninf · Lava cracks
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nfgu (back to CRrs); flanks left/right: nfel, nfel; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (DRfc, DOlc, CObl, OOsk) (guard_placement/camp_formation).
+- **Variations:** Doom Guard nbal · Infernal ninf · Lava cracks
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S039 Infernal Impact
 *An infernal is struck, the crater glows.*
 
-- **Tileset / floor:** Barrens / `Bdsd`
+- **Tileset / ground:** Barrens / `Bdsd`
 - **Creeps:** Center `ninf`, flanks `nfel`, `nfel`
 - **Doodads/Destructables:** `BRcr`, `DOlc`, `YOfs`, `LOsm`
-- **Establishment:** Center: ninf (back to BRcr); flanks left/right: nfel, nfel; decoration in half circle behind/next to camp: BRcr, DOlc, YOfs, LOsm; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** without Felbestien · Winter impact · Felwood
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: ninf (back to BRcr); flanks left/right: nfel, nfel; layout=pile: props heaped into one tight compact pile (BRcr, DOlc, YOfs, LOsm) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** without fel beasts · Winter impact · Felwood
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S040 Void Rift
-*Voidwalker kicking out of a shimmering portal.*
+*Voidwalkers step out of a shimmering portal.*
 
-- **Tileset / soil:** Dalaran ruins / `Xrtl`
+- **Tileset / ground:** Dalaran Ruins / `Xrtl`
 - **Creeps:** Center `nvde`, flanks `nvdl`, `nvdl`
 - **Doodads/Destructables:** `OZsp`, `XOmr`, `ZOrc`
-- **Establishment:** Middle: nvde (back to ZOdt); flanks left/right: nvdl, nvdl; decoration in half circle behind/next to camp: OZsp, XOmr, ZOrc; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Greater Voidwalker nvdg · Runes instead of a portal · Outland note
-- **Use:** campaign only
+- **Layout type:** `arc`
+- **Layout:** Center: nvde (back to ZOdt); flanks left/right: nvdl, nvdl; layout=arc: props arranged in an open semicircular arc framing the focal spot (OZsp, XOmr, ZOrc), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Greater Voidwalker nvdg · Runes instead of a portal · Outland note
+- **Use:** Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S041 Salamander Nest
-*Salamander warms up on lava cracks.
+*Salamanders warm up to lava cracks.*
 
-- **Tileset / floor:** Barrens / `Bdrr`
+- **Tileset / ground:** Barrens / `Bdrr`
 - **Creeps:** Center `nsll`, flanks `nslh`, `nslh`
 - **Doodads/Destructables:** `DOlc`, `DRfc`, `BRrk`
-- **Establishment:** middle: nsll (back to BRrs); flanks left/right: nslh, nslH; decoration in half circle behind/next to camp: DOlc, DRfc, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Vizier nslv · Dungeon tile Dlav · Leave out lava
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nsll (back to BRrs); flanks left/right: nslh, nslh; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (DOlc, DRfc, BRrk) (guard_placement/camp_formation).
+- **Variations:** Vizier nslv · Dungeon tile Dlav · Leave out lava
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S042 Turtle Beach
-*Greet turtles are located on the sandy beach between shells.*
+*Giant turtles lie on the sandy beach between shells.*
 
-- **Tileset / ground:** Dalaran ruins / `Zsan`
+- **Tileset / ground:** Dalaran Ruins / `Zsan`
 - **Creeps:** Center `ntrg`, flanks `ntrs`, `ntrs`
-- **Doodads/Destructables:** `ZOsh`, `ZWcl`, ` ZPru`
-- **Establishment:** Middle: ntrg (back to water edge); flanks left/right: ntrs, ntrs; decoration in half circle behind/next to the camp: ZOsh, ZWcl, ZPru; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Dragon Turtle ntrd · Barrens sand Bdsd · Hatchlings ntrh
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZOsh`, `ZWcl`, `ZPru`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: ntrg (back to water edge); flanks left/right: ntrs, ntrs; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (ZOsh, ZWcl, ZPru) (guard_placement/camp_formation).
+- **Variations:** Dragon Turtle ntrd · Barrens sand Bdsd · Hatchlings ntrh
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S043 Hydra Swamp
-*A Hydra lurks in the seawater between Bussen.*
+*A hydra lurks in murky water between the reeds.*
 
-- **Tileset / soil:** Felwood / `Cpos`
+- **Tileset / ground:** Felwood / `Cpos`
 - **Creeps:** Center `nhyd`, flanks `nhyh`, `nhyh`
-- **Doodads/Destructables:** `CPct`, `CPlp`, `COdf`, ` CPms`
-- **Establishment:** Middle: nhyd (back to water edge); flanks left/right: nhyh, nhyh; decoration in half circle behind/next to camp: CPct, CPlp, COdf, CPms; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Ancient nahy · Ashenvale swamp · Elder nehy
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `CPct`, `CPlp`, `COdf`, `CPms`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nhyd (back to water edge); flanks left/right: nhyh, nhyh; layout=line_along_path: props aligned in a line along the path, rim or shore (CPct, CPlp, COdf, CPms), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Ancient nahy · Ashenvale swamp · Elder nehy
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S044 Storm Witch Peak
-*Harpyias circle around a cliff with nests of hay.
+*Harpies circle a cliff peak piled with hay nests.*
 
-- **Tileset / soil:** Lordaeron autumn / `Frok`
+- **Tileset / ground:** Lordaeron Fall / `Frok`
 - **Creeps:** Center `nhrh`, flanks `nhrw`, `nhrr`
 - **Doodads/Destructables:** `LOhc`, `LOrb`, `LRrk`
-- **Establishment:** Middle: nhrh (back to cliff); flanks left/right: nhrw, nhrr; decoration in half circle behind/next to camp: LOhc, LOrb, LRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Barrens · Queen · without hay
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: nhrh (back to cliff); flanks left/right: nhrw, nhrr; layout=pile: props heaped into one tight compact pile (LOhc, LOrb, LRrk) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Barrens · Queen · without hay
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S045 Stone Circle
-*Felsgolems are located in an ancient Obelisk circle.*
+*Stone golems stand inside an ancient obelisk circle.*
 
-- **Tileset / soil:** Lordaeron summer / `Lgrd`
+- **Tileset / ground:** Lordaeron Summer / `Lgrd`
 - **Creeps:** Center `nggr`, flanks `ngst`, `ngst`
 - **Doodads/Destructables:** `AOob`, `AObo`, `LRrk`
-- **Establishment:** Middle: nggr (back to LTlt); flanks left/right: ngst, ngst; decoration in the semicircle behind/next to the camp: AOob, AObo, LRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Northrend NOok · broken obelisks · Barrens BRrp
-- **Between:** Ranked + Campaign
+- **Layout type:** `ring`
+- **Layout:** Center: nggr (back to LTlt); flanks left/right: ngst, ngst; layout=ring: props placed in a closed circular ring around the focal centre (AOob, AObo, LRrk) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Northrend NOok · broken obelisks · Barrens BRrp
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S046 Woodcutter Stores
-*Gnolls have attacked a lumberjack camp.*
+*Gnolls have raided a lumberjack camp.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `ngnb`, flanks `ngno`, `ngna`
-- **Doodads/Destructables:** `AOlg`, `AOla`, `LOwb`, `LTcr`, `Lobr`
-- **Establishment:** Middle: ngnb (back to LTlt); flanks left/right: ngno, ngna; decoration in half circle behind/next to the camp: AOlg, AOla, LOwb, LTcr, LObr; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Bandits instead of Gnolle · Autumn · Boxes destroyed
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AOlg`, `AOla`, `LOwb`, `LTcr`, `LObr`
+- **Layout type:** `pile`
+- **Layout:** Center: ngnb (back to LTlt); flanks left/right: ngno, ngna; layout=pile: props heaped into one tight compact pile (AOlg, AOla, LOwb, LTcr, LObr) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Bandits instead of gnolls · Fall · Boxes destroyed
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S047 Crossroads Gallows
 *A bandit leader hangs victims at the signpost.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdro`
+- **Tileset / ground:** Lordaeron Fall / `Fdro`
 - **Creeps:** Center `nbld`, flanks `nban`, `nass`
-- **Doodads/Destructables:** `LOsp`, `LOic`, `loss`, `Lolp`
-- **Establishment:** Middle: nbld (back to FTtw); flanks left/right: nban, wet; decoration in half circle behind/next to the camp: LOsp, LOic, LOss, LOlp; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** only signposts · Rogue nrog · Lantern from
-- **Use:** campaign only
+- **Doodads/Destructables:** `LOsp`, `LOic`, `LOss`, `LOlp`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nbld (back to FTtw); flanks left/right: nban, nass; layout=line_along_path: props aligned in a line along the path, rim or shore (LOsp, LOic, LOss, LOlp), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Only signposts · Rogue nrog · lantern off
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S048 Ice Mage Tower
-*Frost-Revenants guard an icy tower ruin.*
+*Frost-revenants guard an icy tower ruin.*
 
-- **Tileset / soil:** Northrend / `Nice`
+- **Tileset / ground:** Northrend / `Nice`
 - **Creeps:** Center `nrvi`, flanks `nrvs`, `nrvs`
 - **Doodads/Destructables:** `ISrb`, `IRrk`, `IOst`, `ZOdt`
-- **Establishment:** Middle: nrvi (back to IRgc); flanks left/right: nrvs, nrvs; decoration in half circle behind/next to the camp: ISrb, IRrk, IEast, ZOdt; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Lightning-Revenant nrvl · Iceblocks · Icecrown tiles Iice
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nrvi (back to IRgc); flanks left/right: nrvs, nrvs; layout=against_backdrop: props tucked in a shallow band against the IRgc backdrop (ISrb, IRrk, IOst, ZOdt), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Lightning-Revenant nrvl · Blocks of ice · Icecrown tiles Iice
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S049 Fire Revenants
-*Fire spirits circle a melted blacksmith.
+*Fire spirits orbit a melted blacksmith.*
 
-- **Tileset / floor:** Barrens / `Bflr`
+- **Tileset / ground:** Barrens / `Bflr`
 - **Creeps:** Center `nrvf`, flanks `nrvl`, `nrvl`
 - **Doodads/Destructables:** `DOlc`, `YOfs`, `LObz`
-- **Establishment:** Middle: nrvf (back to BRrp); flanks left/right: nrvl, nrvl; decoration in half circle behind/next to the camp: DOlc, YOfs, LObz; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Dungeon · Lava puddles · Death-Revenant nrvd
-- **Between:** Ranked + Campaign
+- **Layout type:** `ring`
+- **Layout:** Center: nrvf (back to BRrp); flanks left/right: nrvl, nrvl; layout=ring: props placed in a closed circular ring around the focal centre (DOlc, YOfs, LObz) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Dungeon · Lava puddles · Death-Revenant nrvd
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S050 Penguin Colony
-*Kritter penguins flee from a polar bear-furbolg group.*
+*Critter penguins escape from a polar bear-furbolg group.*
 
 - **Tileset / ground:** Northrend / `Nsnw`
 - **Creeps:** Center `nfpe`, flanks `nfpl`, `nfpt`
 - **Doodads/Destructables:** `NWf2`, `NRrk`, `NObo`
-- **Establishment:** Middle: nfpe (back to NTtw); flanks left/right: nfpl, nfpt; decoration in half circle behind/next to camp: NWf2, NRrk, NObo; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Penguins npng as Story · Seals · Tuskarr hunters
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nfpe (back to NTtw); flanks left/right: nfpl, nfpt; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (NWf2, NRrk, NObo) (guard_placement/camp_formation).
+- **Variations:** Penguins npng as story · Seals · Tuskarr hunter
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S051 Goblin Shipyard
-*A destroyed Goblin shipyard, Murlocs they took over.*
+*Murlocs have taken over a wrecked goblin shipyard.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nmmu`, flanks `nmrl`, `nmrr`
-- **Doodads/Destructables:** `LSrg`, `NWfb`, `LTbr`, `Ltex`
-- **Establishment:** Middle: nmmu (back to LSrg); flanks left/right: nmrl, nmrr; decoration in half circle behind/next to the camp: LSrG, NWfb, LTbr, LTex; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** with TNT barrel · Bandits · Ruin coast
-- **Use:** campaign only
+- **Doodads/Destructables:** `LSrg`, `NWfb`, `LTbr`, `LTex`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nmmu (back to LSrg); flanks left/right: nmrl, nmrr; layout=line_along_path: props aligned in a line along the path, rim or shore (LSrg, NWfb, LTbr, LTex), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** with TNT barrel · Bandits · Ruin coast
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S052 Broken Caravan
-*Zentaurs have attacked a caravan in the desert.*
+*Centaurs have attacked a caravan in the desert.*
 
-- **Tileset / floor:** Barrens / `Bdsr`
+- **Tileset / ground:** Barrens / `Bdsr`
 - **Creeps:** Center `ncim`, flanks `ncea`, `ncen`
-- **Doodads/Destructables:** `LOcb`, `LTcr`, `Ltbr`, `BObo`, `LOsc`
-- **Establishment:** Center: ncim (back to BRrk); flanks left/right: ncea, ncen; decoration in half circle behind/next to the camp: LOcb, LTcr, LTbr, BObo, LOsc; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Quillboar · Bandits · only boxes
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOcb`, `LTcr`, `LTbr`, `BObo`, `LOsc`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: ncim (back to BRrk); flanks left/right: ncea, ncen; layout=line_along_path: props aligned in a line along the path, rim or shore (LOcb, LTcr, LTbr, BObo, LOsc), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Quillboar · Bandits · only boxes
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S053 Tomb Robbers
 *Bandits dig up a nobility cemetery, piles of shovels next to it.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdro`
+- **Tileset / ground:** Lordaeron Fall / `Fdro`
 - **Creeps:** Center `nrog`, flanks `nban`, `nban`
-- **Doodads/Destructables:** `YOgr`, `LOgr`,`LOWB`, `LTcr`, `Lolp`
-- **Establishment:** Middle: nrog (back to the edge of the map); flanks left/right: nban, nban; decoration in half circle behind/next to the camp: YOgr, LOgr, LOwb, LTcr, LOlp; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Ghouls disturb them · Dalaran YOgr · Northrend NOgv
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `YOgr`, `LOgr`, `LOwb`, `LTcr`, `LOlp`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nrog (back to map edge); flanks left/right: nban, nban; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (YOgr, LOgr, LOwb, LTcr, LOlp) (guard_placement/camp_formation).
+- **Variations:** Ghouls disturb them · Dalaran YOgr · Northrend NOgv
+- **Use:** Ranked + Campaign
 - **Rule:** Ranked: Graves only on dug-up ground (Fdro/Ldro patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S054 Ghoul Feast
-"Ghouls eat on corpses on a devastated battlefield."
+*Ghouls eat bodies on a devastated battlefield.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `nzom`, flanks `nzom`, `nzom`
-- **Doodads/Destructables:** `LOsc`, `LOwp`, `Lorb`, `Loh1`, `loo1`
-- **Establishment:** Middle: nzom (back to LSst); flanks left/right: nzoM, nzom; decoration in half circle behind/next to the camp: LOsc, LOwp, LOrb, LOh1, LOo1; open side to the march route free (guard_placement/camp_formation).
-- **variants:** zombies only · banners nodded · flies LOfl
-- **Use:** campaign only
+- **Doodads/Destructables:** `LOsc`, `LOwp`, `LOrb`, `LOh1`, `LOo1`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nzom (back to LSst); flanks left/right: nzom, nzom; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (LOsc, LOwp, LOrb, LOh1, LOo1) (guard_placement/camp_formation).
+- **Variations:** only zombies · Banner snapped · Flies LOfl
+- **Use:** Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S055 Battlefield Banner
 *Orc and human banners over an old battlefield, skeletons resting.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nsko`, flanks `nske`, `nske`
-- **Doodads/Destructables:** `LOh1`, `LOo1`,`LOwp`, `LORB`
-- **Establishment:** Center: nsko (back to LTba); flanks left/right: nske, nske; decoration in half circle behind/next to the camp: LOh1, LOo1, LOwp, LOrb; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Orcian skeletons · only weapons · autumn
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOh1`, `LOo1`, `LOwp`, `LOrb`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nsko (back to LTba); flanks left/right: nske, nske; layout=line_along_path: props aligned in a line along the path, rim or shore (LOh1, LOo1, LOwp, LOrb), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** orcish skeletons · only weapons · Fall
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S056 Witch Cabin
-*A warlock brews in a kettle near a hut.
+*A warlock brews in a cauldron near a hut.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrg`
+- **Tileset / ground:** Lordaeron Fall / `Fdrg`
 - **Creeps:** Center `nwzr`, flanks `nwiz`, `nwiz`
-- **Doodads/Destructables:** `LOca`, `VSvb`, `LOfl`, `Lobr`
-- **Establishment:** Middle: nwzr (back to FTtw); flanks left/right: nwiz, nwiz; decoration in half circle behind/next to the camp: LOca, VSvb, LOfl, LObr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Cultist · Ogre magi · Felwood
-- **Use:** campaign only
+- **Doodads/Destructables:** `LOca`, `VSvb`, `LOfl`, `LObr`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nwzr (back to FTtw); flanks left/right: nwiz, nwiz; layout=against_backdrop: props tucked in a shallow band against the FTtw backdrop (LOca, VSvb, LOfl, LObr), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Cultist · Ogre magi · Felwood
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S057 Mushroom Grove
-*Greezy mushrooms, Felwood toads and Satyrn in the mist.
+*Giant mushrooms, toads and satyrs gather in the Felwood mist.*
 
-- **Tileset / soil:** Felwood / `Cvin`
+- **Tileset / ground:** Felwood / `Cvin`
 - **Creeps:** Center `nsts`, flanks `nsty`, `nsty`
 - **Doodads/Destructables:** `CPms`, `DTsh`, `CObl`
-- **Establishment:** Center: nsts (back to CTtr); flanks left/right: nsty, nsty; decoration in half circle behind/next to camp: CPms, DTsh, CObl; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Ashenvale mushrooms · Treants · Sludges nslm
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nsts (back to CTtr); flanks left/right: nsty, nsty; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (CPms, DTsh, CObl) (guard_placement/camp_formation).
+- **Variations:** Ashenvale mushrooms · Treants · Sludges nslm
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S058 Plague Pit
-*Slips from a rotten pond.
+*Mucilage springs from a rotten pond.*
 
-- **Tileset / soil:** Felwood / `Cpos`
+- **Tileset / ground:** Felwood / `Cpos`
 - **Creeps:** Center `nslf`, flanks `nslm`, `nslm`
 - **Doodads/Destructables:** `COdf`, `CPct`, `CObl`, `LOfl`
-- **Establishment:** Middle: nslf (back to water edge); flanks left/right: nslm, nslm; decoration in half circle behind/next to the camp: COdf, CPct, CObl, LOfl; open side to the approach route free (guard_placement/camp_formation).
-- **variants:** bigger mucus nslf · summer pond · Murloc mutants
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nslf (back to water edge); flanks left/right: nslm, nslm; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (COdf, CPct, CObl, LOfl) (guard_placement/camp_formation).
+- **Variations:** Larger mucus nslf · Summer pond · Murloc mutants
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S059 Rock Eagles
-*Wildkin brood on a rock arch.
+*Wildkin nest on a high rocky arch.*
 
-- **Tileset / soil:** Ashenvale / `Arc`
+- **Tileset / ground:** Ashenvale / `Arck`
 - **Creeps:** Center `nowe`, flanks `nowb`, `nowb`
 - **Doodads/Destructables:** `ASra`, `ARrk`, `AObd`
-- **Establishment:** Middle: nowe (back to ASra); flanks left/right: nowb, nowb; decoration in half circle behind/next to camp: ASra, ARrk, AObd; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Barrens BSra · Northrend NSra · Birds AObd
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nowe (back to ASra); flanks left/right: nowb, nowb; layout=against_backdrop: props tucked in a shallow band against the ASra backdrop (ASra, ARrk, AObd), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Barrens BSra · Northrend NSra · Birds Aobd
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S060 Wood Elf Watch
-*An abandoned shield guard statue, Furbolgs use it as a resting place.*
+*An abandoned Sentinel statue; furbolgs use it as a resting place.*
 
-- **Tileset / soil:** Ashenvale / `Agrd`
+- **Tileset / ground:** Ashenvale / `Agrd`
 - **Creeps:** Center `nfrs`, flanks `nfrl`, `nfrl`
-- **Doodads/Destructables:** `AOgs`, `AOks`, `Obr`, ` AOlg`
-- **Establishment:** Middle: nfrs (back to ATtr); flanks left/right: nfrl, nfrl; decoration in half circle behind/next to the camp: AOgs, AOks, AObr, AOlg; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Keeper statue AOks · Satyrs · Felwood
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AOgs`, `AOks`, `AObr`, `AOlg`
+- **Layout type:** `arc`
+- **Layout:** Center: nfrs (back to ATtr); flanks left/right: nfrl, nfrl; layout=arc: props arranged in an open semicircular arc framing the focal spot (AOgs, AOks, AObr, AOlg), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Keeper statue AOks · Satyrs · Felwood
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S061 World Tree Shrine
-*Elfen ruins with a broken column, Satyrn desecrates them.
+*Satyrs desecrate elven ruins with a broken column.*
 
-- **Tileset / soil:** Ashenvale / `Adrg`
+- **Tileset / ground:** Ashenvale / `Adrg`
 - **Creeps:** Center `nsat`, flanks `nsty`, `nsty`
-- **Doodads/Destructables:** `ASbc`, `ASHB`, `Asbr`, `AObo`
-- **Establishment:** Center: nsat (back to ASbc); flanks left/right: nsty, nsty; decoration in half circle behind/next to the camp: ASbc, ASHB, ASbr, AObo; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Felwood CSbc · Furbolgs · without column
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ASbc`, `ASHB`, `ASbr`, `AObo`
+- **Layout type:** `arc`
+- **Layout:** Center: nsat (back to ASbc); flanks left/right: nsty, nsty; layout=arc: props arranged in an open semicircular arc framing the focal spot (ASbc, ASHB, ASbr, AObo), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Felwood CSbc · Furbolgs · Without pillar
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S062 Icicle Crypt
-*skeletons break out of a frozen crypt.*
+*Skeletons break out of a frozen crypt.*
 
 - **Tileset / ground:** Northrend / `Nsnw`
 - **Creeps:** Center `nskg`, flanks `nske`, `nskm`
-- **Doodads/Destructables:** `NSct`, `NOtb`, `Nogv`, ` NObo`
-- **Establishment:** Center: nskg (back to the edge of the map); flanks left/right: nske, nskm; decoration in half circle behind/next to the camp: NSct, NOtb, NOgv, NObo; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Revenants · Ghouls · Icecrown tiles
-- **Between:** Ranked + Campaign
-- **Rule:** Ranked: Graves only on buried ground (Fleck from Ndrd) at the edge of the forest, cliff or map, never on grass (edge_props).
+- **Doodads/Destructables:** `NSct`, `NOtb`, `NOgv`, `NObo`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nskg (back to map edge); flanks left/right: nske, nskm; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (NSct, NOtb, NOgv, NObo) (guard_placement/camp_formation).
+- **Variations:** Revenants · Ghouls · Icecrown tiles
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: Graves only on dug-up ground (Ndrd patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S063 Quarry
-*Felsgolems and goblins work in a quarry.
+*Stone golems and goblins work a cliffside quarry.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `ngst`, flanks `nkob`, `nkob`
-- **Doodads/Destructables:** `LTrc`, `Domc`, `LRrk`, `DRst`
-- **Establishment:** Middle: ngst (back to cliff); flanks left/right: nkob, nkob; decoration in the semicircle behind/next to the camp: LTrc, DOmc, LRrk, DRst; open side to the approach route free (guard_placement/camp_formation).
-- **variants:** only Golems · Barrens · Lore empty
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LTrc`, `DOmc`, `LRrk`, `DRst`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: ngst (back to cliff); flanks left/right: nkob, nkob; layout=line_along_path: props aligned in a line along the path, rim or shore (LTrc, DOmc, LRrk, DRst), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** only Golems · Barrens · Lore empty
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S064 Waterfall Grotto
 *Murlocs live behind a waterfall in a cliff cave.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `nmrm`, flanks `nmrl`, `nmrl`
-- **Doodads/Destructables:** `LWw0`, `LCc0`,`LPrs`
-- **Establishment:** Middle: nmrm (back to cliff); flanks left/right: nmrl, nmrl; decoration in half circle behind/next to camp: LWw0, LCc0, LPrs; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Naga · Ice Waterfall IWw0 · without cave
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LWw0`, `LCc0`, `LPrs`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nmrm (back to cliff); flanks left/right: nmrl, nmrl; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (LWw0, LCc0, LPrs), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Naga · Ice waterfall IWw0 · without cave
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S065 Forest Spirit Glade
-*A treant watches over a clearing with flowers and wild animals.
+*A treant watches over a clearing with flowers and wildlife.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lgrs`
+- **Tileset / ground:** Lordaeron Summer / `Lgrs`
 - **Creeps:** Center `nenc`, flanks `nenp`, `nenp`
-- **Doodads/Destructables:** `Zpfw`, `APbs`, `LRrk`
-- **Establishment:** Middle: nenc (back to LTlt); flanks left/right: nenp, nenp; decoration in half circle behind/next to the camp: ZPfw, APbs, LRrk; open side to the march route free (guard_placement/camp_formation).
-- **variants:** deer nder · ashenvale · only flowers
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZPfw`, `APbs`, `LRrk`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nenc (back to LTlt); flanks left/right: nenp, nenp; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (ZPfw, APbs, LRrk) (guard_placement/camp_formation).
+- **Variations:** Deer nder · Ashenvale · only flowers
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S066 Waykeeper Bridge
-*Bandits lurk at a wooden bridge with barricade.
+*Bandits lurk at a wooden bridge with barricade.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nenf`, flanks `nban`, `nrog`
 - **Doodads/Destructables:** `LTba`, `LTcr`, `LOtz`
-- **Establishment:** Middle: nenf (back to bridge head); flanks left/right: nban, nrog; decoration in half circle behind/next to camp: LTba, LTcr, LOtz; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Gnolls · Stone bridge YT00 · Trolls
-- **Use:** campaign only
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nenf (back to Bridgehead); flanks left/right: nban, nrog; layout=line_along_path: props aligned in a line along the path, rim or shore (LTba, LTcr, LOtz), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Gnolls · Stone bridge YT00 · Trolls
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S067 Forest Fire Scar
-*A charred forest strip, fire elements raging.
+*A charred strip of forest where fire elementals rage.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `nrvf`, flanks `nrvf`, `nrvf`
 - **Doodads/Destructables:** `AOsr`, `LOsm`, `LPcw`
-- **Establishment:** Middle: nrvf (back to FTtw); flanks left/right: nrvvf, nrvf; decoration in half circle behind/next to the camp: AOsr, LOsm, LPcw; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** only smoke · Barrens · Infernal
-- **Between:** Ranked + Campaign
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nrvf (back to FTtw); flanks left/right: nrvf, nrvf; layout=line_along_path: props aligned in a line along the path, rim or shore (AOsr, LOsm, LPcw), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** only smoke · Barrens · Infernal
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S068 Spike Pit
-*Stachelebers have rammed stakes into their camp.
+*Quillboars have ringed their camp with sharpened stakes.*
 
-- **Tileset / floor:** Barrens / `Bdr`
+- **Tileset / ground:** Barrens / `Bdrg`
 - **Creeps:** Center `nrzg`, flanks `nqb2`, `nrzs`
-- **Doodads/Destructables:** `LOSS`, `BObo`, `Bott`, `APtv`
-- **Establishment:** Middle: nrzg (back to BRrs); flanks left/right: nqb2, nrzs; decoration in half circle behind/next to camp: LOss, BObo, BOtt, APtv; open side to the march route free (guard_placement/camp_formation).
-- **variants:** Medicine Man · more bones · Centauurs
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOss`, `BObo`, `BOtt`, `APtv`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nrzg (back to BRrs); flanks left/right: nqb2, nrzs; layout=enclosure: props forming a U-shaped 3-sided enclosure (LOss, BObo, BOtt, APtv) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Medicine Man · more bones · Centaurs
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S069 Murloc Spawning Ground
-*Murloc eggs between seashells on the lakeshore.
+*Murloc eggs between shells on the lakeshore.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `nmpg`, flanks `nmrl`, `nmrl`
-- **Doodads/Destructables:** `DTes`, `ZOsh`, `LPrs`, `LPFp`
-- **Establishment:** Center: nmpg (back to water edge); flanks left/right: nmrl, nmrl; decoration in half circle behind/next to the camp: DTes, ZOsh, LPrs, LPfp; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Ruins beach · Flesheater · Mutants
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `DTes`, `ZOsh`, `LPrs`, `LPfp`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nmpg (back to water edge); flanks left/right: nmrl, nmrl; layout=line_along_path: props aligned in a line along the path, rim or shore (DTes, ZOsh, LPrs, LPfp), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Ruins beach · Flesheater · Mutants
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S070 Tauren Ancestor Grave
-*A Tauren-death over old graves, ghosts watch.
+*A tauren-death over old graves, ghosts watch.*
 
-- **Tileset / floor:** Barrens / `Bdrh`
+- **Tileset / ground:** Barrens / `Bdrh`
 - **Creeps:** Center `ngh2`, flanks `ngh1`, `ngh1`
-- **Doodads/Destructables:** `BOtt`, `BObo`, `LOgr`, `Lorb`
-- **Establishment:** Middle: ngh2 (back to BRrp); flanks left/right: ngh1, ngh1; decoration in half circle behind/next to camp: BOtt, BObo, LOgr, LOrb; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Centaurenrevenants · without totem · Winter
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `BOtt`, `BObo`, `LOgr`, `LOrb`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: ngh2 (back to BRrp); flanks left/right: ngh1, ngh1; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (BOtt, BObo, LOgr, LOrb) (guard_placement/camp_formation).
+- **Variations:** Centaur revenants · without totem · Winter
+- **Use:** Ranked + Campaign
 - **Rule:** Ranked: Graves only on dug-up ground (Fdro/Ldro patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S071 Harpy Looting
-*Harpyia have robbed a caravan on a hill.*
+*Harpies have looted a caravan on a rocky hill.*
 
-- **Tileset / floor:** Barrens / `Bdrr`
+- **Tileset / ground:** Barrens / `Bdrr`
 - **Creeps:** Center `nhrq`, flanks `nhrr`, `nhrr`
 - **Doodads/Destructables:** `LOcb`, `LTbx`, `BObo`
-- **Establishment:** Middle: nhrq (back to BRsp); flanks left/right: nhrr, nhrr; decoration in the semicircle behind/next to the camp: LOcb, LTbx, BObo; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Centaurs · Bandits · Ashenvale
-- **Between:** Ranked + Campaign
+- **Layout type:** `pile`
+- **Layout:** Center: nhrq (back to BRsp); flanks left/right: nhrr, nhrr; layout=pile: props heaped into one tight compact pile (LOcb, LTbx, BObo) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Centaurs · Bandits · Ashenvale
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S072 Goblin Candle Cave
-*Legstones with candles in a narrow rock niche.
+*Goblins with candles in a narrow rock niche.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `nkot`, flanks `nkob`, `nkog`
 - **Doodads/Destructables:** `LCc2`, `LObz`, `DOjp`, `LTrc`
-- **Establishment:** Middle: nkot (back to cliff); flanks left/right: nkob, nkog; decoration in half circle behind/next to camp: LCc2, LObz, DOjp, LTrc; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Fall · Northrend · Lore
-- **Between:** Ranked + Campaign
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nkot (back to cliff); flanks left/right: nkob, nkog; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (LCc2, LObz, DOjp, LTrc), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Fall · Northrend · Lore
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S073 Ruined Fountains
 *A Naga guard on a sunken fountain.*
 
-- **Tileset / soil:** Dalaran ruins / `Ztil`
+- **Tileset / ground:** Dalaran Ruins / `Ztil`
 - **Creeps:** Center `nnmg`, flanks `nnsw`, `nnsw`
-- **Doodads/Destructables:** `ZOfo`, `ZOrp`, ` ZPlp`, `zWsw`
-- **Establishment:** Middle: nnmg (back to ZOrp); flanks left/right: nnsw, nnsw; decoration in half circle behind/next to the camp: ZOfo, ZOrp, ZPlp, ZWsw; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Murgul · Corals · Ruins grass
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZOfo`, `ZOrp`, `ZPlp`, `ZWsw`
+- **Layout type:** `arc`
+- **Layout:** Center: nnmg (back to ZOrp); flanks left/right: nnsw, nnsw; layout=arc: props arranged in an open semicircular arc framing the focal spot (ZOfo, ZOrp, ZPlp, ZWsw), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Murgul · Corals · Ruins grass
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S074 Forgotten Throne
-*A revenant sits on a destroyed throne in the Ruin Court.
+*A revenant sits on a destroyed throne in the Ruin Court.*
 
-- **Tileset / soil:** Dalaran ruins / `Xbtl`
+- **Tileset / ground:** Dalaran Ruins / `Xbtl`
 - **Creeps:** Center `nrvd`, flanks `nskm`, `nskm`
-- **Doodads/Destructables:** `ZOrt`, `ZOsb`, `zobz`, `zorp`
-- **Establishment:** Middle: nrvd (back to ZOrt); flanks left/right: nskm, nskm; decoration in half circle behind/next to camp: ZOrt, ZOsb, ZObz, ZOrp; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Wraith · Skeletons · Statue intact
-- **Use:** campaign only
+- **Doodads/Destructables:** `ZOrt`, `ZOsb`, `ZObz`, `ZOrp`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nrvd (back to ZOrt); flanks left/right: nskm, nskm; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (ZOrt, ZOsb, ZObz, ZOrp) (guard_placement/camp_formation).
+- **Variations:** Wraith · Skeletons · Statue intact
+- **Use:** Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S075 Boundary Stone Watch
-*Gnolls have marked an old border obelisk with banners.*
+*Gnolls mark an old boundary obelisk with torn banners.*
 
-- **Tileset / soil:** Lordaeron summer / `Lgrd`
+- **Tileset / ground:** Lordaeron Summer / `Lgrd`
 - **Creeps:** Center `ngns`, flanks `ngno`, `ngnb`
-- **Doodads/Destructables:** `AObo`, `LOo1`, `Lobz`
-- **Establishment:** Middle: ngns (back to LTlt); flanks left/right: ngno, ngnb; decoration in half circle behind/next to camp: AObo, LOo1, LObz; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Kobolds · Trolls · Fall
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AObo`, `LOo1`, `LObz`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: ngns (back to LTlt); flanks left/right: ngno, ngnb; layout=line_along_path: props aligned in a line along the path, rim or shore (AObo, LOo1, LObz), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Kobolds · Trolls · Fall
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S076 Elven Ruin Fountain
-*A decayed well, wolf strudel drink from it.
+*A crumbling fountain where wolf packs drink.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldrg`
+- **Tileset / ground:** Lordaeron Summer / `Ldrg`
 - **Creeps:** Center `nwlg`, flanks `nwlt`, `nwlt`
-- **Doodads/Destructables:** `LSwl`, `LOtr`, `Lorb`
-- **Establishment:** Middle: nwlg (back to LTlt); flanks left/right: nwlt, nwlt; decoration in half circle behind/next to camp: LSwl, LOtr, LOrb; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Bears · Ghouls · Autumn
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LSwl`, `LOtr`, `LOrb`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nwlg (back to LTlt); flanks left/right: nwlt, nwlt; layout=against_backdrop: props tucked in a shallow band against the LTlt backdrop (LSwl, LOtr, LOrb), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Bears · Ghouls · Fall
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S077 Frozen Lake
-*Tuskarr fisherman fishing through ice holes on a frozen pond.
+*Tuskarr fisherman fishing through ice holes on a frozen pond.*
 
-- **Tileset / soil:** Northrend / `Nice`
+- **Tileset / ground:** Northrend / `Nice`
 - **Creeps:** Center `ntkw`, flanks `ntka`, `ntka`
 - **Doodads/Destructables:** `NWf3`, `IRrk`, `NWrw`
-- **Establishment:** Middle: ntkw (back to water edge); flanks left/right: ntka, ntka; decoration in half circle behind/next to camp: NWf3, IRrk, NWrw; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Seal hunter instead of fisherman · Wendigo attack on the fishing camp · Polar bear (nfra) as prey at the ice hole
-- **Between:** Ranked + Campaign
+- **Layout type:** `line_along_path`
+- **Layout:** Center: ntkw (back to water edge); flanks left/right: ntka, ntka; layout=line_along_path: props aligned in a line along the path, rim or shore (NWf3, IRrk, NWrw), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Seal hunters instead of fishermen · Wendigo attack on the fishing camp · Polar bear (nfra) as prey at the ice hole
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S078 Dragon Bones
-*A giant dragon skeleton, vulture and skeletons in between.
+*A giant dragon skeleton, vulture and skeletons in between.*
 
-- **Tileset / floor:** Barrens / `Bdsd`
+- **Tileset / ground:** Barrens / `Bdsd`
 - **Creeps:** Center `nskg`, flanks `nske`, `nske`
-- **Doodads/Destructables:** `BObo`, `NObo`,`LOrb`, `BRrk`
-- **Establishment:** middle: nskg (back to BRrs); flanks left/right: nske, nske; decoration in half circle behind/next to camp: BObo, NObo, LOrb, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Northrend · Ghouls · Bones only
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `BObo`, `NObo`, `LOrb`, `BRrk`
+- **Layout type:** `pile`
+- **Layout:** Center: nskg (back to BRrs); flanks left/right: nske, nske; layout=pile: props heaped into one tight compact pile (BObo, NObo, LOrb, BRrk) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Northrend · Ghouls · Bones only
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S079 Abandoned Workshop
-*Goblin barrels and TNT, a gnoll heap stole them.*
+*Goblin barrels and TNT, a gnoll pile stole them.*
 
-- **Tileset / soil:** Lordaeron summer / `Ldrt`
+- **Tileset / ground:** Lordaeron Summer / `Ldrt`
 - **Creeps:** Center `ngnb`, flanks `ngno`, `ngno`
-- **Doodads/Destructables:** `LTbr`, `LTbs`, `Ltex`, ` LTcr`
-- **Establishment:** Middle: ngnb (back to LTba); flanks left/right: ngno, ngno; decoration in half circle behind/next to camp: LTbr, LTbs, LTex, LTcr; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Goblins · Barrens · without TNT
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LTbr`, `LTbs`, `LTex`, `LTcr`
+- **Layout type:** `pile`
+- **Layout:** Center: ngnb (back to LTba); flanks left/right: ngno, ngno; layout=pile: props heaped into one tight compact pile (LTbr, LTbs, LTex, LTcr) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Kobolds · Barrens · without TNT
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S080 Small Arena
-*Oger let prisoners fight in a stone ring.*
+*Ogres force prisoners to fight inside a stone ring.*
 
-- **Tileset / soil:** Lordaeron autumn / `Frok`
+- **Tileset / ground:** Lordaeron Fall / `Frok`
 - **Creeps:** Center `nogl`, flanks `nogr`, `nogr`
-- **Doodads/Destructables:** `LTw0`, `LOcg`, `LOWP`, `Lobz`
-- **Establishment:** Middle: nogl (back to LTw0); flanks left/right: nogr, nogr; decoration in half circle behind/next to the camp: LTw 0, LOcg, LOwp, LObz; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Centaurs · Gnolls · Cage empty
-- **Use:** campaign only
+- **Doodads/Destructables:** `LTw0`, `LOcg`, `LOwp`, `LObz`
+- **Layout type:** `ring`
+- **Layout:** Center: nogl (back to LTw0); flanks left/right: nogr, nogr; layout=ring: props placed in a closed circular ring around the focal centre (LTw0, LOcg, LOwp, LObz) — allowed only for ritual, small_camp, festival or arena scenes (guard_placement/camp_formation).
+- **Variations:** Centaurs · Gnolls · Cage empty
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S081 Swamp Witch
 *Murgul shamans summon in the Felwood swamp.*
 
-- **Tileset / soil:** Felwood / `Cpos`
+- **Tileset / ground:** Felwood / `Cpos`
 - **Creeps:** Center `nmsc`, flanks `nmbg`, `nmcf`
 - **Doodads/Destructables:** `CPct`, `CPms`, `AOnt`, `CObl`
-- **Establishment:** middle: nmsc (back to CTtr); flanks left/right: nmbg, nmcf; decoration in half circle behind/next to camp: CPct, CPms, AOnt, CObl; open side to approach route free (guard_placement/camp_formation).
-- **Variants:** Ashenvale · Naga · Trolls
-- **Between:** Ranked + Campaign
+- **Layout type:** `arc`
+- **Layout:** Center: nmsc (back to CTtr); flanks left/right: nmbg, nmcf; layout=arc: props arranged in an open semicircular arc framing the focal spot (CPct, CPms, AOnt, CObl), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Ashenvale · Naga · Trolls
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S082 Pillar Avenue
-*A golem pair flanks a column avenue to a treasure.
+*A pair of golems flanks a column avenue leading to treasure.*
 
-- **Tileset / soil:** Dalaran ruins / `Xsqd`
+- **Tileset / ground:** Dalaran Ruins / `Xsqd`
 - **Creeps:** Center `nggr`, flanks `ngst`, `ngst`
 - **Doodads/Destructables:** `YSco`, `ZOrp`, `DOtp`
-- **Establishment:** Middle: nggr (back to YScd); flanks left/right: ngst, ngst; decoration in the semicircle behind/next to the camp: YSco, ZOrp, DOtp; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Statues instead of golems · Revenants · Ruins
-- **Between:** Ranked + Campaign
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nggr (back to YScd); flanks left/right: ngst, ngst; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (YSco, ZOrp, DOtp) (guard_placement/camp_formation).
+- **Variations:** Statues instead of golems · Revenants · Ruins
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S083 Trapper Camp
-♪ Trollhunters have set traps and skins ♪
+*Trollhunters have set traps and skins.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdro`
+- **Tileset / ground:** Lordaeron Fall / `Fdro`
 - **Creeps:** Center `nftt`, flanks `nftr`, `nftr`
-- **Doodads/Destructables:** `LOce`, `LOwp`, `lohb`, `Lobr`
-- **Establishment:** Middle: nftt (back to FTtw); flanks left/right: nftr, nftr; decoration in half circle behind/next to camp: LOce, LOwp, LOhb, LObr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Ice troll trapper nitt · Dark trolls ndtt · Gnolls
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOce`, `LOwp`, `LOhb`, `LObr`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nftt (back to FTtw); flanks left/right: nftr, nftr; layout=line_along_path: props aligned in a line along the path, rim or shore (LOce, LOwp, LOhb, LObr), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Ice troll trapper nitt · Dark trolls ndtt · Gnolls
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S084 Poisoned Well
-*Apostate magicians poison a village fountain, flies swirl.
+*Rogue mages poison a village well while flies swarm above it.*
 
-- **Tileset / soil:** Lordaeron Summer / `Ldrg`
+- **Tileset / ground:** Lordaeron Summer / `Ldrg`
 - **Creeps:** Center `nwzd`, flanks `nwiz`, `nwiz`
-- **Doodads/Destructables:** `LSwl`, `LOfl`, `Loca`, `lotr`
-- **Establishment:** Middle: nwzd (back to LSwl); flanks left/right: nwiz, nwiz; decoration in half circle behind/next to the camp: LSwl, LOfl, LOca, LOtr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Plague treant · Ghouls · Fall
-- **Use:** campaign only
+- **Doodads/Destructables:** `LSwl`, `LOfl`, `LOca`, `LOtr`
+- **Layout type:** `enclosure`
+- **Layout:** Center: nwzd (back to LSwl); flanks left/right: nwiz, nwiz; layout=enclosure: props forming a U-shaped 3-sided enclosure (LSwl, LOfl, LOca, LOtr) with the entrance open toward the approach route (guard_placement/camp_formation).
+- **Variations:** Plague treant · Ghouls · Fall
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S085 Cliff Lookout
 *Bandits have a look with torches on the cliff.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `nass`, flanks `nbrg`, `nbrg`
 - **Doodads/Destructables:** `LOtz`, `LOsp`, `LTcr`
-- **Setting:** Middle: wet (back to cliff); flanks left/right: nbrg, nbrg; decoration in half circle behind/next to camp: LOtz, LOsp, LTcr; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Gnolls · Trolls · Lantern
-- **Between:** Ranked + Campaign
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nass (back to cliff); flanks left/right: nbrg, nbrg; layout=line_along_path: props aligned in a line along the path, rim or shore (LOtz, LOsp, LTcr), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Gnolls · Trolls · Lantern
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S086 Beacon Ruin
-A lantern still burns at an abandoned outpost, ghosts move.
+*A lantern still burns at an abandoned outpost, ghosts move.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `ngh2`, flanks `ngh1`, `ngh1`
-- **Doodads/Destructables:** `LOlp`, `LTba`, `LOwp`, `Losc`
-- **Establishment:** Middle: ngh2 (back to LTba); flanks left/right: ngh1, ngh1; decoration in semicircle behind/next to the camp: LOlp, LTba, LOwp, LOsc; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** without light · Bandits · Winter
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LOlp`, `LTba`, `LOwp`, `LOsc`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ngh2 (back to LTba); flanks left/right: ngh1, ngh1; layout=against_backdrop: props tucked in a shallow band against the LTba backdrop (LOlp, LTba, LOwp, LOsc), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** without light · Bandits · Winter
+- **Use:** Ranked + Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S087 Wild Garden
-*Furbolgs harvest a feral crop field.
+*Furbolgs harvest a feral crop field.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lgrs`
+- **Tileset / ground:** Lordaeron Summer / `Lgrs`
 - **Creeps:** Center `nfrs`, flanks `nfrl`, `nfrl`
-- **Doodads/Destructables:** `LPwh`, `LPwb`, `Lpcr`, `LOhb`
-- **Establishment:** Center: nfrs (back at fence edge); flanks left/right: nfrl, nfrl; decoration in half circle behind/next to the camp: LPwh, LPwb, LPcr, LOhb; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Pigs npig · Gnolls · Fall
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LPwh`, `LPwb`, `LPcr`, `LOhb`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nfrs (back to fence edge); flanks left/right: nfrl, nfrl; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (LPwh, LPwb, LPcr, LOhb) (guard_placement/camp_formation).
+- **Variations:** Pigs npig · Gnolls · Fall
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S088 Rock Throne
-*A giant ogre sits on Hellscream's old throne in the wasteland.
+*A giant ogre sits on Hellscream's old throne in the wasteland.*
 
-- **Tileset / floor:** Barrens / `Bflr`
+- **Tileset / ground:** Barrens / `Bflr`
 - **Creeps:** Center `nogl`, flanks `nogm`, `nogm`
-- **Doodads/Destructables:** `BOth`, `BObo`, `LOSS`
-- **Establishment:** Middle: nogl (back to BRrp); flanks left/right: nogm, nogm; decoration in half circle behind/next to the camp: BOth, BObo, LOSS; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Centaur Khan · Quillboar · without throne
-- **Use:** campaign only
+- **Doodads/Destructables:** `BOth`, `BObo`, `LOss`
+- **Layout type:** `arc`
+- **Layout:** Center: nogl (back to BRrp); flanks left/right: nogm, nogm; layout=arc: props arranged in an open semicircular arc framing the focal spot (BOth, BObo, LOss), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Centaur Khan · Quillboar · without throne
+- **Use:** Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S089 Crystal Lake
-*Water elements from a crystal lake in the ruins.
+*Water elements from a crystal lake in the ruins.*
 
-- **Tileset / soil:** Dalaran ruins / `Xwmb`
+- **Tileset / ground:** Dalaran Ruins / `Xwmb`
 - **Creeps:** Center `nsel`, flanks `nsel`, `nsel`
-- **Doodads/Destructables:** `ZOrc`, `ZPlp`, ` ZWsw`
-- **Establishment:** Center: nsel (back to water edge); flanks left/right: nsel, nsel; decoration in half circle behind/next to camp: ZOrc, ZPlp, ZWsw; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Revenants · Naga · Ice
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `ZOrc`, `ZPlp`, `ZWsw`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: nsel (back to water edge); flanks left/right: nsel, nsel; layout=against_backdrop: props tucked in a shallow band against the water edge backdrop (ZOrc, ZPlp, ZWsw), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Revenants · Naga · Ice
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S090 Bee Grove
-*Wild animals and furbolgs around a hollow tree with honey.
+*Wild animals and furbolgs around a hollow tree with honey.*
 
-- **Tileset / soil:** Ashenvale / `Agrs`
+- **Tileset / ground:** Ashenvale / `Agrs`
 - **Creeps:** Center `nfrg`, flanks `nfrb`, `nfrb`
-- **Doodads/Destructables:** `AOhs`, `APbs`,`AObd`
-- **Establishment:** Middle: nfrg (back to ATtr); flanks left/right: nfrb, nfrb; decoration in the semicircle behind/next to the camp: AOhs, APbs, AObd; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Bears · Wildkin · Summer
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `AOhs`, `APbs`, `AObd`
+- **Layout type:** `pile`
+- **Layout:** Center: nfrg (back to ATtr); flanks left/right: nfrb, nfrb; layout=pile: props heaped into one tight compact pile (AOhs, APbs, AObd) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Bears · Wildkin · Summer
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S091 Cave Troll Shelter
-* Dunkeltrolle hausen under a cliff overhang with fire pit.*
+*Dark trolls shelter under a cliff overhang beside a hearth.*
 
-- **Tileset / soil:** Lordaeron autumn / `Frok`
+- **Tileset / ground:** Lordaeron Fall / `Frok`
 - **Creeps:** Center `ndtw`, flanks `ndtr`, `ndtp`
-- **Doodads/Destructables:** `LCc0`, `NOft`, `LOrb`, `Lobz`
-- **Establishment:** Middle: ndtw (back to cliff); flanks left/right: ndtr, ndtp; decoration in half circle behind/next to camp: LCc0, NOft, LOrb, LObz; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Forest Troll · Northrend · without fire
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LCc0`, `NOft`, `LOrb`, `LObz`
+- **Layout type:** `against_backdrop`
+- **Layout:** Center: ndtw (back to cliff); flanks left/right: ndtr, ndtp; layout=against_backdrop: props tucked in a shallow band against the cliff backdrop (LCc0, NOft, LOrb, LObz), open side toward the approach route (guard_placement/camp_formation).
+- **Variations:** Forest trolls · Northrend · without fire
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S092 Steppe Pack
-♪ Steppe wolves circling a dead codo ♪
+*Steppe wolves feed around a fallen kodo carcass.*
 
-- **Tileset / floor:** Barrens / `Bdrt`
+- **Tileset / ground:** Barrens / `Bdrt`
 - **Creeps:** Center `nwld`, flanks `nwlt`, `nwlt`
-- **Doodads/Destructables:** `BObo`, `LOrb`, `Lofl`
-- **Establishment:** Middle: nwld (back to BRrk); flanks left/right: nwlt, nwlt; decoration in half circle behind/next to camp: BObo, LOrb, LOfl; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Hyena note · Winter · Vulture
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `BObo`, `LOrb`, `LOfl`
+- **Layout type:** `pile`
+- **Layout:** Center: nwld (back to BRrk); flanks left/right: nwlt, nwlt; layout=pile: props heaped into one tight compact pile (BObo, LOrb, LOfl) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Hyena note · Winter · Vultures
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S093 Arachnathid Rock
-*Arachnathides dig out of crystal rocks.
+*Arachnathids burrow out of crystal-studded rocks.*
 
-- **Tileset / soil:** Northrend / `Nerck`
+- **Tileset / ground:** Northrend / `Nrck`
 - **Creeps:** Center `nanc`, flanks `nanb`, `nanb`
 - **Doodads/Destructables:** `NRwr`, `IRcy`, `NObo`
-- **Establishment:** Middle: nanc (back to NRrk); flanks left/right: nanb, nanb; decoration in half circle behind/next to camp: NRwr, IRcy, NObo; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Nerubians · Spiders · Barrens
-- **Between:** Ranked + Campaign
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nanc (back to NRrk); flanks left/right: nanb, nanb; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (NRwr, IRcy, NObo) (guard_placement/camp_formation).
+- **Variations:** Nerubians · Spiders · Barrens
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S094 Abandoned Market
-*A disintegrated marketplace, rats and bandits are fighting over remains.
+*A disintegrated marketplace, rats and bandits are fighting over remains.*
 
-- **Tileset / soil:** Dalaran ruins / `Xsqd`
+- **Tileset / ground:** Dalaran Ruins / `Xsqd`
 - **Creeps:** Center `nbld`, flanks `nban`, `nbrg`
-- **Doodads/Destructables:** `YOm1`, `YOM4`, ` YOec`, `LTcr`
-- **Establishment:** Middle: nbld (back to YSr0); flanks left/right: nban, nbrg; decoration in semicircle behind/next to the camp: YOm1, YOm4, YOec, LTcr; open side to the approach route free (guard_placement/camp_formation).
-- **variants:** only with item offer (market_stock) · Gnolle · Autumn
-- **Use:** campaign only
+- **Doodads/Destructables:** `YOm1`, `YOm4`, `YOec`, `LTcr`
+- **Layout type:** `rows_grid`
+- **Layout:** Center: nbld (back to YSr0); flanks left/right: nban, nbrg; layout=rows_grid: props arranged in ordered parallel rows / symmetric grid with uniform facing (YOm1, YOm4, YOec, LTcr) (guard_placement/camp_formation).
+- **Variations:** only with item offer · Gnolls · Fall
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S095 Border Wall
-*A piece of old city wall, Golems as gatekeeper.
+*Golems guard a stretch of broken city wall.*
 
-- **Tileset / soil:** Dalaran ruins / `Xdtr`
+- **Tileset / ground:** Dalaran Ruins / `Xdtr`
 - **Creeps:** Center `nggr`, flanks `ngst`, `ngst`
-- **Doodads/Destructables:** `LTw0`, `ZTw0`, `ZSab`,`ZRbs`
-- **Establishment:** Middle: nggr (back to ZTw0); flanks left/right: ngst, ngst; decoration in half circle behind/next to the camp: LTw0, ZTw02, ZSab, ZRbs; open side to the approach route free (guard_placement/camp_formation).
-- **Variants:** Lordaeron stone wall · Revenants · Ruined gate
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `LTw0`, `ZTw0`, `ZSab`, `ZRbs`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nggr (back to ZTw0); flanks left/right: ngst, ngst; layout=line_along_path: props aligned in a line along the path, rim or shore (LTw0, ZTw0, ZSab, ZRbs), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Lordaeron stone wall · Revenants · Ruined gate
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S096 Plague Carts
-A cart full of bodies, zombies stumble around.
+*A cart full of corpses with zombies stumbling around it.*
 
-- **Tileset / soil:** Lordaeron autumn / `Fdrt`
+- **Tileset / ground:** Lordaeron Fall / `Fdrt`
 - **Creeps:** Center `nzom`, flanks `nzom`, `nzom`
-- **Doodads/Destructables:** `LOrc`, `LOxx`, `Lofl`, `losc`
-- **Establishment:** Middle: nzom (back to LTba); flanks left/right: nzoma, nzoma; decoration in the semicircle behind/next to the camp: LOrc, LOxx, LOfl, LOsc; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Ghouls · Cultists · Summer
-- **Use:** campaign only
+- **Doodads/Destructables:** `LOrc`, `LOxx`, `LOfl`, `LOsc`
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nzom (back to LTba); flanks left/right: nzom, nzom; layout=line_along_path: props aligned in a line along the path, rim or shore (LOrc, LOxx, LOfl, LOsc), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Ghouls · Cultists · Summer
+- **Use:** Campaign
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S097 Druid Stone
-*A Moonkin meditates on a rock arch above a pond.
+*A Moonkin meditates on a rocky arch above a pond.*
 
-- **Tileset / soil:** Ashenvale / `Agrs`
+- **Tileset / ground:** Ashenvale / `Agrs`
 - **Creeps:** Center `nowk`, flanks `nowb`, `nowe`
 - **Doodads/Destructables:** `ASr1`, `AWfl`, `AWlp`, `APct`
-- **Establishment:** Center: nowk (back to ASr1); flanks left/right: nowb, nowe; decoration in half circle behind/next to camp: ASr1, AWfl, AWlp, APct; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Felwood · Furbolgs · without pond
-- **Between:** Ranked + Campaign
+- **Layout type:** `arc`
+- **Layout:** Center: nowk (back to ASr1); flanks left/right: nowb, nowe; layout=arc: props arranged in an open semicircular arc framing the focal spot (ASr1, AWfl, AWlp, APct), open front facing the approach route (guard_placement/camp_formation).
+- **Variations:** Felwood · Furbolgs · without pond
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S098 Ice Giant Grave
-*A fallen ice giant lies next to ice claws, Wendigos looting.
+*A fallen ice giant lies next to ice claws, Wendigos looting.*
 
-- **Tileset / soil:** Northrend / `Nsnr`
+- **Tileset / ground:** Northrend / `Nsnr`
 - **Creeps:** Center `nwna`, flanks `nwen`, `nwns`
-- **Doodads/Destructables:** `NRic`, `NObo`, `IRrk`, `Notb`
-- **Establishment:** Middle: nwna (back to IRgc); flanks left/right: nwen, nwns; decoration in semicircle behind/next to camp: NRic, NObo, IRrk, NOtb; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Magnataur · Trolls · Igloo
-- **Between:** Ranked + Campaign
-- **Rule:** Ranked: Graves only on buried ground (Fleck from Ndrd) at the edge of the forest, cliff or map, never on grass (edge_props).
+- **Doodads/Destructables:** `NRic`, `NObo`, `IRrk`, `NOtb`
+- **Layout type:** `pile`
+- **Layout:** Center: nwna (back to IRgc); flanks left/right: nwen, nwns; layout=pile: props heaped into one tight compact pile (NRic, NObo, IRrk, NOtb) beside the focal spot (guard_placement/camp_formation).
+- **Variations:** Magnataur · Trolls · Igloo
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: Graves only on dug-up ground (Ndrd patch) at the edge of the forest, cliff or map, never on grass (edge_props).
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S099 Cloud Watch
-*Harpyia on a plateau with torn banners.
+*Harpies roost along a plateau edge lined with torn banners.*
 
-- **Tileset / soil:** Lordaeron Summer / `Lrok`
+- **Tileset / ground:** Lordaeron Summer / `Lrok`
 - **Creeps:** Center `nhrw`, flanks `nhar`, `nhar`
 - **Doodads/Destructables:** `LOh1`, `LOrb`, `LRrk`
-- **Establishment:** Middle: nhrw (back to cliff); flanks left/right: nhar, nhar; decoration in half circle behind/next to camp: LOh1, LOrb, LRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Barrens · Ashenvale · without banner
-- **Between:** Ranked + Campaign
+- **Layout type:** `line_along_path`
+- **Layout:** Center: nhrw (back to cliff); flanks left/right: nhar, nhar; layout=line_along_path: props aligned in a line along the path, rim or shore (LOh1, LOrb, LRrk), open side to the approach route free (guard_placement/camp_formation).
+- **Variations:** Barrens · Ashenvale · without banner
+- **Use:** Ranked + Campaign
 - **Rule:** Bones only directly at the camp or cemetery (contextual_props/edge_props).
 - **Rule:** Artificial props only at the edge/camp, not free in the field (edge_props).
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).
 
 ## S100 Sulphur Spring
-*A steaming geyser, salamander and revenants next to it.
+*Salamanders and revenants haunt a steaming sulphur geyser.*
 
-- **Tileset / floor:** Barrens / `Bdsd`
+- **Tileset / ground:** Barrens / `Bdsd`
 - **Creeps:** Center `nslv`, flanks `nslh`, `nslh`
-- **Doodads/Destructables:** `BRgs`, `BRfs`, ‘BRrk`
-- **Establishment:** Middle: nslv (back to BRrs); flanks left/right: nslh, nslH; decoration in half circle behind/next to camp: BRgs, BRfs, BRrk; open side to the march route free (guard_placement/camp_formation).
-- **Variants:** Northrend IWbg · Felwood · Lava
-- **Between:** Ranked + Campaign
+- **Doodads/Destructables:** `BRgs`, `BRfs`, `BRrk`
+- **Layout type:** `scattered_cluster`
+- **Layout:** Center: nslv (back to BRrs); flanks left/right: nslh, nslh; layout=scattered_cluster: props scattered organically with irregular spacing and varied angles (BRgs, BRfs, BRrk) (guard_placement/camp_formation).
+- **Variations:** Northrend IWbg · Felwood · Lava
+- **Use:** Ranked + Campaign
+- **Rule:** Ranked: blocking doodads mirror-symmetric in the occupied cells, may use other ids per side (symmetric_blockers); nothing blocking on mine/wood path (natural_choke).

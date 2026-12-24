@@ -334,7 +334,7 @@ Every visible name fits the story and the mission's factions, also for neutral u
 - Every doodad cluster is a scene with a stated story purpose and matching props and density. Design note line: `SCENE <name> [@ x,y] :: <purpose>; <story link>; <sparse|medium|dense>`.
 - Presets (`tools/wc3/scene_presets.json`): nest (dense webs, egg sacs, cocooned prey or victims, tunnels), trap (on the escape route: webs across the path, caught victims), lair, camp, settlement, wreck, graveyard, ruin, landmark.
 - A scene tells its story visually. Dialogue mentions are optional and only for scenes that really matter to the mission; no check requires them.
-- Builder: `Mission.scene(c, ids, name=, purpose=, link=, density=, family=)` fills the scene up to its preset (every needed class first, then the minimum count), writes `<map>.scenes.json` and prints the SCENE lines for the design note. Culture props such as nerubian egg sacs fit any tileset (doodad_tileset_fit CULTURE).
+- Builder: `Mission.scene(c, ids, name=, purpose=, link=, density=, family=, layout=, facing=)` fills the scene up to its preset (every needed class first, then the minimum count), arranges props via `tools/wc3/scene_layouts.py` (`line_along_path`, `against_backdrop`, `pile`, `scattered_cluster`, `rows_grid`, `enclosure`, `arc`, or `ring` restricted to `ritual`/`small_camp`/`festival`/`arena`), writes `<map>.scenes.json` (incl. `layout`) and prints the SCENE lines for the design note. Culture props such as nerubian egg sacs fit any tileset (doodad_tileset_fit CULTURE).
 - Check `tools/wc3/scene_purpose.py` (in run_all_checks): FAIL for a cluster without a SCENE line, an unknown purpose, or too few props / a missing class for the purpose and density.
 
 ## Decoration is unique to each mission

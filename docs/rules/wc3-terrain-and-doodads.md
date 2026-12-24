@@ -112,6 +112,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_doodad_pathing`. Tree reachability check.
 - **Enforcement:** automated
 
+### WC3-SCENE-LAYOUTS: Scene layouts match their story; reserve rings for fitting scenes
+
+- **Rule:** Choose a scene's spatial arrangement from its story and terrain instead of placing every scene in a circle. Derived from an analysis of 35 Blizzard WC3 campaign and melee maps (464 prop-scene clusters of 3-24 props; 46 maps incl. 11 community ladder maps = 660 clusters), use `line_along_path` (~49 %), `against_backdrop` (~23 %), `pile` (~13 %), `scattered_cluster` (~5 %), `rows_grid` (~4.5 %), `enclosure` (~3 %), or `arc` (~3 %) by default. Reserve `ring` (closed circle, ~0.2 % in shipped Blizzard maps) strictly for `ritual`, `small_camp`, `festival`, and `arena` scenes, and vary layout types across a map.
+- **Why:** Every scene in the catalogue and builder defaulted to a circle or half-circle, making graveyards, camps, supply piles, ruins and mines look mechanical and repetitive.
+- **Verify:** Checks: `check_scene_layouts`. Scene layout check on `<map>.scenes.json`, `war3map.doo` and `catalogues/wc3_scenes/scenes.json`. Exemption: `RING_OK <name_or_x,y> :: reason`.
+- **Enforcement:** automated
+
 ### WC3-PROPS-FIT-SCENE: Props fit their scene, faction and lore
 
 - **Rule:** Farm props only inside a farm scene; gruesome props only at brutal factions; every prop answers "who made it, who is the victim" in the story world. Camps and scenes look arranged, not pasted in. Explosive barrels damage nearby ground units when they explode.

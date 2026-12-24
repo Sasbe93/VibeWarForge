@@ -115,12 +115,15 @@ class Mission(wc3water.MeleeW):
         bundle while it carries resources home and loop `work` while it repairs (jass_worker_anims.j, injected at build)"""
         if not hasattr(s,'wanims'): s.wanims=[]
         s.wanims.append(dict(unit=unit,needs=[n.strip() for n in needs.split(',') if n.strip()],attach=attach,work=work))
-    def scene(s,c,ids,r=260,salt=0,solid=(),family=None,name=None,purpose=None,link='',density='medium'):
-        """landmark scene: props in a ring around c, facing the centre. The prop list, the centre and the dressing
-        must be unique to THIS mission: never copy a previous chapter's scene list or place the same cluster
-        at the same cells relative to a start. The ring starts at a seed- and salt-dependent angle so a copied
-        list does not land in the same relative spots. `solid` is accepted for compatibility and ignored: props
-        block by their own pathing (pathing blockers are allowed in campaigns, just never on/at trees)."""
+    def scene(s,c,ids,r=260,salt=0,solid=(),family=None,name=None,purpose=None,link='',density='medium',layout=None,facing=None):
+        """landmark scene: places props around c using a non-circular spatial layout chosen from `layout` or
+        defaulted from `purpose`/`name`/`salt` (see tools/wc3/scene_layouts.py: line_along_path, against_backdrop,
+        pile, scattered_cluster, rows_grid, enclosure, arc, ring). `ring` is restricted to ritual, small_camp,
+        festival and arena scenes. The prop list, the centre and the dressing must be unique to THIS mission:
+        never copy a previous chapter's scene list or place the same cluster at the same cells relative to a start.
+        `solid` is accepted for compatibility and ignored: props block by their own pathing (pathing blockers are
+        allowed in campaigns, just never on/at trees)."""
+        import scene_layouts as SL
         if purpose:   # scene_purpose: fill the scene up to its preset (nest = dense webs, egg sacs, victims, tunnels ...)
             import scene_purpose as SPU, math as _m
             _P=SPU.presets()['presets'][purpose]; _f=SPU.presets()['density'].get(density,1.0)
@@ -133,15 +136,16 @@ class Mission(wc3water.MeleeW):
             while len(ids)<_m.ceil(_P['min']*_f) and _P['props']:
                 ids.append(_enc(_P['props'][_k%len(_P['props'])])); _k+=1
             r=min(r,_P['radius']*0.8)
-        if name: s.scenes.append(dict(name=name,xy=list(s.wxy(c)),purpose=purpose or '',link=link,density=density))
+        lt=layout or SL.default_layout(purpose=purpose,name=name,salt=salt+len(s.scenes))
+        if lt not in SL.LAYOUT_TYPES:
+            raise ValueError('unknown scene layout %r (expected one of %s)'%(lt,', '.join(SL.LAYOUT_TYPES)))
+        if name: s.scenes.append(dict(name=name,xy=list(s.wxy(c)),purpose=purpose or '',link=link,density=density,layout=lt))
         if family:   # camp_props_fit: only props that fit the inhabitants (no fires/tents/crates for nerubians or beasts)
             import camp_props_fit as CPF; ids=[CPF.stand_in(d,family) for d in ids]; ids=[d for d in ids if d]
             if not ids: return
         rr=MD.rng(s.seed,900+salt+len(s.props)); x0,y0=s.wxy(c); n=len(ids)
-        a0=rr.random()*2*math.pi   # do not start every ring due east (copied lists would share relative spots)
-        for k,d in enumerate(ids):
-            a=k*2*math.pi/n + a0; rad=r+rr.uniform(-40,60); px,py=x0+math.cos(a)*rad,y0+math.sin(a)*rad
-            s.props.append((d,px,py,math.atan2(-math.sin(a),-math.cos(a)),rr.uniform(0.9,1.1),rr.randint(0,9)))
+        for d,(px,py,ang) in zip(ids,SL.place_layout(lt,x0,y0,n,rr=rr,radius=r,facing=facing)):
+            s.props.append((d,px,py,ang,rr.uniform(0.9,1.1),rr.randint(0,9)))
         s.nogo(c,r/128+1.5)
     def blight(s,c,r):
         """preplaced blight disc (cell coords, radius in cells) - e.g. an Undead build site beyond the Necropolis blight"""
