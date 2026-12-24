@@ -205,7 +205,11 @@ Melee and ranked maps follow different rules than campaign missions: fairness be
 -: pathing-blocking doodads must be symmetric in the places they block (same symmetry as the map); prefer a different blocker id with the same footprint on each side. Visual/non-solid doodads are free. Checks: wc3_symmetric_blockers.py / bw_symmetric_blockers.py (see wc3-ranked-maps / bw-ranked-maps).
 
 ## 4. Fun maps
-PLACEHOLDER: no learnings yet. Fill only from real feedback/tests; do not invent rules.
+Optional design patterns per fun-map type (tower defense family, auto-spawn lane strategy, hero + army team battles,
+MOBA/AoS, survival and tag, hero defense, hero arena, ORPG, minigames/party, board strategy): `docs/funmap-patterns.md`.
+They are options drawn from public guides and listings, not mandatory templates, and they do not replace real playtest
+feedback. Declare the game form (`GAME_FORM:`) and ask multiplayer vs. singleplayer when the request is ambiguous
+(rule GEN-GAME-FORM-AND-START-STATE).
 
 ## Symmetry tolerance
 - Maps need not be 100 % symmetric. Required: gameplay fairness per start (same resources, comparable path/rush distances within a few %, equal choke widths, equal creep/expansion value, equal access to centre/shops).

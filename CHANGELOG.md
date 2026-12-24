@@ -4,6 +4,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Added
+- Fun-map guidance: filled the "4. Fun maps" placeholder in `docs/wc3-map-design.md` with a short pointer to the new `docs/funmap-patterns.md` (optional design patterns per fun-map type, drawn from public guides, map pages and popularity listings, not play sessions; options, not templates; sources listed). Listed in `docs/README.md`.
+
 ### Fixed
 - Editor conversion is safe to repeat (`tools/lib/wc3/wegen.py`, `tools/wc3/selftest_wegen_idempotent.py`): a second conversion of an already converted script (injector or test-map generator regenerating `wtg`/`wct`) keeps the shipped `war3map.j` byte for byte, so the mission setup in `InitTrig_GS_Mission` stays, the editor-owned `gg_trg_GS_Mission` is never turned into a user variable `udg_gg_trg_GS_Mission`, and string-literal globals such as the results path keep their value (issues #14, #15, #16).
 - Race/ability test maps write `sloc` start-location records for every `DefineStartLocation`, so the editor shows the player start points (issue #16).
