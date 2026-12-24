@@ -57,6 +57,32 @@ UNTESTABLE = {'EVENT_PLAYER_CHAT': 'chat command', 'TriggerRegisterPlayerChatEve
               'EVENT_PLAYER_UNIT_CONSTRUCT_FINISH': 'construction', 'EVENT_PLAYER_UNIT_RESEARCH_FINISH': 'research',
               'EVENT_PLAYER_HERO_LEVEL': 'hero level-up', 'EVENT_PLAYER_UNIT_ISSUED_ORDER': 'player orders',
               'EVENT_PLAYER_END_CINEMATIC': 'ESC skip (needs a key press)', 'TriggerRegisterTrackableHitEvent': 'trackable click'}
+
+def auto_dialogs(TJ):
+    """Issue #18: an auto test never waits for a dialog choice. Every function that shows a dialog to the player
+    (DialogDisplay(..., true)) and is not the already answered difficulty dialog gets an automatic answer appended:
+    the dialog is hidden again at once and logged as WATCH, so the run continues instead of stalling on a choice."""
+    out, done = TJ, []
+    for name, _tk, body, *_ in funcs(TJ):
+        if name in ('DS_Show',) or name.startswith('TT_'): continue
+        if not re.search(r'call\s+DialogDisplay\s*\([^\n]*,\s*true\s*\)', body): continue
+        fn = re.search(r'^function %s takes.*?^endfunction' % re.escape(name), out, re.S | re.M)
+        if not fn: continue
+        b = fn.group(0)
+        lines = b.split('\n')
+        add = []
+        for ln in lines:
+            mm = re.search(r'call\s+DialogDisplay\s*\(\s*([^,\n]+?)\s*,\s*([^,\n]+?)\s*,\s*true\s*\)', ln)
+            if mm:
+                ind = ln[:len(ln) - len(ln.lstrip())]
+                add.append((ln, ind + 'call DialogDisplay(%s, %s, false)' % (mm.group(1), mm.group(2))))
+        if not add: continue
+        nb = b
+        for ln, hide in add:
+            nb = nb.replace(ln, ln + '\n' + hide + '\n' + ln[:len(ln) - len(ln.lstrip())] + 'call TT_Res(2, "dialog shown by %s closed by the auto test (no player choice in auto tests)")' % name, 1)
+        out = out.replace(b, nb, 1); done.append(name)
+    return out, done
+
 HOOKS = {'TriggerSleepAction': 'TT_Sleep', 'PolledWait': 'TT_Sleep', 'TimerStart': 'TT_TimerStart', 'ResumeTimer': 'TT_ResumeTimer', 'PauseTimer': 'TT_PauseTimer', 'CustomVictoryBJ': 'TT_Victory', 'CustomDefeatBJ': 'TT_Defeat', 'EndGame': 'TT_EndGame',
          'RemovePlayer': 'TT_RemovePlayer', 'QuestSetTitle': 'TT_QuestSetTitle', 'CreateQuestBJ': 'TT_CreateQuestBJ',
          'QuestSetDiscovered': 'TT_QuestSetDiscovered', 'QuestSetCompleted': 'TT_QuestSetCompleted', 'QuestSetFailed': 'TT_QuestSetFailed',
@@ -2324,6 +2350,8 @@ def main():
     res = []
     for variant in (['main', 'defeat'] if a.check else [a.variant]):
         TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis)
+        TJ, _dlg = auto_dialogs(TJ)
+        if _dlg: print('  auto test: dialogs closed automatically (no player choice):', ', '.join(_dlg))
         ok, msg = pjass(TJ)
         if not ok: res.append('FAIL pjass (%s): %s' % (variant, msg[-600:]))
         import check_stall_watchdog as SW

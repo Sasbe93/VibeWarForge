@@ -31,6 +31,8 @@ python3 tools/wc3/mission_testmap/gen_trigger_test.py MAP.w3x --check     # anal
 | Waves | Units created for players hostile to the probe owner are counted, along with the number of bursts. |
 | Quests | Titles are registered and discovered/completed/failed changes are logged. A required quest that is not completed by the end is a FAIL; an optional or failed quest is a WATCH. |
 
+**No player action in auto tests (issue #18):** every auto test (trigger test main run, defeat run, unit/ability test) runs from start to verdict without player input. The difficulty dialog is answered by the test (`--difficulty`). Any other dialog a map shows (hero draft, mode choice) is closed again immediately by the trigger test and logged as WATCH, so the run never stalls on a choice. A draft that creates the player hero should be driven by a stage drive (`--drive`) that makes the pick; the multiplayer trigger test also waits for a hero created after the start. Playable maps keep their dialogs.
+
 ## Spoiler protection
 
 **Visibility follows the game form (issue #12):** spoiler protection is for campaign mission tests. A trigger test of a multiplayer custom map (coop, competitive, survival, hybrid) starts fully visible: no black screen, fog and black mask off, no minimap cover, and no `-spoiler` chat command. `gen_trigger_test.py --visibility full` forces this; `--visibility protected` forces campaign protection; the default `--visibility auto` chooses full visibility when the `GAME_FORM:` line of the `Design_Note*.md` next to the map is multiplayer. Unit/race test maps are always fully visible.
