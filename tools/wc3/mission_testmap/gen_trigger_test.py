@@ -1754,6 +1754,12 @@ function TT_Start takes nothing returns nothing
     if gTTSpoiler then
         call TT_MiniCover(true)
     endif
+    if gTTFullVis then
+        // multiplayer custom map test: fully visible from the start, no spoiler protection
+        call FogEnable(false)
+        call FogMaskEnable(false)
+        call TT_MiniCover(false)
+    endif
     call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 15.0, gTTResMsg)
     call TT_ShowHint()
     call TimerStart(gTTClock, 99999.0, false, null)
@@ -1761,8 +1767,10 @@ function TT_Start takes nothing returns nothing
     call TimerStart(CreateTimer(), 0.03, true, function TT_Black)
     call TimerStart(CreateTimer(), 1.0, true, function TT_Counter)
     call TT_NoControl()
-    call TriggerRegisterPlayerChatEvent(t, Player(0), "-spoiler", false)
-    call TriggerAddAction(t, function TT_Chat)
+    if not gTTFullVis then
+        call TriggerRegisterPlayerChatEvent(t, Player(0), "-spoiler", false)
+        call TriggerAddAction(t, function TT_Chat)
+    endif
     set t = CreateTrigger()
     call TriggerRegisterTimerEvent(t, 0.2, false)
     call TriggerAddAction(t, function TT_Run)
@@ -1924,7 +1932,7 @@ def instkill_jass(L):
                 '            endif', '        endif', '        set i = i + 1', '    endloop', '    call SetUnitInvulnerable(c, false)', '    set c = null', 'endfunction']
     out += ['function TT_InstKillAll takes nothing returns nothing'] + (calls or ['    // no objective group killed by a spell handler']) + ['endfunction']
     return out
-def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1):
+def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False):
     J = J.replace('\r\n', '\n')
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
     # 0) difficulty dialog: answered automatically
@@ -1976,7 +1984,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'),
          '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
-         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = true', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
+         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
          '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
          '    boolean array gTTFired', '    string array gTTTName', '    real array gTTX', '    real array gTTY', '    integer array gTTKind', '    boolean gTTMuxOn = false', '    integer gTTMuxN = 0', '    integer array gTTMux', '    boolean array gTTMuxable', '    integer array gTTAb',
          '    string array gTTOrder', '    integer array gTTOType', '    string array gTTName', '    string array gTTPre', '    integer array gTTState', '    boolean array gTTHasGuard',
@@ -2204,6 +2212,19 @@ def pjass(J):
     r = subprocess.run([pj, os.path.join(jd, 'common.j'), os.path.join(jd, 'Blizzard.j'), p], capture_output=True, text=True)
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
+def multiplayer_form(map_path):
+    """True when the Design Note next to the map declares a multiplayer GAME_FORM (issue #12)."""
+    import glob
+    d = os.path.dirname(os.path.abspath(map_path))
+    for n in sorted(glob.glob(os.path.join(d, 'Design_Note*.md'))):
+        try: txt = open(n, encoding='utf8', errors='replace').read()
+        except Exception: continue
+        m = re.search(r'^\s*GAME_FORM:\s*([^\n:]*)', txt, re.M)
+        if m:
+            v = m.group(1).lower()
+            return any(k in v for k in ('coop', 'competitive', 'survival', 'hybrid', 'multiplayer', 'moba', 'pvp')) and 'singleplayer' not in v
+    return False
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('map'); ap.add_argument('--out'); ap.add_argument('--variant', default='main', choices=['main', 'defeat'])
     ap.add_argument('--logdir', help='results folder under CustomMapData (default: the project = map name); file trigger_<variant>_results.txt'); ap.add_argument('--project', help='project name = results folder shared with the unit test (gen_testmap.py --project)'); ap.add_argument('--scale', default='0.05'); ap.add_argument('--tscale', type=float, default=0.25); ap.add_argument('--holdmax', type=float, default=10.0, help='max wait of a hold zone (capped at 10 s: no test step waits longer)'); ap.add_argument('--title'); ap.add_argument('--mission', help='mission display name (default: w3i map name)'); ap.add_argument('--chapter', type=int, help='chapter number (default: from file/map name if present)'); ap.add_argument('--check', action='store_true')
@@ -2211,7 +2232,10 @@ def main():
     ap.add_argument('--difficulty', type=int, default=1, choices=[0, 1, 2, 3], help='answer of the in-game difficulty dialog (DS_Show): 0 Easy .. 3 Brutal')
     ap.add_argument('--drive', help='JASS file with TestStageDrive/TestStageRead that fast-forwards the mission stage chain (default: <map>.ttdrive.j next to the map)')
     ap.add_argument('--unit-covered', action='append', default=[], help='timer callback name prefix whose effect the unit test covers (e.g. FF_): not fired = info, not WATCH')
+    ap.add_argument('--visibility', default='auto', choices=['auto', 'protected', 'full'], help='spoiler protection: protected (campaign default, -spoiler on/off), full (multiplayer custom map: visible from the start, no spoiler command), auto (full when the Design Note GAME_FORM is multiplayer)')
     a = ap.parse_args()
+    fullvis = a.visibility == 'full' or (a.visibility == 'auto' and multiplayer_form(a.map))
+    if fullvis: print('  visibility: full from the start (multiplayer custom map test, no spoiler protection)')
     data = open(a.map, 'rb').read(); m = MPQ(data)
     J = m.read('war3map.j').decode('utf8', 'replace'); A = analyse(J.replace('\r\n', '\n'), m.read('war3map.w3a'))
     base = os.path.splitext(os.path.basename(a.map))[0]
@@ -2275,7 +2299,7 @@ def main():
         sys.exit(0)
     res = []
     for variant in (['main', 'defeat'] if a.check else [a.variant]):
-        TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty)
+        TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis)
         ok, msg = pjass(TJ)
         if not ok: res.append('FAIL pjass (%s): %s' % (variant, msg[-600:]))
         import check_stall_watchdog as SW

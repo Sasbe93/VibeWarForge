@@ -30,6 +30,8 @@ python3 tools/wc3/mission_testmap/gen_trigger_test.py MAP.w3x --check     # anal
 | Quests | Titles are registered and discovered/completed/failed changes are logged. A required quest that is not completed by the end is a FAIL; an optional or failed quest is a WATCH. |
 
 ## Spoiler protection
+
+**Visibility follows the game form (issue #12):** spoiler protection is for campaign mission tests. A trigger test of a multiplayer custom map (coop, competitive, survival, hybrid) starts fully visible: no black screen, fog and black mask off, no minimap cover, and no `-spoiler` chat command. `gen_trigger_test.py --visibility full` forces this; `--visibility protected` forces campaign protection; the default `--visibility auto` chooses full visibility when the `GAME_FORM:` line of the `Design_Note*.md` next to the map is multiplayer. Unit/race test maps are always fully visible.
 While the test runs, the screen is black: a black cine filter is re-applied every 0.03 s. Mission text, transmissions and quest messages are not shown, and the multiboard is suppressed. Only a neutral counter is displayed: `Trigger test running: step x / y`. Test names appear only in `results.txt`.
 
 **On-screen status:** after every test, the screen always shows the result and running counters, for example `step 3 / 24: OK     OK 3  FAIL 0  WATCH 0`. Spoiler protection hides only the test names (and the map).
