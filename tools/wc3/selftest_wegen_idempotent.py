@@ -62,6 +62,48 @@ check('first pass: string literal global keeps its value', 'string udg_RT_FILE =
 check('first pass: mission setup moved into InitTrig_GS_Mission', 'call Setup()' in body(s1, 'InitTrig_GS_Mission'))
 verify('synthetic', s1)
 
+# Issue #22 (correction comment): non-literal global initializers + local declarations in main / InitTrig_GS_Mission
+HAND_LOCALS = """globals
+    hashtable gH = InitHashtable()
+    timer gT = CreateTimer()
+    unit gg_unit_hfoo_0001 = null
+    string RT_FILE = "Proj\\unit_results.txt"
+endglobals
+function CreateAllUnits takes nothing returns nothing
+    set gg_unit_hfoo_0001 = CreateUnit(Player(0), 'hfoo', 0.0, 0.0, 270.0)
+endfunction
+function Setup takes nothing returns nothing
+    call DisplayTextToPlayer(Player(0), 0, 0, RT_FILE)
+endfunction
+function main takes nothing returns nothing
+    local integer x = 0
+    local unit u = null
+    call CreateAllUnits()
+    call Setup()
+    set x = x + 1
+endfunction
+function config takes nothing returns nothing
+endfunction
+function InitCustomPlayerSlots takes nothing returns nothing
+endfunction
+"""
+def _has_late_local(fn_body):
+    seen = False
+    for ln in fn_body.splitlines():
+        s = ln.split('//', 1)[0].strip()
+        if not s or s.startswith(('function ', 'endfunction')): continue
+        if re.match(r'^local\b', s):
+            if seen: return True
+            continue
+        seen = True
+    return False
+_, _, sl1, _ = wegen.convert(HAND_LOCALS)
+_, _, sl2, _ = wegen.convert(sl1)
+check('locals+nonlit first pass: no local after statement in InitTrig_GS_Mission', not _has_late_local(body(sl1, 'InitTrig_GS_Mission')), body(sl1, 'InitTrig_GS_Mission'))
+check('locals+nonlit second pass: no local after statement in InitTrig_GS_Mission', not _has_late_local(body(sl2, 'InitTrig_GS_Mission')), body(sl2, 'InitTrig_GS_Mission'))
+check('locals+nonlit second pass: script unchanged byte for byte', sl2 == sl1)
+
+
 # shipped example maps and generated trigger test maps (repo examples only)
 maps = sorted(glob.glob(os.path.join(ROOT, 'output', '**', '*.w3x'), recursive=True))
 tmp = tempfile.mkdtemp()

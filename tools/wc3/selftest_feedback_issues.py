@@ -244,6 +244,29 @@ def test_issue_20_channel_orders():
     assert 'SetPlayerSlotAvailable' not in gtt_src and 'MAP_CONTROL_COMPUTER' not in gtt_src
 
 
+def test_issue_22_editor_compile_locals_and_pjass():
+    import check_test_results as CTR
+    bad_j = """function InitTrig_GS_Mission takes nothing returns nothing
+    set gg_trg_GS_Mission = CreateTrigger()
+    local integer x = 0
+    call TT_Start()
+endfunction"""
+    fd_bad = dict(CTR.funcs(bad_j))
+    assert CTR.find_locals_after_statement(fd_bad) == ['InitTrig_GS_Mission']
+    good_j = """function InitTrig_GS_Mission takes nothing returns nothing
+    // comment before locals is fine
+    local integer x = 0
+    local unit u = null
+    set gg_trg_GS_Mission = CreateTrigger()
+    call TT_Start()
+endfunction"""
+    fd_good = dict(CTR.funcs(good_j))
+    assert CTR.find_locals_after_statement(fd_good) == []
+    # start_checks reports editor_compile FAIL on local after statement
+    fails = CTR.start_checks('__nonexistent__.w3x', bad_j, fd_bad, 'TT_FILE')
+    assert any('local declaration after first statement' in f for f in fails), fails
+
+
 def main():
     tests = [
         test_issue_1_drop_tags,
@@ -254,6 +277,7 @@ def main():
         test_issue_7_and_8_check_game_form,
         test_issue_19_quest_registry_and_hero_atar,
         test_issue_20_channel_orders,
+        test_issue_22_editor_compile_locals_and_pjass,
     ]
     for fn in tests:
         fn()

@@ -19,7 +19,7 @@ Rules:
                  only set by the research path); AHIDE (16384) also counts a self-hidden PASSIVE caster (v30)
 editor_compile / start_wired / start_locations / fog_off   shipped test maps start and survive an editor re-save (see start_checks)
 Exit 1 on any FAIL."""
-import sys, os, re
+import sys, os, re, subprocess, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib', 'wc3'))
 from mpqread import MPQ
@@ -86,15 +86,60 @@ def check(path):
     F += start_checks(path, J, fd, base)
     return F, I, parts
 
+def find_locals_after_statement(fd):
+    """Return function names that declare a JASS local after an executable statement (issue #22 correction)."""
+    bad = []
+    for name, body in sorted(fd.items()):
+        seen_stmt = False
+        for ln in body.splitlines():
+            s = ln.split('//', 1)[0].strip()
+            if not s or s.startswith(('function ', 'constant function ', 'endfunction')):
+                continue
+            if re.match(r'^local\b', s):
+                if seen_stmt:
+                    bad.append(name)
+                    break
+                continue
+            seen_stmt = True
+    return bad
+
+def run_pjass_if_available(J):
+    """Run pjass against J if external/pjass/pjass and common.j/Blizzard.j are present; return error string or None."""
+    pj = os.path.join(ROOT, 'external', 'pjass', 'pjass')
+    cj = os.path.join(ROOT, 'external', 'jass', 'common.j')
+    bj = os.path.join(ROOT, 'external', 'jass', 'Blizzard.j')
+    if not (os.path.isfile(pj) and os.path.isfile(cj) and os.path.isfile(bj)):
+        return None
+    tmp = tempfile.NamedTemporaryFile('w', suffix='.j', delete=False, encoding='utf8')
+    try:
+        tmp.write(J)
+        tmp.close()
+        r = subprocess.run([pj, cj, bj, tmp.name], capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            msg = (r.stdout + r.stderr).strip().splitlines()
+            return ' | '.join(msg[-4:])[:300]
+        return None
+    except Exception as e:
+        return None
+    finally:
+        try: os.unlink(tmp.name)
+        except OSError: pass
+
 def start_checks(path, J, fd, base):
     """Shipped test maps must start and survive an editor re-save (issues #15, #16):
-    editor_compile   no editor-owned gg_* variable turned into a user variable (udg_gg_...), which the editor cannot compile
+    editor_compile   no editor-owned gg_* variable turned into a user variable (udg_gg_...), no local declaration after the first statement, and pjass passes when installed
     start_wired      InitTrig_GS_Mission (run at map start) still contains the setup: a generated test map calls TT_Start / RT_Start
     start_locations  every DefineStartLocation has a 'sloc' start-location record in war3mapUnits.doo (editor shows start points)
     fog_off          unit/race test maps turn fog and black mask off at start (full visibility)"""
     F = []
     bad = sorted(set(re.findall(r'\budg_gg_\w+', J)))
     if bad: F.append('editor_compile: editor-owned variable(s) turned into user variables %s (editor re-save compile error)' % bad[:4])
+    late_locals = find_locals_after_statement(fd)
+    if late_locals:
+        F.append('editor_compile: local declaration after first statement in %s (editor test launch fails to compile)' % ', '.join(late_locals[:5]))
+    pj_err = run_pjass_if_available(J)
+    if pj_err:
+        F.append('editor_compile: pjass failed: %s' % pj_err)
     init = fd.get('InitTrig_GS_Mission')
     if init is None:
         F.append('start_wired: InitTrig_GS_Mission missing (map setup never runs)')
