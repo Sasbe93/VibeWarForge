@@ -824,12 +824,18 @@ function TT_TimerStart takes timer t, real d, boolean p, code f returns nothing
 endfunction
 function TT_Victory takes player p, boolean dlg, boolean scores returns nothing
     set gTTVictory = gTTVictory + 1
+    if gTTOwner != null and p != gTTOwner and IsPlayerEnemy(p, gTTOwner) then
+        set gTTVicLoss = gTTVicLoss + 1
+    endif
     set gTTEvents = gTTEvents + 1
     call TT_Log("event: VICTORY reached (CustomVictoryBJ intercepted, game goes on)")
     call TimerStart(CreateTimer(), 1.0, false, function TT_SceneRecoverLater)
 endfunction
 function TT_Defeat takes player p, string msg returns nothing
     set gTTDefeat = gTTDefeat + 1
+    if gTTOwner != null and p != gTTOwner and IsPlayerEnemy(p, gTTOwner) then
+        set gTTDefWin = gTTDefWin + 1
+    endif
     set gTTEvents = gTTEvents + 1
     call TT_Log("event: DEFEAT reached (CustomDefeatBJ intercepted): " + msg)
     call TimerStart(CreateTimer(), 1.0, false, function TT_SceneRecoverLater)
@@ -1524,6 +1530,9 @@ function TT_Report takes nothing returns nothing
     if gTTVariant == 0 then
         if gTTVictory > 0 then
             call TT_Res(1, "victory path reached (" + I2S(gTTVictory) + "x), ending intercepted")
+        elseif TT_PROBE_WAIT and gTTDefWin > 0 then
+            // team game: the defeat of the enemy team is the victory of the probe player's team
+            call TT_Res(1, "victory path reached: enemy team defeated (" + I2S(gTTDefWin) + "x CustomDefeatBJ for an enemy player), ending intercepted")
         else
             call TT_Res(3, "victory path NOT reached")
         endif
@@ -1632,6 +1641,21 @@ function TT_Run takes nothing returns nothing
     local integer ev
     call TriggerSleepAction(1.0)
     set gTTProbe = TT_PROBE()
+    if gTTProbe == null and TT_PROBE_WAIT then
+        // multiplayer custom map: the probe hero may be created later (hero draft / pick); a stage drive may close the draft
+        call TT_Log("probe: no player hero yet - waiting for a draft/pick (stage drive first)")
+        call TT_StageDrive()
+        set t = 0.0
+        loop
+            exitwhen TT_PROBE() != null or t >= TT_STEPMAX
+            call TriggerSleepAction(0.25)
+            set t = t + 0.25
+        endloop
+        set gTTProbe = TT_PROBE()
+        if gTTProbe != null then
+            call TT_Res(1, "probe: player hero found after " + R2SW(t, 1, 2) + " s (created after the start, e.g. by a draft)")
+        endif
+    endif
     if gTTProbe == null then
         call TT_Res(3, "no probe hero found (the player's hero)")
         call TT_Report()
@@ -1984,7 +2008,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'),
          '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
-         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
+         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    constant boolean TT_PROBE_WAIT = %s' % ('true' if fullvis else 'false'), '    integer gTTDefWin = 0', '    integer gTTVicLoss = 0', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
          '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
          '    boolean array gTTFired', '    string array gTTTName', '    real array gTTX', '    real array gTTY', '    integer array gTTKind', '    boolean gTTMuxOn = false', '    integer gTTMuxN = 0', '    integer array gTTMux', '    boolean array gTTMuxable', '    integer array gTTAb',
          '    string array gTTOrder', '    integer array gTTOType', '    string array gTTName', '    string array gTTPre', '    integer array gTTState', '    boolean array gTTHasGuard',
