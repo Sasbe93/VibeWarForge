@@ -256,7 +256,14 @@ endfunction
     cx=OX+(np.arange(W*4)+0.5)*32.0; cy=OY+(np.arange(H*4)+0.5)*32.0; CX,CY=np.meshgrid(cx,cy); wc=np.min([np.hypot(CX-px,CY-py) for px,py in PONDS],axis=0)<PR+80
     p[wc]=0x08; print('water pathing cells',int(wc.sum()))
     wpm=b'MP3W'+struct.pack('<iii',0,W*4,H*4)+p.tobytes()
-    doo=b'W3do'+struct.pack('<iii',8,11,0)+struct.pack('<ii',0,0); udoo=b'W3do'+struct.pack('<iii',8,11,0)
+    doo=b'W3do'+struct.pack('<iii',8,11,0)+struct.pack('<ii',0,0)
+    # start locations: the editor shows player start points only from 'sloc' records in war3mapUnits.doo (one per DefineStartLocation)
+    SLOC=bytes.fromhex('736c6f6300000000000000000000000000000000e4cb96400000803f0000803f0000803f02000000000000ffffffffffffffffffffffff00000000d4300000000080bf0100000000000000000000000000000000000000000000000000000001000000ffffffffffffffff01000000')
+    assert len(SLOC)==111, len(SLOC)
+    udoo=b'W3do'+struct.pack('<iii',8,11,len(PL))
+    for k,(pid,_,_,_,xy) in enumerate(PL):
+        r_=bytearray(SLOC); struct.pack_into('<ff',r_,8,xy[0],xy[1]); struct.pack_into('<i',r_,37,pid); struct.pack_into('<i',r_,107,k)
+        udoo+=bytes(r_)
     files={'war3map.w3i':w,'war3map.w3e':w3e,'war3map.doo':doo,'war3mapUnits.doo':udoo,'war3map.shd':bytes(W*4*H*4),'war3map.wpm':wpm,'war3map.j':script.encode(),'war3map.wts':wts.encode(),'_rolled':True}
     hdr=b'HM3W'+struct.pack('<i',0)+s(a.title)+struct.pack('<ii',KFLAGS,2); hdr+=bytes(512-len(hdr))
     from PIL import Image, ImageDraw

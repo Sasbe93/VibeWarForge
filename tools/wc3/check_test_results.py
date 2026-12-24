@@ -16,6 +16,7 @@ Rules:
                  before TT_KillVictoryUnits and TT_VictoryGated checks invulnerable + paused (a boss was killed before its ritual)
   orderok_cast   unit/race tests: ORDEROK (131072) also passes for unit casts on order accepted + SPELL_EFFECT (it was
                  only set by the research path); AHIDE (16384) also counts a self-hidden PASSIVE caster (v30)
+editor_compile / start_wired / start_locations / fog_off   shipped test maps start and survive an editor re-save (see start_checks)
 Exit 1 on any FAIL."""
 import sys, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -76,7 +77,44 @@ def check(path):
         ev = fd.get('RT_Eval', '')
         if not re.search(r'gRTIssued and (?:udg_)?gRTEvEff', ev): F.append('orderok_cast: RT_Eval ORDEROK ignores unit casts (order accepted + SPELL_EFFECT)')
         if not re.search(r'md == 6 and (?:udg_)?gV\[(?:udg_)?gLO \+ 32 \+ 30\]', ev): F.append('orderok_cast: RT_Eval AHIDE ignores a self-hidden PASSIVE caster (v30)')
+    F += start_checks(path, J, fd, base)
     return F, I, parts
+
+def start_checks(path, J, fd, base):
+    """Shipped test maps must start and survive an editor re-save (issues #15, #16):
+    editor_compile   no editor-owned gg_* variable turned into a user variable (udg_gg_...), which the editor cannot compile
+    start_wired      InitTrig_GS_Mission (run at map start) still contains the setup: a generated test map calls TT_Start / RT_Start
+    start_locations  every DefineStartLocation has a 'sloc' start-location record in war3mapUnits.doo (editor shows start points)
+    fog_off          unit/race test maps turn fog and black mask off at start (full visibility)"""
+    F = []
+    bad = sorted(set(re.findall(r'\budg_gg_\w+', J)))
+    if bad: F.append('editor_compile: editor-owned variable(s) turned into user variables %s (editor re-save compile error)' % bad[:4])
+    init = fd.get('InitTrig_GS_Mission')
+    if init is None:
+        F.append('start_wired: InitTrig_GS_Mission missing (map setup never runs)')
+    else:
+        want = 'TT_Start' if base == 'TT_FILE' else 'RT_Start'
+        starts = [n for n in ('TT_Start', 'RT_Start') if n in fd]
+        body = [l.strip() for l in init.splitlines()[1:-1] if l.strip() and not l.strip().startswith(('//', 'local ')) and not l.strip().startswith('set gg_trg_GS_Mission')]
+        if want in fd and not re.search(r'\b%s\b' % want, J.replace(fd[want], '', 1)):
+            F.append('start_wired: %s is never registered or called' % want)
+        if len(body) <= 1 and not any(re.search(r'\b(TT_|RT_)\w+', l) for l in body) and starts:
+            F.append('start_wired: InitTrig_GS_Mission lost the mission setup (only %s)' % (', '.join(body) or 'nothing'))
+        elif len(body) == 0:
+            F.append('start_wired: InitTrig_GS_Mission is empty (mission setup lost)')
+    try:
+        m = MPQ(open(path, 'rb').read()); ud = m.read('war3mapUnits.doo') or b''
+    except Exception:
+        ud = b''
+    n_def = len(set(re.findall(r'DefineStartLocation\(\s*(\d+)', J)))
+    n_sloc = ud.count(b'sloc')
+    if n_def and n_sloc < n_def:
+        F.append('start_locations: %d DefineStartLocation but %d sloc records in war3mapUnits.doo (player start points missing in the editor)' % (n_def, n_sloc))
+    if base == 'RT_FILE':
+        st = fd.get('RT_Start', '') + fd.get('main', '')
+        if 'FogEnable(false)' not in st.replace(' ', '') or 'FogMaskEnable(false)' not in st.replace(' ', ''):
+            F.append('fog_off: unit/race test map does not turn fog and black mask off at start')
+    return F
 
 def main(argv):
     if not argv or argv[0] in ('-h', '--help'): print(__doc__); return 0
