@@ -5,6 +5,7 @@ All notable changes to VibeWarForge. Versions follow `VERSION`; older history is
 ## Unreleased
 
 ### Added
+- Forge info restructured (`docs/forge-info.md`): two clearly separated parts, AI-assisted (you make the creative decisions, the agent helps) first, then Vibecode (the agent itself becomes creative); capabilities that work both ways are listed in both parts, worded to fit each part. Maturity marks unchanged.
 - Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#vibewarforgeinfo` shows a rough capability overview of VibeWarForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
 - `tools/wc3/check_game_form.py` (wired into `tools/wc3/run_all_checks.sh`) and rule `GEN-GAME-FORM-AND-START-STATE` (`docs/rules/general.md`, `templates/Design_Note_template.md`): require every map to declare `GAME_FORM:` and `START_STATE:`, ask multiplayer vs. singleplayer on ambiguous fun-map requests, and fail unjustified permanent invulnerability (`INVULN_OK`) or reduced hero level caps (`MaxHeroLevel < 10` without `LEVEL_CAP_OK`) (Fixes #7, #8).
 - `tools/wc3/selftest_feedback_issues.py`: regression selftests covering VibeWarForge issues #1–#8.
