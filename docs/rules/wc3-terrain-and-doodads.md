@@ -167,3 +167,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A mission started fully revealed.
 - **Verify:** Checks: `check_map_design_wc3`. Map design checks.
 - **Enforcement:** partial
+
+### WC3-SUBAREA-BOUNDARIES-THEMATIC: Sub-area boundaries fit the place they enclose
+
+- **Rule:** On a map with several themed sub-areas, each boundary that blocks or separates movement uses a material that belongs to the place it encloses (for example fences, hedges, walls, cliffs, water edges or tree lines chosen for that place). Do not repeat one boundary doodad set across unlike locations so densely that those places lose their identity. A ruin setting may use ruined arches or broken walls when the Design Note says why they belong there.
+- **Why:** Ruined-arch wall doodads were used as the zone-boundary set across a modern suburb, a zoo and a coast, so separate areas read as one ruin landscape instead of their intended places.
+- **Verify:** Manual review of the top-down preview and minimap: each sub-area boundary should still read as part of that place, and one repeated boundary doodad should not dominate unlike locations.
+- **Enforcement:** manual

@@ -223,3 +223,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Unknown order strings evaluate to `OrderId == 0`, so `IssueOrder` returns `false` and scripts, AI and unit tests cannot cast the ability; orders chosen by ability slot instead of target type mismatch `Ncl2`.
 - **Verify:** Checks: `check_channel_orders`. Validates `ANcl` `Ncl6` against stock `*abilityfunc.txt` order strings and warns on verified target-mode conflicts with `Ncl2`.
 - **Enforcement:** automated
+
+### WC3-AREA-ABILITY-READABLE: Area abilities show their real radius and affected units
+
+- **Rule:** Every area ability shows its real radius on the ground (a ground circle, ring, splat or equivalent area effect sized to the actual radius) and marks every affected unit with an impact effect, a floating combat number, or both. The targeting area field (aare or the matching area data) must match the radius the script actually uses. A few decorative impact effects that do not trace the radius, or one flat targeting area reused for abilities with different radii, do not count. Deliberate hidden areas stay allowed when the Design Note justifies them.
+- **Why:** A playtest named damage effects, but players could not see the area or which enemies were hit: impact effects sat in a cross, the damage area marked no targets, and the targeting area was a flat value for every radius. Without the radius and the affected units, players cannot dodge, aim or learn an area ability.
+- **Verify:** Self-review lists each area ability with its ground radius marker, how affected units are marked, and the targeting area beside the scripted radius; confirm in game that the drawn area matches the hit area (cannot be proven statically).
+- **Enforcement:** manual
