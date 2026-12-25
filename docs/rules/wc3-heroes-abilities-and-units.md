@@ -230,3 +230,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A playtest named damage effects, but players could not see the area or which enemies were hit: impact effects sat in a cross, the damage area marked no targets, and the targeting area was a flat value for every radius. Without the radius and the affected units, players cannot dodge, aim or learn an area ability.
 - **Verify:** Self-review lists each area ability with its ground radius marker, how affected units are marked, and the targeting area beside the scripted radius; confirm in game that the drawn area matches the hit area (cannot be proven statically).
 - **Enforcement:** manual
+
+### WC3-HERO-SKILL-POINT-PROGRESSION: Every hero skill point can be spent at the level that grants it
+
+- **Rule:** Check hero skill progression level by level, from level 1 up to the hero level cap. At every hero level where the hero holds a skill point, at least one of its abilities must be learnable or upgradeable at that level. There must be no level where the hero holds a point but can learn nothing, for example because level requirements, level skips or abilities pre-learned by script block every choice, or because the starting points already cover everything available at the next level. Adjust the required hero levels, the pre-learned abilities or the granted points so each point has a real choice when it arrives.
+- **Why:** A hero progression gave three learnable abilities at level 1, then a skill point at level 2 that could not upgrade any ability because level requirements blocked all choices; the point was dead.
+- **Verify:** Checks: `check_hero_skill_points`. Searches every order in which the player could spend points and warns (`hero_skill_point_dead`) for a level that is dead in every order. Heuristic: assumes one point per hero level starting at level 1; script-driven skill point changes and heroes starting above level 1 are not modelled. Exemption: `SKILL_POINT_OK <heroId> :: <reason>`.
+- **Enforcement:** partial
+
+### WC3-SUMMON-MATCHES-TOOLTIP: A summon spawns exactly the unit its tooltip names
+
+- **Rule:** Every summon ability spawns exactly the unit type named and described in its tooltip, whether the summon comes from ability data or from a trigger. If the design intentionally summons something else (for example a random or transforming summon), the tooltip itself must say so.
+- **Why:** In a playtest, casting a hero summon whose tooltip described a wolf produced a lane-creep unit instead; players plan around the promised unit's role, stats and duration, and a check that only verifies the ability exists cannot catch the mismatch.
+- **Verify:** Checks: `check_summon_tooltip_unit`. Compares creature words in the tooltip with the names of the unit types the ability data or the spell trigger creates, and warns (`summon_tooltip_mismatch`) on a mismatch. Heuristic: tooltips that describe a summon without naming it, random summons and indirect script chains are not judged; confirm summons in game. Exemption: `SUMMON_TOOLTIP_OK <abilId> :: <reason>`.
+- **Enforcement:** partial
