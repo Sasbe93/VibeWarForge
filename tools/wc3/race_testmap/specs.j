@@ -569,6 +569,8 @@ function RT_BufDuring takes integer i returns nothing
     if gRTDispT == 0.0 and gRTAge >= gRTBufT0 + 0.5 then
         set gRTDispT = gRTAge
         call PauseUnit(gRTCaster, true)
+        // helper research: stock Dryad Abolish Magic (Aadm) requires the Resi upgrade; without it the order is rejected
+        call SetPlayerTechResearched(gRTEP, 'Resi', 1)
         set gRTDisp = CreateUnit(gRTEP, 'edry', GetUnitX(gRTBufU) - 250.0, GetUnitY(gRTBufU), 0.0)
         call GroupAddUnit(gRTAll, gRTDisp)
         call RT_Quiet(gRTDisp, true)
