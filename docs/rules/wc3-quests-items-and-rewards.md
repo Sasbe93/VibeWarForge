@@ -93,9 +93,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-SHOP-LISTS: Campaign shops have custom sell lists
 
-- **Rule:** Shops sell mostly consumables plus some once-only campaign items, never the default melee stock, and never the same item twice.
-- **Why:** A campaign shop sold the melee stock with duplicates.
-- **Verify:** Checks: `check_shops`. Shop check.
+- **Rule:** Shops sell mostly consumables plus some once-only campaign items, never the default melee stock, and never the same item twice. Neutral shops (Goblin Merchant, Marketplace, Goblin Laboratory) sell through `usei` (Items Sold); race shops sell through `umki` (Items Made). A neutral shop that lists its items only in `umki` shows no custom items. Shops keep their stock shop abilities (neutral shops: `Aneu`/`Avul`/`Apit`); do not clear `uabi`. Each shop item's effect matches its tooltip: do not give several different items the same ability.
+- **Why:** A campaign shop sold the melee stock with duplicates. A later playtest found shops with no buyable items because a neutral shop listed items in `umki` and its shop abilities were deleted with an empty `uabi`, and six items shared one ability while their tooltips described different effects.
+- **Verify:** Checks: `check_shops`. Shop check: sell field matches the shop base type, `uabi` is not emptied and does not drop the stock shop abilities, and shop items that share one ability do not carry different tooltips. Selftest: `python3 tools/wc3/check_shops.py --selftest`.
 - **Enforcement:** automated
 
 ### WC3-HIDDEN-ITEMS: Destructibles sometimes hide items

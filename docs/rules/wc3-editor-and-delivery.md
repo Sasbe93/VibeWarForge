@@ -153,3 +153,11 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A delivered multiplayer map ran in game, but opening it in the editor produced many missing doodad strings, unknown database fields and a tileset environment map failure, because it carried newer-generation data than the editor understood.
 - **Verify:** `w3i` version and object-data files match the declared target; user report of editor errors is handled as a delivery defect.
 - **Enforcement:** manual
+
+### WC3-END-DIALOGS-HUMAN-PLAYERS: End dialogs only for human players who are playing
+
+- **Rule:** At the end of a multiplayer match, call the victory or defeat dialog (`CustomVictoryBJ`, `CustomDefeatBJ`) only for human players who are actually playing. A loop over slots, or a `ForForce` enumeration, must skip computer slots and slots that are not playing: require `GetPlayerController(...) == MAP_CONTROL_USER` and `GetPlayerSlotState(...) == PLAYER_SLOT_STATE_PLAYING` before the dialog call.
+- **Why:** A multiplayer end sequence looped over every team slot and called the victory or defeat dialog regardless of controller or slot state. The stats screen then threw the local player out.
+- **Verify:** Checks: `check_end_dialogs`. Flags `CustomVictoryBJ`/`CustomDefeatBJ` in a slot loop or `ForForce` callback that lacks both guards. Selftest: `python3 tools/wc3/check_end_dialogs.py --selftest`.
+- **Enforcement:** automated
+

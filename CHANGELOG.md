@@ -9,6 +9,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 - Stage-drive check (`tools/wc3/check_quest_stage_drive.py`): quest keywords now include waves and phases; a required wave-chain (timed wave defense) or phase-chain quest without a `.ttdrive.j` stage drive is FAIL instead of an unnoticed WATCH, optional quests stay WATCH. `docs/mission-trigger-test.md` describes wave/phase drives and phase preconditions on proximity guards (issues #44, #49).
 
 ### Added
+- Rule `WC3-SHOP-LISTS`: neutral shops sell through `usei` and keep their stock shop abilities; `check_shops` fails a neutral shop whose custom list is only in `umki`, an emptied or stripped shop `uabi`, and shop items that share one ability while their tooltips differ (issue #36). Rule `WC3-END-DIALOGS-HUMAN-PLAYERS` and `check_end_dialogs`: victory/defeat dialogs only for human players who are playing (issue #37).
 - Rule `GEN-PREVIEW-SHOWN-ON-REQUEST` (`docs/rules/general.md`): on the first map delivery of a project, ask once whether to show the minimap preview in chat and remember the answer; the preview stays packed in the delivery ZIP (issue #47). Rule `WC3-MOBA-MATCH-INFORMATION` (`docs/rules/wc3-quests-items-and-rewards.md`): in MOBA and arena maps with heroes, hero kills are announced to all players with killer and victim named, bot item purchases and pickups are announced to human players, and bots pick up nearby dropped items (issue #38).
 
 ### Changed
