@@ -9,6 +9,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ### Added
 - Rule `WC3-GOLD-AWARD-FEEDBACK` (`docs/rules/wc3-quests-items-and-rewards.md`): every gold award gives immediate player-visible feedback with amount and source; the standard engine bounty text counts. Manual rule (issue #33).
+- Tech tree layout skill with QA checklist: new `skills/wc3-tech-tree-layout/SKILL.md` (tiers by real requirement depth, half tiers, row discipline, research and upgrade placement, badges, visible requirements, OR alternatives, edge bundling, larva-style production, self-review checklist); listed in `skills/README.md`.
 
 ### Fixed
 - Race test harness log (`tools/wc3/race_testmap/testlib.j`, `driver.j`): `DIAG` and `STAGE` detail lines are buffered per lane and written only before a non-OK `RESULT`; passing tests log only their concise `RESULT` line, and the `RT_Diag` detail of failures is kept. Chained sub-results keep the buffer until the whole chain is finished. Note in `docs/race-test-harness.md`, selftest case in `tools/wc3/selftest_audit_fixes.py` (issue #42).
