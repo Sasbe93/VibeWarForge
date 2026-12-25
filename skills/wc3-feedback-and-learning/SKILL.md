@@ -14,3 +14,4 @@ Files: `AGENTS.md` ("Feedback"), `docs/lessons.md`, `docs/decision-logic.md` (se
 3. Check the whole class: which other maps, units or triggers share the property?
 4. Re-check the good examples against the new rule or check (`python3 tools/selftest_examples.py`). A good example that now fails moves to the bad examples with the reason and is replaced by a better one.
 5. Rerun `python3 tools/selftest_agent_setup.py`, the selftests and `python3 tools/check_rule_traceability.py`; commit in English.
+6. When filing a forge issue (forge-lesson or quality-feedback) about a problem from unit or mission tests: If you already solved the problem, state the root cause and the exact solution in the issue. Mark it with `--solved yes` in `tools/feedback/report.py add` (or `tools/feedback/submit.py --solved yes`); the tools refuse a solved report whose root cause or fix is empty.
