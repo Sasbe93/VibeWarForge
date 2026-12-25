@@ -601,7 +601,7 @@ def check_data(note='', basename='', w3i_bytes=b'', w3e_bytes=b'', wpm_bytes=b''
             I.append(f'lane[{label}]: walkable path {plen} cells, min perpendicular span {width} cell(s)')
             if width is not None and width < 2:
                 emit('WARN', 'choke_narrow',
-                     f'lane "{label}" narrows to {width} walkable cell (128 wu); >=2 cells advised for mixed/boss traffic')
+                     f'lane "{label}" narrows to {width} walkable cell (128 wu); >=2 cells advised for mixed/boss traffic; check whether solid scene or landmark props beside the route narrow it')
             if wants_lane_min and plen < 18:
                 emit('WARN', 'spawn_exit_short',
                      f'lane "{label}" is only {plen} cells long (~{plen / 2.0:.0f} s unmazed walk); <18 cells heuristic')

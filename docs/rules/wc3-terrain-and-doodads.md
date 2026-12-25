@@ -16,8 +16,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-VISIBLE-CLIFFS-AND-RAMPS: Cliffs render, ramps are real
 
-- **Rule:** Cliffs are visibly rendered; no invisible height steps units can walk over. Units cross levels only at proper ramps. A ramp uses three vertex rows (two lower plus one upper); two-row ramps are invisible or invalid.
-- **Why:** Units walked over invisible height steps; two-row ramps did not render.
+- **Rule:** Cliffs are visibly rendered; no invisible height steps units can walk over. Units cross levels only at proper ramps. A ramp uses three vertex rows (two lower plus one upper); two-row ramps are invisible or invalid. Height levels (terraces, plateaus, shrine platforms) get only the ramps that traffic actually needs, and their outlines stay organic: each ramp flattens a straight lip, so ramps on every side of a terrace turn it into straight cliff edges and rectangular ramp-tile patches.
+- **Why:** Units walked over invisible height steps; two-row ramps did not render. Terraces with ramps on all four sides produced straight cliff edges (up to 10 cells) and rectangular ramp tile patches (issue #26).
 - **Verify:** Checks: `check_map_design_wc3`. Map-design ramp checks.
 - **Enforcement:** automated
 
@@ -51,8 +51,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-ORGANIC-WATER: Organic shorelines and bridges that land properly
 
-- **Rule:** No rectangular or stair-stepped water; shorelines are curved with natural depth transitions. Bridges span bank to bank at the right angle, with a flat dry landing at exactly bridge-end height at both ends.
-- **Why:** Right-angled shorelines; a bridge ended in a slope and a step.
+- **Rule:** No rectangular or stair-stepped water; shorelines are curved with natural depth transitions. Bridges span bank to bank at the right angle, with a flat dry landing at exactly bridge-end height at both ends. A river or stream that runs mainly in one direction (for example horizontally across the map) still gets a wobbly course and noise-broken banks; its overall direction never justifies axis-aligned straight shore segments.
+- **Why:** Right-angled shorelines; a bridge ended in a slope and a step. A low-wobble horizontal river produced straight shores of 6-7 tiles (issue #26).
 - **Verify:** Checks: `check_water_shape`, `check_bridge_axis`. Water shape and bridge checks.
 - **Enforcement:** automated
 

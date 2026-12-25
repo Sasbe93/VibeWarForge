@@ -313,7 +313,7 @@ Scope matches `check_mp_quest_log.py`: applies when `GAME_FORM:` indicates a fun
   - `map_size_range` — playable cell dimensions outside the broad derived range for the declared/inferred fun-map type.
   - `versus_start_asymmetry` — player start distances to the playable map centre differ by >15% in versus/competitive types.
   - `versus_region_asymmetry` — paired lane/team spawn-to-exit lengths differ by >20% in versus types.
-  - `choke_narrow` — narrowest walkable choke along a measured spawn→exit route is < 2 cells (256 wu).
+  - `choke_narrow` — narrowest walkable choke along a measured spawn→exit route is < 2 cells (256 wu). Decoration can cause this: keep landmark scenes at lane crossings beside the lane, not on its centre line.
   - `spawn_exit_short` — measured spawn→exit ground path is < 18 cells for TD/lane types.
   - `camera_bounds_ratio` — playable area is < 35% (excessive dead margin) or > 99% (no camera border) of the full map grid.
   - `visibility_mismatch` — `war3map.j` fog/black-mask setting differs from the typical expectation for the type.

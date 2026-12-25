@@ -32,8 +32,8 @@ Each rule has a stable ID, the rule, **why** it exists, how to **verify** it, an
 
 ### WC3-FUNMAP-LANE-AND-BUILD-SPACE: Readable lane widths, path length and build clearance
 
-- **Rule:** Fun-map lanes and corridors stay wide enough for intended unit sizes (≥2 cells / 256 wu advised for mixed/boss ground traffic), TD/lane spawn-to-exit paths allow meaningful reaction/damage time, and build/maze zones remain clearly separated from spawn/exit clearings and non-combat shops.
-- **Why:** Overly narrow bottlenecks jam wave traffic and short unmazed tracks eliminate tactical build/intercept time.
+- **Rule:** Fun-map lanes and corridors stay wide enough for intended unit sizes (≥2 cells / 256 wu advised for mixed/boss ground traffic), TD/lane spawn-to-exit paths allow meaningful reaction/damage time, and build/maze zones remain clearly separated from spawn/exit clearings and non-combat shops. Landmark and decoration scenes at lane crossings (river fords, bridges, mid-lane set pieces) sit beside the lane, on its banks or edges, not centred on the lane's centre line, so solid scene props never narrow the walkable lane or choke creep and unit traffic.
+- **Why:** Overly narrow bottlenecks jam wave traffic and short unmazed tracks eliminate tactical build/intercept time. A dense landmark scene centred on a lane's river ford flanked the creep path with solid props and narrowed the lane to one walkable cell until the scene moved to the outer banks (issue #25).
 - **Verify:** Checks: `check_funmap_layout`. Warns on `choke_narrow` (<2 walkable cells on measured route) and `spawn_exit_short` (<18 cells for TD/lane types); build-pad clarity and shop spacing remain manual.
 - **Enforcement:** partial
 
