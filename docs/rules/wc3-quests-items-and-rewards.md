@@ -160,3 +160,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** In a playtest of a hero map, players could not tell who killed whom because a hero death announced only a generic notice, bot purchase messages went only to the bot slot, and bots never picked up dropped items, so bots never visibly gained items (issue #38).
 - **Verify:** Self-review lists the hero-death announcement and checks that it names killer and victim, and lists how bot item purchases and pickups reach human players; confirm in a playtest (cannot be proven statically).
 - **Enforcement:** manual
+
+### WC3-GOLD-AWARD-FEEDBACK: Gold awards show amount and source
+
+- **Rule:** Every gold award gives immediate player-visible feedback with the amount gained and its source (floating text, a message, or an equivalent display), so income from kills, objectives, periodic ticks and bonuses is attributable at the moment it happens. The standard engine bounty text, which already shows amount and source, satisfies this for the kills it covers. Custom gold changes that the engine does not announce need their own feedback. How the feedback is shown is a design choice.
+- **Why:** In a playtest the gold total changed, but no floating text or message showed how much gold was gained or which action or source awarded it, so players could not tell whether kills, objectives or periodic income had paid out (issue #33).
+- **Verify:** Manual: list each gold award in the self-review with the feedback that shows its amount and source, and confirm it in a playtest (scripted awards and their text cannot be matched reliably by a static check).
+- **Enforcement:** manual

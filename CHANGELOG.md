@@ -4,6 +4,12 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Changed
+- Rule `WC3-DUMMY-CASTERS-INVISIBLE` (`docs/rules/wc3-heroes-abilities-and-units.md`, note in `docs/wc3-world-editor-technical.md`) strengthened instead of adding a duplicate: buff-only dummy casters have no collision, no visible model or shadow (Locust alone does not hide a stock model, so a blank model is needed), do not cast repeatedly, show no visible cast, projectile or impact effect (a missile-based ability shows its missile), and are removed after the buff is applied; intentionally visible totems, wards and summons are excluded. Manual rule (issue #32).
+
+### Added
+- Rule `WC3-GOLD-AWARD-FEEDBACK` (`docs/rules/wc3-quests-items-and-rewards.md`): every gold award gives immediate player-visible feedback with amount and source; the standard engine bounty text counts. Manual rule (issue #33).
+
 ### Fixed
 - Race test harness metrics (`tools/wc3/race_testmap/plan.py`): detection descriptions (reveals/detects/sees invisible units, True Sight) now use the `INVSEEN` metric instead of `AHIDE`, which measures the caster or own units hiding; self and ally invisibility keeps `AHIDE`. `docs/race-test-harness.md` adds guidance for passive building abilities: detection metric, building auras need a non-hero aura base and `structure` in the targets when buildings should receive them, and aura buffs use `"dispel": false` with a reason because the source re-applies them (issue #43). Selftest case in `tools/wc3/selftest_audit_fixes.py`.
 - Race test harness buff dispel test (`tools/wc3/race_testmap/specs.j`): the helper Dryad now gets the `Resi` research before it casts Abolish Magic, which stock data requires (`Aadm` `Requires=Resi`), so the dispel order is no longer rejected as a setup failure. Harness helper units must satisfy the stock research requirements of the abilities they use (issue #45).

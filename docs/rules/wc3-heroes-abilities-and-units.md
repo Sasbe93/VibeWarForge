@@ -147,10 +147,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_showcase`, `ability_mission_use`. Showcase and ability use checks.
 - **Enforcement:** automated
 
-### WC3-DUMMY-CASTERS-INVISIBLE: Dummy casters are invisible and untargetable
+### WC3-DUMMY-CASTERS-INVISIBLE: Dummy casters are invisible, non-colliding and effect-clean
 
-- **Rule:** Use dummy casters only when needed; they are invisible, unselectable (Locust), have low sight, no attack.
-- **Why:** A visible dummy unit stood in a scene.
+- **Rule:** Use dummy casters only when needed; they are invisible, unselectable (Locust), have low sight, no attack. A dummy caster used only to apply a buff, debuff, aura or periodic effect also has no collision, no visible model and no shadow: the Locust ability makes a unit unselectable but does not hide it, and a stock Locust unit still shows its model, so the dummy needs a blank model (and no shadow). It does not cast repeatedly, and it shows no visible cast, projectile or impact effect that reads as a real spell; a missile-based ability shows its missile even when the caster is hidden, so a buff-only dummy uses an ability without a visible missile or impact art, or applies the buff without one. The dummy is removed after the buff is applied. Intentionally visible totems, wards and summons are not dummy casters.
+- **Why:** A visible dummy unit stood in a scene. In a later playtest, a dummy meant only to apply a buff could be seen and repeatedly showed an Incinerate-like effect, so it looked like an unexplained extra spell and unit (issue #32).
 - **Verify:** Manual.
 - **Enforcement:** manual
 
