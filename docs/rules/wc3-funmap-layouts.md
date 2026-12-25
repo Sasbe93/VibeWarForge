@@ -46,7 +46,7 @@ Each rule has a stable ID, the rule, **why** it exists, how to **verify** it, an
 
 ### WC3-FUNMAP-CAMERA-AND-VISIBILITY: Camera bounds and visibility match the fun-map type
 
-- **Rule:** Camera margins leave playable bounds cleanly framed without huge unusable voids, and fog/black-mask settings fit the fun-map type (open visibility typical for TD/board/compact arenas; fog of war typical for MOBA/survival/ORPG). Deviations are deliberate and noted in the Design Note.
-- **Why:** Dead outer margins waste map space and unintended fog or full-reveal settings undermine gameplay readability or tension.
-- **Verify:** Checks: `check_funmap_layout`. Warns on `camera_bounds_ratio` (playable <35% or >99% of full map) and `visibility_mismatch` (info/warn when fog flags differ from typical default).
+- **Rule:** Camera margins leave playable bounds cleanly framed without huge unusable voids, and fog/black-mask settings fit the fun-map type (open visibility typical for TD/board/compact arenas; fog of war typical for MOBA/survival/ORPG). Deviations are deliberate and noted in the Design Note. Fog of war is not the black mask: multiplayer custom maps that are not exploration designs start explored like melee and MOBA maps, with the black mask off and fog of war on, the camera at the player's own base, and shared team vision. An ORPG or other exploration design may keep the black mask when the Design Note says so.
+- **Why:** Dead outer margins waste map space and unintended fog or full-reveal settings undermine gameplay readability or tension. A multiplayer map that started campaign-dark, with the black mask on, no explored terrain and the camera not at the own base, hid lanes and bases from the first second.
+- **Verify:** Checks: `check_funmap_layout`. Warns on `camera_bounds_ratio` (playable <35% or >99% of full map), `visibility_mismatch` (info/warn when fog flags differ from typical default) and `mp_black_mask_start` (`FogMaskEnable(true)` with no explored start areas, except ORPG exploration). Camera at the own base and shared team vision stay manual.
 - **Enforcement:** partial

@@ -174,3 +174,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Ruined-arch wall doodads were used as the zone-boundary set across a modern suburb, a zoo and a coast, so separate areas read as one ruin landscape instead of their intended places.
 - **Verify:** Manual review of the top-down preview and minimap: each sub-area boundary should still read as part of that place, and one repeated boundary doodad should not dominate unlike locations.
 - **Enforcement:** manual
+
+### WC3-TERRAIN-READS-AS-PLACE: Terrain and dressing read as the intended place
+
+- **Rule:** Terrain, water, vegetation and structures must make the intended place readable from above, including on the minimap. Put water only where the story or the place needs it, not as scattered pools and streams across unrelated areas. A settlement or real-world setting shows the features that identify it: for example street terrain and building doodads or building units for a suburb, and fenced enclosures for a zoo, with tree cover and boundary walls kept from overwhelming those features. These are examples of place-identifying features, not a fixed dressing list. Keep boundary materials consistent with WC3-SUBAREA-BOUNDARIES-THEMATIC so unlike sub-areas do not collapse into one generic forest, ruin or island look.
+- **Why:** A suburb, zoo and coast map read as a forested island: scattered pools and streams everywhere, dense tree groves, no street, no row of houses, no fenced enclosures, and a hotel without a building. Ruined arches and forest dominated, so the places were unrecognizable from above.
+- **Verify:** Manual review of the top-down preview and minimap: a player should be able to name each intended place from terrain, water, vegetation and structures, without relying on labels.
+- **Enforcement:** manual

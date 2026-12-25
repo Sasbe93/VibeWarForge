@@ -317,6 +317,7 @@ Scope matches `check_mp_quest_log.py`: applies when `GAME_FORM:` indicates a fun
   - `spawn_exit_short` — measured spawn→exit ground path is < 18 cells for TD/lane types.
   - `camera_bounds_ratio` — playable area is < 35% (excessive dead margin) or > 99% (no camera border) of the full map grid.
   - `visibility_mismatch` — `war3map.j` fog/black-mask setting differs from the typical expectation for the type.
+  - `mp_black_mask_start` — `FogMaskEnable(true)` leaves the black mask on and the script does not reveal explored start areas. Multiplayer custom maps start explored (black mask off, fog of war on) unless the type is ORPG exploration or the Design Note waives it with `FUNMAP_LAYOUT_OK mp_black_mask_start :: <reason>`.
 
 ## Sources
 

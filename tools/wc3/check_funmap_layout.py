@@ -23,6 +23,7 @@ Heuristic WARNs (exit 0 unless a FAIL also occurs):
   spawn_exit_short         measured spawn->exit path is < 18 cells for TD / auto-lane / hero-defense types
   camera_bounds_ratio      playable area is < 35% (excessive dead margin) or > 99% (no border) of the full map grid
   visibility_mismatch      war3map.j fog/black-mask calls differ from the typical default for the primary type
+  mp_black_mask_start      multiplayer custom map leaves FogMaskEnable(true) with no explored start areas
 
 Usage: check_funmap_layout.py MAP.w3x [--doc NOTE.md] [...]   |   check_funmap_layout.py --selftest"""
 import collections
@@ -273,14 +274,52 @@ def parse_starts(jass_text):
     return out
 
 
+def _last_enable_state(t, name):
+    """Last explicit on/off for FogEnable or FogMaskEnable. True=on, False=off, None=never set."""
+    state = None
+    pat = re.compile(
+        r'\b' + name + r'(On|Off)?\s*\(\s*(true|false)?\s*\)',
+        re.I,
+    )
+    for m in pat.finditer(t or ''):
+        suffix = (m.group(1) or '').lower()
+        arg = (m.group(2) or '').lower()
+        if suffix == 'on' or arg == 'true':
+            state = True
+        elif suffix == 'off' or arg == 'false':
+            state = False
+    return state
+
+
+def has_explored_start(jass_text):
+    """True if the script reveals terrain as explored (fogged) or visible, so a black mask does not hide the layout."""
+    t = jass_text or ''
+    return bool(re.search(
+        r'\b(?:SetFogStateRect|SetFogStateRadius|SetFogStateRadiusLoc|'
+        r'CreateFogModifierRect|CreateFogModifierRadius|CreateFogModifierRadiusLoc)\b'
+        r'[\s\S]{0,240}?\bFOG_OF_WAR_(?:FOGGED|VISIBLE)\b',
+        t, re.I,
+    ))
+
+
 def parse_fog_flags(jass_text):
-    """Detect explicit FogEnable/FogMaskEnable calls -> 'open', 'fog', or 'default'."""
+    """Detect explicit fog/black-mask calls -> 'open', 'fog', 'mask', or 'default'.
+
+    'mask' is the black mask left on with no explored start areas. It is not the same as
+    fog of war: FogEnable(true) plus FogMaskEnable(true) used to be reported as 'fog'.
+    'fog' means fog of war is on and the black mask is off or the start is explored.
+    """
     t = jass_text or ''
     fog_off = bool(re.search(r'\bFogEnable\s*\(\s*false\s*\)|\bFogEnableOff\s*\(', t, re.I))
     mask_off = bool(re.search(r'\bFogMaskEnable\s*\(\s*false\s*\)|\bFogMaskEnableOff\s*\(', t, re.I))
+    mask_on = _last_enable_state(t, 'FogMaskEnable') is True
+    if mask_on and not has_explored_start(t):
+        return 'mask'
     if fog_off and mask_off:
         return 'open'
     if re.search(r'\bFogEnable\s*\(\s*true\s*\)|\bFogEnableOn\s*\(', t, re.I):
+        return 'fog'
+    if mask_on and has_explored_start(t):
         return 'fog'
     return 'default'
 
@@ -505,13 +544,23 @@ def check_data(note='', basename='', w3i_bytes=b'', w3e_bytes=b'', wpm_bytes=b''
                      f'start locations vary by {spread * 100:.1f}% in distance from map centre ({[int(d) for d in dists]} wu, >15% heuristic)')
 
     fog = parse_fog_flags(jass_text)
+    primary = types[0] if types else ''
+    # ORPG exploration commonly keeps the black mask on; other multiplayer custom maps start explored.
+    exploration_mask = fog == 'mask' and primary == 'orpg'
     if types:
         want = TYPE_SPECS[types[0]]['fog']
-        if want != 'either' and fog != 'default' and fog != want:
+        if exploration_mask:
+            I.append(f'visibility: mask (black mask is typical for orpg exploration)')
+        elif want != 'either' and fog != 'default' and fog != want:
             emit('WARN', 'visibility_mismatch',
                  f'war3map.j sets visibility={fog}, whereas {types[0]} typically uses {want} (document intentional deviation)')
         else:
             I.append(f'visibility: {fog} (typical for {types[0]}: {want})')
+    if fog == 'mask' and not exploration_mask:
+        emit('WARN', 'mp_black_mask_start',
+             'war3map.j leaves the black mask on (FogMaskEnable(true)) without explored start areas; '
+             'multiplayer custom maps start explored like melee/MOBA (black mask off, fog of war on), '
+             'unless exploration is the design (waive with FUNMAP_LAYOUT_OK mp_black_mask_start :: reason)')
 
     if wpm:
         pw, ph, grid_bytes = wpm
@@ -698,7 +747,33 @@ def _selftest():
     f, w, _ = check_data('GAME_FORM: coop :: mix\nFUNMAP_TYPE: hero_defense, orpg', 'Mixed.w3x', w3i_huge, w3e, b'', b'', '')
     assert not f and not any('map_size_range' in x for x in w), f'expected mixed range pass: F={f} W={w}'
 
-    print('RESULT check_funmap_layout selftest: PASS (11 cases)')
+    # 12. Black mask is not fog: MOBA with FogMaskEnable(true) and no explored start warns
+    j_mask = 'call FogEnable(true)\ncall FogMaskEnable(true)\n'
+    assert parse_fog_flags(j_mask) == 'mask', parse_fog_flags(j_mask)
+    f, w, _ = check_data('GAME_FORM: competitive :: 5v5 MOBA\nFUNMAP_TYPE: moba', 'DarkMoba.w3x', w3i, w3e, wpm_open, b'', j_mask)
+    assert not f and any('mp_black_mask_start' in x for x in w), f'expected mp_black_mask_start: F={f} W={w}'
+
+    # 13. MOBA with fog of war on and black mask off is an explored start
+    j_moba = 'call FogEnable(true)\ncall FogMaskEnable(false)\n'
+    assert parse_fog_flags(j_moba) == 'fog', parse_fog_flags(j_moba)
+    f, w, _ = check_data('GAME_FORM: competitive :: 5v5 MOBA\nFUNMAP_TYPE: moba', 'FogMoba.w3x', w3i, w3e, wpm_open, b'', j_moba)
+    assert not f and not any('mp_black_mask_start' in x for x in w), f'expected explored moba start: F={f} W={w}'
+
+    # 14. Black mask on, but start areas revealed as explored, is not a dark start
+    j_revealed = j_mask + 'call SetFogStateRect(Player(0), FOG_OF_WAR_FOGGED, GetPlayableMapRect(), true)\n'
+    assert parse_fog_flags(j_revealed) == 'fog', parse_fog_flags(j_revealed)
+    f, w, _ = check_data('GAME_FORM: competitive :: 5v5 MOBA\nFUNMAP_TYPE: moba', 'RevealedMoba.w3x', w3i, w3e, wpm_open, b'', j_revealed)
+    assert not any('mp_black_mask_start' in x for x in w), f'expected explored reveal to clear mask start: W={w}'
+
+    # 15. ORPG exploration may keep the black mask; waiver also clears the warning
+    f, w, i = check_data('GAME_FORM: coop :: ORPG\nFUNMAP_TYPE: orpg', 'ExploreORPG.w3x', w3i, w3e, b'', b'', j_mask)
+    assert not any('mp_black_mask_start' in x for x in w), f'orpg black mask should not warn: W={w} I={i}'
+    f, w, i = check_data(
+        'GAME_FORM: competitive :: 5v5 MOBA\nFUNMAP_TYPE: moba\nFUNMAP_LAYOUT_OK mp_black_mask_start :: deliberate unexplored ambush opening for this mode',
+        'DarkMoba.w3x', w3i, w3e, wpm_open, b'', j_mask)
+    assert not any('mp_black_mask_start' in x for x in w), f'expected waiver: W={w} I={i}'
+
+    print('RESULT check_funmap_layout selftest: PASS (15 cases)')
     return 0
 
 
