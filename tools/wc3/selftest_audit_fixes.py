@@ -454,6 +454,34 @@ endfunction
     need(not f_g and n_g == 1 and not w_g, f"quest_stage_drive good_j unexpected: {(f_g, w_g, n_g)}")
 
 
+    # wave/phase chains (issues #44, #49): required wave or phase quest without a stage drive is FAIL
+    drive_j2 = "function TestStageDrive takes nothing returns nothing\nendfunction\nfunction TestStageRead takes nothing returns nothing\nendfunction\n"
+    wave_j = """
+function Setup takes nothing returns nothing
+    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Hold the Line", "Survive the waves until the last wave is defeated.")
+endfunction
+"""
+    f, w, n = CQSD.check_jass(wave_j)
+    need(any("quest_missing_stage_drive" in x for x in f), f"wave chain without drive must FAIL: {(f, w, n)}")
+    f, w, n = CQSD.check_jass(wave_j, drive_text=drive_j2)
+    need(not f and not any("quest_missing_stage_drive" in x for x in w), f"wave chain with drive unexpected: {(f, w, n)}")
+    phase_j = """
+function Setup takes nothing returns nothing
+    set q = CreateQuest()
+    call QuestSetTitle(q, "The Long Road")
+    call QuestSetDescription(q, "Finish every phase of the journey.")
+endfunction
+"""
+    f, w, n = CQSD.check_jass(phase_j)
+    need(any("quest_missing_stage_drive" in x for x in f), f"phase chain without drive must FAIL: {(f, w, n)}")
+    opt_j = wave_j.replace("bj_QUESTTYPE_REQ_DISCOVERED", "bj_QUESTTYPE_OPT_DISCOVERED")
+    f, w, n = CQSD.check_jass(opt_j)
+    need(not f and any("quest_missing_stage_drive" in x for x in w), f"optional wave quest must stay WATCH: {(f, w, n)}")
+    ex_j = wave_j + "// STAGE_DRIVE_OK Hold the Line :: waves are driven by the test timer\n"
+    f, w, n = CQSD.check_jass(ex_j)
+    need(not f, f"STAGE_DRIVE_OK exemption must still apply: {(f, w, n)}")
+
+
 def test_phase_groups() -> None:
     bad_j = """
 function SpawnRaidWave takes nothing returns nothing

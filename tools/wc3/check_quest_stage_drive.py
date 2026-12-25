@@ -2,6 +2,8 @@
 """check_quest_stage_drive: multi-step/capture/hold quests need a .ttdrive.j stage drive or honest WATCH.
 
 Checks every quest created with CreateQuestBJ / QuestSetTitle + QuestSetDescription:
+  - FAIL quest_missing_stage_drive: a REQUIRED quest that is a wave chain (timed wave defense) or phase chain has no
+    sibling <map>.ttdrive.j stage drive (optional quests and other multi-step quests stay WATCH).
   - WATCH quest_missing_stage_drive: a multi-step, capture, hold, defend, or escort quest has no sibling
     <map>.ttdrive.j defining TestStageDrive and TestStageRead (so the automated trigger test cannot drive the chain).
   - WATCH quest_desc_missing_conditions: a multi-step/capture/hold quest description does not name clear completion
@@ -27,7 +29,7 @@ for _p in (_HERE, os.path.join(_ROOT, "tools", "lib", "wc3")):
 MULTISTEP_RE = re.compile(
     r"\b(?:capture|claim|hold|defend|secure|escort|ritual|activate|ignite|light|seal|destroy\s+all|"
     r"clear\s+all|both|all\s+\d+|\d+\s+\w+|two|three|four|five|wells?|beacons?|towers?|altars?|"
-    r"outposts?|gates?|shrines?|bases?|camps?)\b",
+    r"outposts?|gates?|shrines?|bases?|camps?|waves?|phases?)\b",
     re.I,
 )
 CONDITION_WORD_RE = re.compile(
@@ -37,11 +39,12 @@ CONDITION_WORD_RE = re.compile(
     re.I,
 )
 QUEST_CREATE_RE = re.compile(
-    r'CreateQuestBJ\s*\([^,]+,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"'
+    r'CreateQuestBJ\s*\(\s*([^,]+?)\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"'
 )
 QUEST_TITLE_RE = re.compile(r'QuestSetTitle\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
 QUEST_DESC_RE = re.compile(r'QuestSetDescription\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
 QUEST_ITEM_RE = re.compile(r'(?:CreateQuestItem|QuestCreateItemBJ)\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,')
+CHAIN_RE = re.compile(r"\b(?:waves?|phases?)\b", re.I)
 SKIP_TT_RE = re.compile(r"^function TT_\w+ takes.*?^endfunction", re.M | re.S)
 
 
@@ -66,10 +69,11 @@ def check_jass(j: str, doc: str = "", drive_text: str = "") -> tuple[list[str], 
     seen_titles: set[str] = set()
 
     for m in QUEST_CREATE_RE.finditer(jc):
-        title = _unescape_jass(m.group(1))
-        desc = _unescape_jass(m.group(2))
+        title = _unescape_jass(m.group(2))
+        desc = _unescape_jass(m.group(3))
         seen_titles.add(title)
-        quests.append({"var": title, "title": title, "desc": desc, "items": 0})
+        quests.append({"var": title, "title": title, "desc": desc, "items": 0,
+                       "required": "OPT" not in m.group(1).upper()})
 
     titles = {m.group(1): _unescape_jass(m.group(2)) for m in QUEST_TITLE_RE.finditer(jc)}
     descs = {m.group(1): _unescape_jass(m.group(2)) for m in QUEST_DESC_RE.finditer(jc)}
@@ -97,7 +101,15 @@ def check_jass(j: str, doc: str = "", drive_text: str = "") -> tuple[list[str], 
         is_multistep = n_items >= 2 or bool(MULTISTEP_RE.search(combined))
         if not is_multistep:
             continue
-        if not has_drive and not is_exempt:
+        # wave/phase chains: a required quest whose victory path is a wave or phase chain cannot be reached by the
+        # short auto test without a stage drive, so a missing drive is FAIL (delivery gate), not only WATCH.
+        chain = bool(CHAIN_RE.search(combined)) and bool(q.get("required", True))
+        if not has_drive and not is_exempt and chain:
+            fails.append(
+                f"quest_missing_stage_drive: required quest {title!r} is a wave/phase chain "
+                f"with no .ttdrive.j stage drive (TestStageDrive + TestStageRead); the auto test cannot advance it to victory"
+            )
+        elif not has_drive and not is_exempt:
             warns.append(
                 f"quest_missing_stage_drive: quest {title!r} looks multi-step/capture/hold "
                 f"(items={n_items}) with no .ttdrive.j stage drive (TestStageDrive + TestStageRead)"

@@ -231,6 +231,14 @@ hold zones (passed at once if the drive reached its last stage), gate wait, vict
 `tools/wc3/mission_testmap/examples/escort_chain.ttdrive.j` (column, defense wave, bridge scene, both ambushes, hold, burrows,
 boss release). `TT_KillMechanicUnits` may be called by the drive; a second call does nothing.
 
+**Wave and phase chains:** a timed wave defense (build timer, wave after wave up to the final-wave victory) and a campaign
+mission with sequential phases (escort, letter, boat, vigil, ...) only reach victory when something advances the chain. Ship a
+`<map>.ttdrive.j` that starts each wave or phase through the mission's real wave/phase path and reaches the victory within the
+drive step budget. `check_quest_stage_drive.py` FAILs when a required quest names waves or phases and no valid stage drive sits
+next to the map (optional quests: WATCH; exemption `STAGE_DRIVE_OK <quest> :: <reason>`). In a phase chain, a proximity guard
+that belongs to a later phase (e.g. picking up a tool or delivering an item) must also test its phase in the trigger condition,
+otherwise the generic proximity pass probes it out of order and the guard never flips.
+
 ## Ability timers covered by the unit test
 `--unit-covered PREFIX` (e.g. `FF_`): timer callbacks with that prefix belong to hero abilities the unit test casts; when they
 did not fire in the chapter test they are logged as "covered by the unit test", not WATCH.
@@ -249,7 +257,7 @@ These gaps remain open in the current forge and are reported as `WATCH` or expli
 - **Conditional victory/defeat classification:** `gen_trigger_test.py` follows `TriggerExecute` and `TimerStart`, but array-indexed targets and `else`-branch defeats can still be misclassified.
 - **Non-re-entrant singleton state:** the test harness library (`TT_*`) keeps global singleton state and is not re-entrant across nested callbacks.
 - **Rule traceability checks mention, not reachability:** `tools/check_rule_traceability.py` verifies that each rule id is referenced by a check or marked manual, not that every code path is reachable at runtime.
-- **Multi-step quest stage drives:** `tools/wc3/check_quest_stage_drive.py` emits counted `WATCH` findings when a multi-step/capture/hold quest lacks a `.ttdrive.j` stage drive or names unclear completion conditions.
+- **Multi-step quest stage drives:** `tools/wc3/check_quest_stage_drive.py` emits counted `WATCH` findings when a multi-step/capture/hold quest lacks a `.ttdrive.j` stage drive or names unclear completion conditions; a missing drive for a required wave or phase chain quest is `FAIL`.
 - **Shared phase/choice groups:** `tools/wc3/check_phase_groups.py` emits heuristic `WATCH` findings when a choice or phase function resolves via a raid group or spawn cap also used elsewhere.
 
 ## Side quest defenders (runtime step)
