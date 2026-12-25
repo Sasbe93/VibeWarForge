@@ -28,6 +28,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `funmap-layouts.md` | Optional fun-map layouts, sizes and zone ranges per type (sourced + derived) |
 | `wc3-storytelling-cinematics.md` | Cinematics, dialogue, quests, skip, pacing |
 | `wc3-world-editor-technical.md` | File formats, JASS, object data, icons, tooltips, test maps |
+| `wc3-custom-model-size-budget.md` | Map size limits by version, download behaviour, size budget before adding custom models (`WC3-MODEL-SIZE-BUDGET`) |
 | `wc3-checker-conventions.md` | Files next to the map, script conventions, design-note fields, exemption markers |
 | `wc3-stock-data.md` | Stock data the checks need |
 | `wc3-mission-rules.md` | Mission rule index |

@@ -15,6 +15,7 @@ Guides: `docs/wc3-world-editor-technical.md`, `docs/wc3-checker-conventions.md`,
 - Icons and tooltips: no green (missing) icons, disabled and autocast variants exist, hotkeys are not duplicated in tooltips, strings follow stock style.
 - Fragile engine features (custom movies, Reforged-only APIs): check current bug reports first and ship a fallback.
 - Test maps: the player only watches, units stay vulnerable and targetable, and the setup must not change what is measured.
+- Custom models: before importing custom models, tell the user the map size limit of the target version, the estimated size per model and how many fit; track the map size with `tools/wc3/check_size_budget.py` (`WC3-MODEL-SIZE-BUDGET`, `docs/wc3-custom-model-size-budget.md`).
 - If a required tool or data set is missing, stop and say what to install (`DEPENDENCIES.md`, `external/README.md`).
 
 ## Tools

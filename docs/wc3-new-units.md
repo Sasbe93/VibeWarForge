@@ -60,7 +60,7 @@ A "new model" is a model that did not exist in the game before. Retinted, rescal
 - `merge_imp(files, imp)` adds the files and rewrites `war3map.imp` while keeping existing entries (e.g. icons); then set the unit field `umdl` to the import path.
 - `credits_text(meta)` produces a credits block for the map description or quest log.
 
-Use only own-made or clearly licensed models; never ripped assets from other games. Keep imports small (about 4 MB per map). Imports are allowed and wanted in delivered missions AND in their test maps: test maps carry the same imports as the map they test (default). `--no-imports` / `noimport.py` is an optional profile for special cases, never the default; run `check_map_loadable.py` without `--no-imports`.
+Use only own-made or clearly licensed models; never ripped assets from other games. Keep imports within the size budget of the target version and tell the user the limits before adding custom models (`WC3-MODEL-SIZE-BUDGET`, `docs/wc3-custom-model-size-budget.md`). Imports are allowed and wanted in delivered missions AND in their test maps: test maps carry the same imports as the map they test (default). `--no-imports` / `noimport.py` is an optional profile for special cases, never the default; run `check_map_loadable.py` without `--no-imports`.
 
 ## Tech tree for new units of an existing race
 - New units or spells for an existing race in a mission or campaign come with a matching **extended tech tree**: every requirement (research or building) must be reachable for that race in that mission. Never reference another race's research.

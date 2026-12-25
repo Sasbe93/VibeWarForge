@@ -11,7 +11,7 @@ Guide: `docs/wc3-new-units.md`. Rules: `docs/rules/wc3-heroes-abilities-and-unit
 ## Order of work
 1. Role fit: what gap does the new object fill in its race or mission? Tech tree placement.
 2. Ability review with the checklist: purpose fit (damage, autocast, cooldown, targeting), mana check, no duplicate buttons, no hidden-helper leaks.
-3. Model and voice: new models mean imported models; a voice soundset of the same race or creep family; visually distinct from siblings; heroes follow the hero rules (glow, voice, revive, training).
+3. Model and voice: new models mean imported models; a voice soundset of the same race or creep family; visually distinct from siblings; heroes follow the hero rules (glow, voice, revive, training). Before adding imported models, tell the user the map size limits and budget (`WC3-MODEL-SIZE-BUDGET`, `docs/wc3-custom-model-size-budget.md`).
 4. Tooltips and icons in stock style; no green icons.
 5. Ask the user how new content gets tested before building (README "Ask the user how new content gets tested").
 6. Test map via `tools/wc3/race_testmap/gen_testmap.py` (`docs/race-test-harness.md`), then the mission checks.

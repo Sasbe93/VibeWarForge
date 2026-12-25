@@ -84,6 +84,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_unique_models`. Model-import helper records credits; reviewer checks the credits file.
 - **Enforcement:** partial
 
+### WC3-MODEL-SIZE-BUDGET: Users are told the map size limits before custom models are added
+
+- **Rule:** Before the first custom or imported model (or other large imported asset) is added, tell the user the map file size limit of the target version (4 MB before 1.24b, 8 MB from 1.24b, 128 MB from 1.27b, 256 MB later, about 500 MB in current Reforged), the estimated size per model including textures and portrait, how many such models fit, the download time for players in the lobby, and the budget tips. Record `SIZE_BUDGET: <MB> :: <target version> :: <reason>` in the design note, track the running map size with `python3 tools/wc3/check_size_budget.py <map.w3x> --target <version>`, and warn the user when it passes the warning threshold (default half of the version limit) or the planned models no longer fit. Details and sources: `docs/wc3-custom-model-size-budget.md`.
+- **Why:** Custom models, especially Reforged HD models with several texture layers, can make a map too large to host or slow to download, and users should know the budget before models are built.
+- **Verify:** Manual: the design note or delivery notes show that the user was informed and state the final map size; `tools/wc3/check_size_budget.py` reports the size and warns (standalone, not in the delivery gate).
+- **Enforcement:** manual
+
 ### WC3-3D-PORTRAITS: Portraits are real 3D portrait models
 
 - **Rule:** Unit portraits use 3D portrait models derived from the unit's own model (same geometry and textures, portrait and talk animations). A 2D image only on explicit request, in addition.
