@@ -9,8 +9,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-OPENING-BUILDS-ATMOSPHERE: Openings build atmosphere before the objective
 
-- **Rule:** (Campaign missions and story chapters only; multiplayer custom/fun maps do not require an intro cinematic unless justified in the Design Note.) A chapter opens with an establishing camera flight, then shows (does not tell) the situation (how factions stand toward each other, why people use the key object) before heroes name the goal. A campaign's first mission needs a strong in-engine intro or a separate cinematic-only prologue that hooks; no imported video unless the user approves.
-- **Why:** An opening went straight to the objective in two shots; a first mission's intro was too weak to hook.
+- **Rule:** (Campaign missions and story chapters only; multiplayer custom/fun maps do not require an intro cinematic unless justified in the Design Note. Skipping the intro also rules out an announcer voice-over or briefing played over a black or covered screen: the draft, lobby or core gameplay opens directly with the map visible.) A chapter opens with an establishing camera flight, then shows (does not tell) the situation (how factions stand toward each other, why people use the key object) before heroes name the goal. A campaign's first mission needs a strong in-engine intro or a separate cinematic-only prologue that hooks; no imported video unless the user approves.
+- **Why:** An opening went straight to the objective in two shots; a first mission's intro was too weak to hook. A multiplayer start played an announcer while the screen was black before the draft became visible, which kept the delay of an intro and hid the map (issue #29).
 - **Verify:** Checks: `check_cutscene_dynamics`. Cutscene dynamics check; manual.
 - **Enforcement:** partial
 

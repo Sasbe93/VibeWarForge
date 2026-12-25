@@ -28,7 +28,7 @@ hypotheses to check in a playtest, and replace or extend them with rules only wh
   player count.
 - **Replay value** tends to come from variety at the start (hero, race or tower choice, random draws) plus modes and
   difficulties, rather than from longer games.
-- **No default intro cinematic.** Unlike campaign missions, multiplayer fun maps do not require or default to an introductory scenario or cinematic. A short announcer or briefing is enough so players reach draft, lobby or core gameplay quickly; an intro remains a deliberate option when justified in the Design Note.
+- **No default intro cinematic.** Unlike campaign missions, multiplayer fun maps do not require or default to an introductory scenario or cinematic. A short announcer or briefing may accompany the start, but not as a voice-over over a black or covered screen: the draft, lobby or core gameplay opens directly with the map visible, so players reach it quickly. An intro remains a deliberate option when justified in the Design Note.
 - **Quest log as rule book.** In multiplayer custom maps the quest log states the victory condition, explains every
   special feature, and lists credits when the map has credits (rule `WC3-MP-QUEST-LOG-INFO`, check `check_mp_quest_log`).
 - **Feedback and UI.** Multiboards, leaderboards, wave counters, leak/life counters and ping or chat commands help in every type.
