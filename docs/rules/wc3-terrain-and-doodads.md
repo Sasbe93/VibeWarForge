@@ -23,8 +23,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-USE-MULTIPLAYER-LESSONS: Campaign maps use multiplayer map-design lessons
 
-- **Rule:** Campaign missions use the lessons of good multiplayer maps: terrain variety, hills, cliffs and ramps, shallow water (on about half of a campaign's maps, chosen in the outline), mixed borders. Trees are not the only shielding; at most about 30% of doodads are trees.
-- **Why:** Missions relied on tree walls for every border and choke.
+- **Rule:** Campaign missions use the lessons of good multiplayer maps: terrain variety, hills, cliffs and ramps, shallow water (on about half of a campaign's maps, chosen in the outline), mixed borders. Trees are not the only shielding; at most about 30% of doodads are trees. Borders between zones and lanes, including dense jungle borders, mix cliffs, raised ground, rocks, water and tree gaps instead of continuous tree-only walls; openings such as gaps at pocket terraces let cliffs and other terrain share the border.
+- **Why:** Missions relied on tree walls for every border and choke. Dense tree columns between every lane pushed tree-only zone borders over the reference limit until tree gaps at pocket terraces let cliffs share the border (issue #27).
 - **Verify:** Checks: `check_campaign_reference`, `check_campaign_shallow`. Campaign reference checks.
 - **Enforcement:** automated
 
@@ -100,8 +100,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-SOLID-DOODADS-BLOCK: Solid doodads block their footprint
 
-- **Rule:** Solid-looking doodads are not walk-through: block their visible footprint with pathing (never at trees). Pathing blockers are fine where they make sense; giant peaks may also block air.
-- **Why:** Units walked through large ice spires.
+- **Rule:** Solid-looking doodads are not walk-through: block their visible footprint with pathing (never at trees). Pathing blockers are fine where they make sense; giant peaks may also block air. Keep solid doodads, especially rocks, at a scale whose visible footprint their pathing still covers: an oversized rock blocks less ground than it appears to cover, so cap its scale instead of scaling it up freely.
+- **Why:** Units walked through large ice spires. Edge rocks scaled to 1.24-1.29 failed the solid doodad pathing check until their scale was capped (issue #27).
 - **Verify:** Checks: `solid_doodad_pathing`, `check_doodad_pathing`. Solid doodad pathing check.
 - **Enforcement:** automated
 

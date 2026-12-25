@@ -65,8 +65,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-CREEP-CAMP-ARRANGEMENT: Creeps stand believably, scale with progress
 
-- **Rule:** Creep camps are arranged naturally and loosely, facing the approach or the camp's focal point, never in neat rows. Guards stand on the open approach side of the mine or building. Strength and loot scale with campaign position.
-- **Why:** Creeps stood in rows; late creeps were trivial while loot was high.
+- **Rule:** Creep camps are arranged naturally and loosely, facing the approach or the camp's focal point, never in neat rows. In versus and multiplayer maps the approach is still measured from the first player start (player 0), so a camp on the far side must also read as facing that approach or its focal point; facing only its own team's nearest road can leave it with its back to the measured approach. Guards stand on the open approach side of the mine or building. Strength and loot scale with campaign position.
+- **Why:** Creeps stood in rows; late creeps were trivial while loot was high. In a versus map, jungle camps faced toward their own team's nearest base road, and 6 of 12 camps failed `camp_facing` because the check measures the approach from the player-0 start (issue #28).
 - **Verify:** Checks: `check_camp_facing`, `camp_metrics`. Camp facing check.
 - **Enforcement:** partial
 
