@@ -440,3 +440,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A custom-hero map used stock hero models with custom names, stats and abilities, and the user had expected the model source to be settled openly beforehand; the choice was never recorded.
 - **Verify:** Design note has `MODEL_SOURCE:` when the map defines custom units or heroes; delivery report names the source.
 - **Enforcement:** manual
+
+### GEN-VERIFY-USER-HYPOTHESES: Check a user's guessed cause before agreeing or acting on it
+
+- **Rule:** When the user suggests a cause, mechanism or explanation for a problem (for example "is it the dummy caster?"), treat it as a hypothesis, not as a finding. Before agreeing with it or changing the map because of it, check it against the evidence: map data, scripts, object data, logs or a reproduction. If the evidence contradicts it, say so plainly and name what the evidence points to instead. If it cannot be checked, say that it is unverified instead of confirming it, and investigate before making changes based on it. The user's report of what happened is evidence of the symptom; the user's guess about why it happened is not evidence of the cause. Consistent with `GEN-HONEST-PROOF-LEVEL` (say what was actually checked) and `GEN-DECIDE-AND-DEFEND` (a sound design the user misread is explained, not changed).
+- **Why:** A user asked whether a dummy spellcaster caused a constant effect. The agent answered yes and changed the dummy caster setup without checking; the next build had no viewable tooltips and no health bars. The explanation had only been the user's guess and was never verified. Agreeing with an unproven diagnosis misleads the user, spends a repair round on the wrong cause and risks regressions in unrelated systems.
+- **Verify:** The reply or fix report names the suggested cause, what was checked, and whether the evidence confirmed it, contradicted it or left it unverified; manual.
+- **Enforcement:** manual

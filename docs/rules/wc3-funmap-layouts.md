@@ -37,6 +37,13 @@ Each rule has a stable ID, the rule, **why** it exists, how to **verify** it, an
 - **Verify:** Checks: `check_funmap_layout`. Warns on `choke_narrow` (<2 walkable cells on measured route) and `spawn_exit_short` (<18 cells for TD/lane types); build-pad clarity and shop spacing remain manual.
 - **Enforcement:** partial
 
+### WC3-FUNMAP-LANE-READABILITY: Lanes are readable at a glance, and a bonus lane stands out
+
+- **Rule:** On lane-based maps (MOBA, auto-lane, lane defense or assault, and other maps with several lanes or paths), the ground of each lane clearly contrasts with the terrain beside it, so players can see at a glance where a lane runs and where it ends. How the contrast is made is a design choice that fits the place and tileset: a different ground texture, a height or cliff edge, a tree or doodad border, or another readable boundary. A single-path map needs the same contrast between its path and the surrounding ground. When one lane has a special role, such as a bonus lane, that lane is marked distinctly from the other lanes (for example by its own terrain, doodads, a world effect, a minimap marker or signage), so players can identify it without prior knowledge. If the special role is a gameplay effect, its marking also follows `WC3-EFFECTS-SIGNALED-IN-WORLD` (the marker covers the whole affected lane and stays quiet). Lane contrast serves readability and must not erase the identity of the place (`WC3-TERRAIN-READS-AS-PLACE`). Deliberate camouflage or stealth terrain, where hiding the path is the design, stays allowed when the Design Note says why.
+- **Why:** In a playtest, the grass and terrain on the lanes looked the same as the surrounding ground, so lane boundaries were hard to read, and nothing showed which lane was the bonus lane. Players who cannot see where lanes run or which lane carries a bonus cannot make the routing and contest decisions the map asks for.
+- **Verify:** Manual review of the top-down preview and minimap: each lane or path is distinguishable from the adjacent off-lane terrain, and any bonus or special lane is identifiable without prior knowledge. No automatic check: lanes are not labelled in the map data, and tile contrast depends on how the tiles look in the tileset, so comparing tile ids would be unreliable.
+- **Enforcement:** manual
+
 ### WC3-FUNMAP-MAP-SIZE-FOR-TYPE: Map dimensions fit the fun-map type and player count
 
 - **Rule:** Playable dimensions fall within a sensible range for the fun-map type and lobby size (see `docs/funmap-layouts.md`), or carry a written justification (`FUNMAP_LAYOUT_OK map_size_range :: <reason>`).
