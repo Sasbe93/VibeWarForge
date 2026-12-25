@@ -413,6 +413,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_preview`, `check_minimap_static`. Preview checks.
 - **Enforcement:** partial
 
+### GEN-PREVIEW-SHOWN-ON-REQUEST: Ask once whether to show the minimap preview
+
+- **Rule:** The top-down PNG preview is always packed in the delivery ZIP (`GEN-TOP-DOWN-PREVIEW`). Whether it is also shown to the user in chat is the user's choice: on the first map delivery of a project, ask once whether they want to see the minimap image, for example show it now / not now / always show / never show, and remember the answer for later deliveries instead of asking every time. If the user asks for the minimap image explicitly, show it without asking. The question never blocks or delays the delivery. This applies to campaign missions as well as multiplayer custom maps and fun maps; in story missions an unasked preview can spoil exploration.
+- **Why:** A minimap preview helps judge layout and readability before testing, but showing it unasked can spoil exploration in campaign or story missions; asking on every delivery would be noise (issue #47).
+- **Verify:** The delivery report or conversation shows the question was asked once, or the remembered preference was followed; the ZIP still contains the preview.
+- **Enforcement:** manual
+
 ### GEN-GAME-FORM-AND-START-STATE: Declare game form and start state; clarify ambiguous fun-map requests
 
 - **Rule:** Before building a map, infer the game form from context or ask the user when ambiguous (especially fun maps: multiplayer coop, competitive, survival, or hybrid vs. singleplayer). Every map's Design Note must declare `GAME_FORM:` (player/team mode) and `START_STATE:` (what the player owns, sees, and fights at t=0, plus the obvious win point). Start ownership and army grouping, initial enemy activity, visible quests, named-stock hero identity, any permanent invulnerability (`INVULN_OK :: <unit> :: <reason>`), and any reduced hero level cap (`LEVEL_CAP_OK :: <reason>`, e.g. `MaxHeroLevel < 10`) must read immediately or be explicitly justified in the Design Note. Deliberate exceptions remain allowed so mission variety stays intact.

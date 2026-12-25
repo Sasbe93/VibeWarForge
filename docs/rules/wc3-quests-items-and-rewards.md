@@ -153,3 +153,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A multiplayer custom map's quest log stated neither how to win nor what its special features do, and listed no credits, so new players could not learn the game mode in the game and credits were not findable (issue #24).
 - **Verify:** Checks: `check_mp_quest_log`. A missing victory entry, missing feature explanations, undeclared features and missing credits are WARNs because text matching is heuristic; review them in the self-review. Selftest: `python3 tools/wc3/check_mp_quest_log.py --selftest`.
 - **Enforcement:** partial
+
+### WC3-MOBA-MATCH-INFORMATION: Hero matches show kills and item progression to everyone
+
+- **Rule:** In MOBA, arena and similar multiplayer maps with heroes, the match information layer lets every human player follow the match state. A hero kill is announced to all players with the killer and the victim named (a kill feed or equivalent message), not only as a generic death notice. Item progression of computer-controlled heroes is visible too: bot purchases and pickups are announced to the human players, not only to the bot's own slot, and bots pick up nearby dropped items that suit them instead of ignoring ground loot. How and where this is shown (text, multiboard, icons) is a design choice.
+- **Why:** In a playtest of a hero map, players could not tell who killed whom because a hero death announced only a generic notice, bot purchase messages went only to the bot slot, and bots never picked up dropped items, so bots never visibly gained items (issue #38).
+- **Verify:** Self-review lists the hero-death announcement and checks that it names killer and victim, and lists how bot item purchases and pickups reach human players; confirm in a playtest (cannot be proven statically).
+- **Enforcement:** manual

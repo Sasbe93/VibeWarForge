@@ -4,6 +4,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Added
+- Rule `GEN-PREVIEW-SHOWN-ON-REQUEST` (`docs/rules/general.md`): on the first map delivery of a project, ask once whether to show the minimap preview in chat and remember the answer; the preview stays packed in the delivery ZIP (issue #47). Rule `WC3-MOBA-MATCH-INFORMATION` (`docs/rules/wc3-quests-items-and-rewards.md`): in MOBA and arena maps with heroes, hero kills are announced to all players with killer and victim named, bot item purchases and pickups are announced to human players, and bots pick up nearby dropped items (issue #38).
+
 ### Changed
 - Rule `WC3-EFFECTS-SIGNALED-IN-WORLD`: the world marker covers the whole affected lane or zone, and repeated signals stay quiet and low-frequency (issue #39). Rule `GEN-DECIDE-AND-DEFEND`: a clarification menu that asks for a design or implementation direction offers an explicit "your choice" delegation option (issue #46).
 
