@@ -23,8 +23,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-DECIDE-AND-DEFEND: Decide design details yourself, defend sound designs
 
-- **Rule:** Choose settings, mechanics, models, effect units and other implementation details yourself and build them; do not hand the user a menu of options. When a well-founded design is questioned, explain why it is right before offering to change it. Ask only when the request itself is ambiguous (for example which mission is meant).
-- **Why:** Asking the user to pick every option slowed work down; once an intended, correct design was changed only because the user had misread it.
+- **Rule:** Choose settings, mechanics, models, effect units and other implementation details yourself and build them; do not hand the user a menu of options. When a well-founded design is questioned, explain why it is right before offering to change it. Ask only when the request itself is ambiguous (for example which mission is meant). When a clarification question is asked as a choice between design or implementation directions (for example the model source of a custom unit or the complexity of scripted bots), include an explicit delegation option such as "your choice" unless the decision genuinely cannot be delegated. If the user delegates, decide, record the choice and its reason in the design note, and continue without asking again. This does not make option menus the default.
+- **Why:** Asking the user to pick every option slowed work down; once an intended, correct design was changed only because the user had misread it. A clarification menu offered only concrete alternatives (stock, imported or newly made models), so a user who wanted to leave the decision to the agent had no matching option (issue #46).
 - **Verify:** Report shows decisions made and their reasons; no open "which do you prefer" lists.
 - **Enforcement:** manual
 
