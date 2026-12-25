@@ -47,8 +47,11 @@ def metrics(desc,mode):
     if has('becomes','toggle','takes flight','anchors'): m|=M['TYPE']
     if has('leaps','darts'): m|=M['CMOVE']
     if has('pulls','knocks','pulled'): m|=M['EMOVE']
-    if has('invisible','hides'): m|=M['AHIDE']
-    if has('invisible units'): m|=M['INVSEEN']
+    # detection_metric: an ability that reveals/detects invisible units is measured by INVSEEN (the invisible enemy dummy
+    # becomes visible to the race player), not by AHIDE (the caster or own units hiding)
+    detect=has('true sight') or (('invisible' in d or 'hidden' in d) and has('reveal','detect','see invisible','sees invisible','sees hidden','see hidden','true sight'))
+    if has('invisible','hides') and not detect: m|=M['AHIDE']
+    if has('invisible units') or detect: m|=M['INVSEEN']
     if has('shield'): m|=M['ABUFF']
     if has('carries'): m|=M['ALOAD']
     if has('removes buffs'): m|=M['ELIFE']

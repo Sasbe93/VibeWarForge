@@ -94,5 +94,19 @@ stall watchdog. Each lane ticks in its own thread. A stuck lane gets a STALLED F
   at the end of the window (v30) after it attacked. Stock `Apiv` reveals the unit for `adur`/`ahdu` (2 s) after every attack; set
   them to 0 if the tooltip promises invisibility while attacking (`check_ability_tooltip_truth.py`).
 
+## Passive building abilities (detection, building auras, aura dispel)
+- **Detection (detection_metric):** an ability that reveals or detects invisible units (e.g. "Reveals nearby invisible units", "detects
+  invisible enemies", "True Sight") is measured with `INVSEEN`: the invisible enemy dummy (`Apiv`) becomes visible to the race player.
+  `AHIDE` measures the caster or other own units hiding and is the wrong metric for detection. `plan.py` picks `INVSEEN` instead of
+  `AHIDE` for such descriptions; if a description still misfires, set `"metrics": ["INVSEEN"]` in the hints.
+- **Building auras:** an aura on a building or tower needs a base that works from a non-hero source. A hero aura base placed on a
+  building can fail to apply its buff at all. Prefer a non-hero (unit or creep) aura base, and check the base's targets: stock aura
+  bases target `air,ground,friend,...` without `structure`, so add `structure` to the targets when buildings should receive the aura.
+  Confirm in the buff VISIBLE test that the buff really appears on the intended units.
+- **Aura dispel:** dispelling an aura buff is pointless while its source stands, because the source re-applies the buff right away
+  (see the WC3 world-editor guide, pitfall on dispelling auras). Buildings also cannot be targeted by stock dispel spells. In the
+  `buffs` hint of an aura, set `"dispel": false` with a short `"why"` (e.g. `"why": "aura reapplied while the source stands"`), so the
+  DISPEL test expects the buff to stay or return instead of expecting it to be removed.
+
 ## Results folder per project
 `gen_testmap.py --project X` writes `CustomMapData\X\unit_results.txt`, the same folder the mission trigger tests use (`trigger_main_results.txt`, `trigger_defeat_results.txt`, see docs/mission-trigger-test.md). Without `--project` the file is `CustomMapData\<logdir>\unit_results.txt` (`--logdir`, default `RaceTest`; `--resfile` overrides the file name). Check: `tools/wc3/check_test_results.py`.

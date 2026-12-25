@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Fixed
+- Race test harness metrics (`tools/wc3/race_testmap/plan.py`): detection descriptions (reveals/detects/sees invisible units, True Sight) now use the `INVSEEN` metric instead of `AHIDE`, which measures the caster or own units hiding; self and ally invisibility keeps `AHIDE`. `docs/race-test-harness.md` adds guidance for passive building abilities: detection metric, building auras need a non-hero aura base and `structure` in the targets when buildings should receive them, and aura buffs use `"dispel": false` with a reason because the source re-applies them (issue #43). Selftest case in `tools/wc3/selftest_audit_fixes.py`.
 - Race test harness buff dispel test (`tools/wc3/race_testmap/specs.j`): the helper Dryad now gets the `Resi` research before it casts Abolish Magic, which stock data requires (`Aadm` `Requires=Resi`), so the dispel order is no longer rejected as a setup failure. Harness helper units must satisfy the stock research requirements of the abilities they use (issue #45).
 - Stage-drive check (`tools/wc3/check_quest_stage_drive.py`): quest keywords now include waves and phases; a required wave-chain (timed wave defense) or phase-chain quest without a `.ttdrive.j` stage drive is FAIL instead of an unnoticed WATCH, optional quests stay WATCH. `docs/mission-trigger-test.md` describes wave/phase drives and phase preconditions on proximity guards (issues #44, #49).
 

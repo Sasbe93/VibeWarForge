@@ -567,6 +567,19 @@ def test_deliver_zip_fingerprint_and_required_tests() -> None:
         need(any("SECRET" in x for x in DEL.verify_zip(bad_zp, {})), "verify_zip missed SECRET leak")
 
 
+def test_detection_metric() -> None:
+    """detection_metric (issue #43): detection descriptions use INVSEEN, self/ally invisibility keeps AHIDE."""
+    sys.path.insert(0, os.path.join(HERE, "race_testmap"))
+    import plan as RP
+    names = lambda m: {k for k, v in RP.M.items() if m & v}
+    for d in ("Reveals nearby invisible units.", "Detects invisible enemies within 900.", "Can see invisible units.", "True Sight."):
+        got = names(RP.metrics(d, "PASSIVE"))
+        need("INVSEEN" in got and "AHIDE" not in got, f"detection {d!r} -> {sorted(got)}, expected INVSEEN without AHIDE")
+    for d in ("Becomes invisible.", "Hides the caster and nearby allies.", "Makes nearby allies invisible."):
+        got = names(RP.metrics(d, "PASSIVE"))
+        need("AHIDE" in got and "INVSEEN" not in got, f"invisibility {d!r} -> {sorted(got)}, expected AHIDE without INVSEEN")
+
+
 def main() -> int:
     tests = [
         test_zero_items_never_silent_pass,
@@ -582,6 +595,7 @@ def main() -> int:
         test_quest_stage_drive,
         test_phase_groups,
         test_deliver_zip_fingerprint_and_required_tests,
+        test_detection_metric,
     ]
     for fn in tests:
         fn()
