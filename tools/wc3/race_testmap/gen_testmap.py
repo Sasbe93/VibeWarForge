@@ -70,6 +70,7 @@ def main():
          ('boolean','gAllDone','false'),('integer','gJStatic','%d'%len(LAY['jobs'])),('integer','gJCount','%d'%len(LAY['jobs'])),('integer','gJLN','%d'%sum(len(j['tests']) for j in LAY['jobs'])),('integer','gRTBoardT','0'),('integer','gConcMax','0'),('real','gConc5T','0.0'),('real','gConcRunT','0.0'),('real','gConcSum','0.0')]
     LOC=[('integer','gRTAlt','0'),('player','gRTEP','null'),('integer','gLO','0'),('integer','gLS','0'),('integer','gLT','0'),('integer','gLP','0')]
     for ty,n,v in NEW+LOC: G.append('    %s %s = %s'%(ty,n,v))
+    G+=['    hashtable gDiagH = InitHashtable()','    boolean gDiagDirect = false']   # concise_pass_log: per-lane DIAG/STAGE buffer
     G+=['    real array gLBusyT','    real array gLT0','    integer array gLNJobs']
     # stall watchdog (shared, not swapped per lane)
     G+=['    integer gRTTickL = 0','    integer array gLWCur','    integer array gLWStage','    real array gLWT','    integer array gLWN','    boolean array gLDead',

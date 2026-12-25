@@ -9,13 +9,62 @@ function RT_Time takes nothing returns string
     return "[" + m + ":" + r + "]"
 endfunction
 
+// concise_pass_log: DIAG/STAGE detail lines are buffered per lane (gDiagH: child 0 = count, children 1..n = lines)
+// and written only when that lane writes a non-OK RESULT; a passing test logs only its RESULT line.
+function RT_Detail takes string s returns boolean
+    if StringLength(s) >= 7 and SubString(s, 0, 7) == "  DIAG " then
+        return true
+    endif
+    return StringLength(s) >= 8 and SubString(s, 0, 8) == "  STAGE "
+endfunction
+
+function RT_BufClear takes integer l returns nothing
+    if l >= 0 then
+        call FlushChildHashtable(gDiagH, l)
+    endif
+endfunction
+
+function RT_BufFlush takes integer l returns nothing
+    local integer k = 1
+    local integer n
+    if l < 0 then
+        return
+    endif
+    set n = LoadInteger(gDiagH, l, 0)
+    loop
+        exitwhen k > n
+        call Preload(LoadStr(gDiagH, l, k))
+        set gRTLines = gRTLines + 1
+        set k = k + 1
+    endloop
+    call FlushChildHashtable(gDiagH, l)
+endfunction
+
+function RT_BufFlushAll takes nothing returns nothing
+    local integer l = 0
+    loop
+        exitwhen l >= RT_NL
+        call RT_BufFlush(l)
+        set l = l + 1
+    endloop
+endfunction
+
 function RT_Log takes string s returns nothing
+    local string line
+    local integer n
     // parallel_lanes: lane column right after the time ("L1".."Ln", "--" = no lane)
     if gAct >= 0 then
-        call Preload(RT_Time() + " L" + I2S(gAct + 1) + " " + s)
+        set line = RT_Time() + " L" + I2S(gAct + 1) + " " + s
     else
-        call Preload(RT_Time() + " -- " + s)
+        set line = RT_Time() + " -- " + s
     endif
+    if gAct >= 0 and not gDiagDirect and RT_Detail(s) then
+        set n = LoadInteger(gDiagH, gAct, 0) + 1
+        call SaveStr(gDiagH, gAct, n, line)
+        call SaveInteger(gDiagH, gAct, 0, n)
+        return
+    endif
+    call Preload(line)
     set gRTLines = gRTLines + 1
 endfunction
 
@@ -508,6 +557,7 @@ function RT_Diag takes integer i, string why returns nothing
     local integer a = gTAbil[i]
     local string s
     local integer k
+    set gDiagDirect = true
     call RT_Log("  DIAG " + why)
     call RT_Log("  ability " + RT_Id(a) + " expected level " + I2S(gTLvl[i]) + " mode " + I2S(gTMode[i]) + " metrics " + I2S(gTMet[i]) + " order '" + gTOrd[i] + "' id " + I2S(OrderId(gTOrd[i])))
     call RT_Log("  IssueOrder returned " + RT_B(gRTIssued) + "; order after issue " + I2S(gRTOrdAfter) + " " + OrderId2String(gRTOrdAfter))
@@ -549,6 +599,7 @@ function RT_Diag takes integer i, string why returns nothing
     call RT_Log("  legend: v10 loaded, v11 hidden, v12 gold, v13 lumber, v14/15 caster x/y, v16 caster type, v17 caster max life, v18/19 enemy x/y, v20 invisible seen")
     call RT_Log("  legend: v21-26 probe/building life, max life, max mana, armor, attack range, dice*100+base damage; v27 side-enemy buffs, v28 ally1 slowed, v29 side-enemy life (E2+E3), v30 caster hidden from the enemy")
     call RT_Log("  expected change >= " + R2S(gTNum[i] * RT_TOL) + " (value " + R2S(gTNum[i]) + ", tolerance " + R2S(RT_TOL) + ")")
+    set gDiagDirect = false
 endfunction
 
 function RT_Eval takes integer i returns integer

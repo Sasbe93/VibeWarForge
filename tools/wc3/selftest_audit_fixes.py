@@ -580,6 +580,30 @@ def test_detection_metric() -> None:
         need("AHIDE" in got and "INVSEEN" not in got, f"invisibility {d!r} -> {sorted(got)}, expected AHIDE without INVSEEN")
 
 
+def test_concise_pass_log() -> None:
+    """concise_pass_log (issue #42): DIAG/STAGE lines are buffered per lane and written only before a non-OK RESULT."""
+    rt = os.path.join(HERE, "race_testmap")
+    lib = open(os.path.join(rt, "testlib.j"), encoding="utf-8").read()
+    drv = open(os.path.join(rt, "driver.j"), encoding="utf-8").read()
+    gen = open(os.path.join(rt, "gen_testmap.py"), encoding="utf-8").read()
+    need("hashtable gDiagH" in gen and "boolean gDiagDirect" in gen, "per-lane DIAG/STAGE buffer globals missing in gen_testmap.py")
+    log = lib[lib.index("function RT_Log takes"):]
+    log = log[:log.index("endfunction")]
+    need("RT_Detail(s)" in log and "SaveStr(gDiagH, gAct" in log and "not gDiagDirect" in log,
+         "RT_Log must buffer DIAG/STAGE lines per lane (except inside RT_Diag)")
+    diag = lib[lib.index("function RT_Diag takes"):]
+    diag = diag[:diag.index("endfunction")]
+    need("set gDiagDirect = true" in diag and "set gDiagDirect = false" in diag, "RT_Diag detail must still be written for failures")
+    f1 = drv[drv.index("function RT_Finish1 takes"):]
+    f1 = f1[:f1.index("endfunction")]
+    need("if res != 1 then" in f1 and f1.index("call RT_BufFlush(gAct)") < f1.index('call RT_Log("RESULT "'),
+         "RT_Finish1 must flush the lane buffer before a non-OK RESULT")
+    fin = drv[drv.index("function RT_Finish takes"):]
+    fin = fin[:fin.index("endfunction")]
+    need(fin.index("call RT_BufClear(gAct)") > fin.rindex("call RT_Finish1("),
+         "RT_Finish must clear the buffer only after the chained sub-results")
+
+
 def main() -> int:
     tests = [
         test_zero_items_never_silent_pass,
@@ -596,6 +620,7 @@ def main() -> int:
         test_phase_groups,
         test_deliver_zip_fingerprint_and_required_tests,
         test_detection_metric,
+        test_concise_pass_log,
     ]
     for fn in tests:
         fn()

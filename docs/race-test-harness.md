@@ -108,5 +108,14 @@ stall watchdog. Each lane ticks in its own thread. A stuck lane gets a STALLED F
   `buffs` hint of an aura, set `"dispel": false` with a short `"why"` (e.g. `"why": "aura reapplied while the source stands"`), so the
   DISPEL test expects the buff to stay or return instead of expecting it to be removed.
 
+## Concise log for passing tests (concise_pass_log)
+The `DIAG` and `STAGE` detail lines of a test (dummy cleanup, staging positions, debuff sources, removed research) are buffered per
+lane instead of being written at once, because lanes run in parallel and their lines interleave. When a test writes a non-OK
+`RESULT` (FAIL, WATCH, SKIP, FAIL-SETUP, CONTAMINATED), its lane buffer is written just before that `RESULT` line, and the
+`RT_Diag` detail after a FAIL is kept. A passing test (`RESULT ... OK`) logs only its concise `RESULT` line. For chained
+sub-tests the buffer is dropped only after the whole chain, so an OK parent keeps its detail for a later failing sub-result.
+Tests reported as NOT RUN after a stall also get the buffered detail of their lane. Static check: `test_concise_pass_log` in
+`tools/wc3/selftest_audit_fixes.py`.
+
 ## Results folder per project
 `gen_testmap.py --project X` writes `CustomMapData\X\unit_results.txt`, the same folder the mission trigger tests use (`trigger_main_results.txt`, `trigger_defeat_results.txt`, see docs/mission-trigger-test.md). Without `--project` the file is `CustomMapData\<logdir>\unit_results.txt` (`--logdir`, default `RaceTest`; `--resfile` overrides the file name). Check: `tools/wc3/check_test_results.py`.

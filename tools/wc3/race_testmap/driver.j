@@ -826,6 +826,10 @@ function RT_Finish1 takes integer i, integer res returns nothing
         call RT_Log("  MEASURED deltas: enemy life " + R2S(RT_D(0)) + ", ally life " + R2S(RT_D(1)) + ", enemy mana " + R2S(RT_D(2)) + ", enemy speed " + R2S(RT_D(3)) + ", units " + R2S(RT_D(4)) )
         call RT_Log("  MEASURED (2): ally armor " + R2S(RT_D(5)) + ", enemy armor " + R2S(RT_D(6)) + ", enemy buffs " + R2S(RT_D(7)) + ", ally buffs " + R2S(RT_D(8)) + ", ally mana " + R2S(RT_D(9)) + ", loaded " + R2S(RT_D(10)) + ", hidden " + R2S(RT_D(11)) + ", side enemy buffs " + R2S(RT_D(27)) + ", side enemy life " + R2S(RT_D(29)) + " | met " + I2S(gTMet[i]))
     endif
+    if res != 1 then
+        // concise_pass_log: a non-OK result (FAIL, WATCH, SKIP, FAIL-SETUP, CONTAMINATED) gets the buffered DIAG/STAGE lines first
+        call RT_BufFlush(gAct)
+    endif
     call RT_Log("RESULT " + I2S(i + 1) + " " + SubString(c, 10, StringLength(c) - 2) + " " + gTName[i] + " " + gRTWhy)
     if res == 2 then
         call RT_Diag(i, gRTWhy)
@@ -860,6 +864,8 @@ function RT_Finish takes integer i, integer res returns nothing
         set gSubRes[gLS + k] = 0
         set k = k + 1
     endloop
+    // concise_pass_log: drop the buffer only after the whole chain, so an OK parent keeps its detail for a failing sub-result
+    call RT_BufClear(gAct)
 endfunction
 
 function RT_Summary takes nothing returns nothing
@@ -1269,6 +1275,7 @@ function RT_Sched takes nothing returns nothing
                 set gLWCur[l] = gCur
                 set gLWStage[l] = 0
                 set gLNJobs[l] = gLNJobs[l] + 1
+                call RT_BufClear(l)
                 call RT_Log("LANE_START lane " + I2S(l + 1) + " t=" + R2SW(gLT0[l], 1, 1) + " job " + I2S(j + 1) + " busy lanes " + I2S(busy) + " alone " + RT_B(gJEx[j]))
                 call RT_Log("JOB " + I2S(j + 1) + " -> lane " + I2S(l + 1) + " (" + I2S(gJLen[j]) + " test(s), phase " + I2S(gJPh[j]) + ", alone " + RT_B(gJEx[j]) + ")")
                 call RT_Leave(l, p)
@@ -1322,6 +1329,7 @@ function RT_StallEnd takes string why returns nothing
     endif
     set gRTStalled = true
     set gAllDone = true
+    call RT_BufFlushAll()
     loop
         exitwhen k >= gTN
         call RT_NotRun(k, "(run aborted: " + why + ")")
@@ -1347,6 +1355,7 @@ function RT_LaneStall takes nothing returns nothing
     if gLWN[l] >= 2 then
         // retire the lane; its remaining tests are NOT RUN, the other lanes go on
         set gLDead[l] = true
+        call RT_BufFlush(l)
         set k = gLPos[l]
         loop
             exitwhen k >= gJLen[gLJob[l]]
@@ -1377,6 +1386,7 @@ function RT_LaneStall takes nothing returns nothing
     if gCur >= 0 and gCur < gTN then
         call RT_Finish1(gCur, 2)
     endif
+    call RT_BufClear(l)
     set gStage = 3
     set gRTT = RT_PAUSE
     call RT_Leave(l, p)
