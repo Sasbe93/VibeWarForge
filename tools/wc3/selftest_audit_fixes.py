@@ -602,6 +602,49 @@ def test_concise_pass_log() -> None:
     fin = fin[:fin.index("endfunction")]
     need(fin.index("call RT_BufClear(gAct)") > fin.rindex("call RT_Finish1("),
          "RT_Finish must clear the buffer only after the chained sub-results")
+def test_active_never_silent_passive() -> None:
+    """active_never_silent_passive (issue #50): an active ability that would be tested as PASSIVE is an error naming it,
+    unless the hints set "passive_ok": true or "mode": "PASSIVE"; an explicit hint mode is never overwritten to PASSIVE;
+    unmatched abilities (no object id / no base) only warn."""
+    sys.path.insert(0, os.path.join(HERE, "race_testmap"))
+    import plan as RP
+
+    def anam(n: str) -> dict:
+        return {"anam": {0: n}}
+
+    A = {"X001": ("ACev", anam("Seed Song")), "X002": ("Ahea", anam("Bolt"))}
+    U = {"u001": ("hfoo", {"uabi": {0: "X001,X002"}})}
+
+    def race(kind: str = "active") -> dict:
+        return {"units": [{"id": "u001", "name": "Singer", "kind": "unit", "abilities": [
+            {"name": "Seed Song", "kind": kind, "desc": "Plants a seed that grows into a building."},
+            {"name": "Bolt", "kind": "active", "desc": "Strikes an enemy for 50 damage."}]}]}
+
+    def run(r: dict, hints: dict):
+        RP.WARN.clear()
+        RP.ERRORS.clear()
+        T = RP.build(r, A, U, None, hints)
+        return T, list(RP.ERRORS), list(RP.WARN)
+
+    T, errs, warns = run(race(), {})
+    need(len(errs) == 1 and "X001" in errs[0] and "Seed Song" in errs[0],
+         f"active ability on passive base without hint must be one error naming it, got {errs}")
+    _, errs, _ = run(race(), {"X001": {"passive_ok": True}})
+    need(not errs, f"passive_ok must allow PASSIVE, got {errs}")
+    _, errs, _ = run(race(), {"X001": {"mode": "PASSIVE"}})
+    need(not errs, f"explicit mode PASSIVE must allow PASSIVE, got {errs}")
+    T, errs, _ = run(race(), {"X001": {"mode": "WORKERSTRUCT"}})
+    modes = [t["mode"] for t in T if t["label"] == "Singer - Seed Song"]
+    need(not errs and modes == ["WORKERSTRUCT"], f"explicit hint mode must be kept, got {modes}, errors {errs}")
+    _, errs, _ = run(race("passive"), {})
+    need(not errs, f"passive ability on passive base must not error, got {errs}")
+    r = race()
+    r["units"][0]["abilities"].append({"name": "Stock Spell", "kind": "active", "desc": "Stock hero spell."})
+    _, errs, warns = run(r, {})
+    need(not any("Stock Spell" in e for e in errs) and any("Stock Spell" in w and "unmatched" in w for w in warns),
+         f"unmatched active ability must only warn, got errors {errs}, warnings {warns}")
+    RP.WARN.clear()
+    RP.ERRORS.clear()
 
 
 def main() -> int:
@@ -621,6 +664,7 @@ def main() -> int:
         test_deliver_zip_fingerprint_and_required_tests,
         test_detection_metric,
         test_concise_pass_log,
+        test_active_never_silent_passive,
     ]
     for fn in tests:
         fn()

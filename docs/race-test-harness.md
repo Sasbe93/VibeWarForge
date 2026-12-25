@@ -72,7 +72,16 @@ runs it after pjass and fails the build.
 `plan.py` reads the stock order string of every base ability from `external/wc3data/.../*abilityfunc.txt` (`Order=`) and uses it when no
 hint sets one (creep and item variants have their own orders, e.g. `ACtc` -> `creepthunderclap`, `Aeye` -> `evileye`). A hint `order`
 that differs from the base's stock order fails the build (`ORDER MISMATCH`; set `"order_ok": true` only for triggered custom orders).
-Bases without an order (auras, passives such as `AUau`) are always tested as PASSIVE, even if a hint asks for a cast mode.
+Bases without an order (auras, passives such as `AUau`) are always tested as PASSIVE, unless a hint sets an explicit mode; an explicit hint mode is kept (active_never_silent_passive).
+
+## Active abilities are never silently tested as passive (active_never_silent_passive)
+An active ability that ends up in mode PASSIVE is never cast by the unit test, which produces false FAILs and false OKs
+(e.g. an active ability on a passive base such as `ACev`/`AEev`, or a base whose cast mode the planner cannot derive).
+`plan.py` therefore collects an error that names the ability whenever an ability with `"kind": "active"` would be tested as
+PASSIVE, and `gen_testmap.py` prints these errors and stops with a non-zero exit. Fix it by giving the ability a cast `mode`
+(plus `order` and `metrics`) in the hints. If the ability is intentionally not cast, set `"mode": "PASSIVE"` or
+`"passive_ok": true` in its hint. Abilities that cannot be matched to the pack's object data (ability id `0` or no base,
+e.g. renamed or stock hero spells in mission harnesses) only produce a warning, so existing mission builds keep working.
 Self buffs ("Gains armor, hit points ...") use the STAT metric, which also counts the caster's max life (v17).
 
 the driver sets the game speed to fastest and locks it. All waits are game time, so results do not change; only real time gets shorter.

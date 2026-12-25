@@ -30,10 +30,13 @@ def main():
         noimport.main(a.pack,dst); a.inject=os.path.join(dst,os.path.basename(a.inject)); a.pack=dst
     race=json.load(open(a.race)); hints=json.load(open(a.hints)) if a.hints else {}
     A=objread.read(os.path.join(a.pack,'war3map.w3a'),True); U=objread.read(os.path.join(a.pack,'war3map.w3u'),False)
+    plan.WARN.clear(); plan.ERRORS.clear()
     T=plan.build(race,A,U,None,hints)
     T=[t for t in T if not hints.get('skip_'+t['label'])]
     for w in plan.WARN: print(w)
+    for e in plan.ERRORS: print('ERROR',e)
     if any(w.startswith('ORDER MISMATCH') for w in plan.WARN): sys.exit('order_check failed: fix the hint order strings')
+    if plan.ERRORS: sys.exit('active_never_silent_passive failed: %d active ability(ies) would be tested as PASSIVE; give each a cast mode hint'%len(plan.ERRORS))
     import lanes as LN
     LAY=LN.plan_lanes(T,race,A,U,a.lanes,a.excl_reach)
     hall=a.hall or next(u['id'] for u in race['units'] if 'town hall' in u.get('role',''))

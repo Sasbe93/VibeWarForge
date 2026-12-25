@@ -30,6 +30,7 @@ def stock_orders():
             elif cur and l.lower().startswith('order='): O[cur]=l.split('=',1)[1].strip()
     return O
 SORD=stock_orders()
+ERRORS=[] # active_never_silent_passive (issue #50): active abilities that would be tested as PASSIVE; gen_testmap fails the build
 WARN=[]   # order_check: printed by gen_testmap; hint orders that differ from the base's stock order fail the build
 def metrics(desc,mode):
     d=desc.lower(); m=0
@@ -143,7 +144,8 @@ def build(race,A,U,Q,hints):
         if so and h.get('order') and h['order']!=so and not h.get('order_ok'):
             WARN.append('ORDER MISMATCH %s %s: hint order %r but base %s uses %r (set "order_ok": true if intended)'%(aid,ab['name'],h['order'],base,so))
         if base in SORD and not so and h.get('mode') not in (None,'PASSIVE','AUTO','SPEC','SUB','SELECT','LEARN','DEATH'):
-            WARN.append('PASSIVE BASE %s %s: base %s has no order (passive/aura) but hint mode %s casts it -> test as PASSIVE'%(aid,ab['name'],base,h['mode'])); h=dict(h,mode='PASSIVE')
+            # active_never_silent_passive (issue #50): an explicit hint mode is kept, never overwritten to PASSIVE
+            WARN.append('PASSIVE BASE %s %s: base %s has no order (passive/aura) but hint mode %s is kept (explicit hint mode)'%(aid,ab['name'],base,h['mode']))
         mode=h.get('mode',mode or ('PASSIVE' if base in SORD and not so else None) or 'PASSIVE'); lvl=h.get('lvl',lvl); order=h.get('order',order); auto=h.get('auto',auto)
         met=h.get('metrics'); met=sum(M[x] for x in met) if met is not None else metrics(ab['desc'],mode)
         if mode=='LUMBER': met=M['LUMBER']
@@ -151,6 +153,13 @@ def build(race,A,U,Q,hints):
         # dummies whose effect lives in the map script and is covered by the trigger test); a base with an engine effect needs a real metric.
         if met==M['ORDEROK'] and mode in ('NONE','UENEMY','UALLY','PENEMY','PALLY','UAIR') and base not in ('ANcl','Absk') and not h.get('orderok_ok'):
             WARN.append('ORDEROK ONLY %s %s: base %s has an engine effect - measure it (e.g. Atau taunt: "taunt": 1 + EMOVE) or set "orderok_ok": true'%(aid,ab['name'],base))
+        # active_never_silent_passive (issue #50): an active ability that ends up PASSIVE is never cast by the test (false FAIL/OK).
+        # Fail loudly unless the hints say so explicitly ("mode": "PASSIVE" or "passive_ok": true).
+        # Unmatched abilities (no object id / no base: renamed or stock hero spells in mission harnesses) only WARN.
+        if ab.get('kind')=='active' and mode=='PASSIVE' and h.get('mode')!='PASSIVE' and not h.get('passive_ok') and not h.get('skip'):
+            msg='%s %s (unit %s): active ability would be tested as PASSIVE (base %s); set a cast "mode" in the hints, or "mode": "PASSIVE" / "passive_ok": true if it is intentionally not cast'%(aid or '0',ab['name'],u['id'],base or '-')
+            if not aid or aid=='0' or aid not in A or not base: WARN.append('ACTIVE AS PASSIVE (unmatched, warning only) '+msg)
+            else: ERRORS.append('ACTIVE AS PASSIVE '+msg)
         reqs=[q['id'] for q in race.get('upgrades',[]) if re.search(re.escape(ab['name']),q.get('effect',''),re.I)]
         return dict(label='%s - %s'%(u['name'],ab['name']),caster=u['id'],abil=h.get('abil',aid or '0'),lvl=lvl,order=order or '',mode=mode,
                     metrics=met,num=h.get('num',num(ab['desc'])),win=h.get('win',6.0 if mode!='PASSIVE' else 8.0),auto=auto or '',
