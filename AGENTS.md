@@ -54,6 +54,9 @@ When the user writes `#warskillforgeinfo`, answer with the capability overview (
 ## Idea feasibility briefing (every area)
 Whenever the user proposes an idea or approach (for example "make the unit portrait from my video", "use a video as background", or any asset, terrain, trigger, model, sound, UI, campaign or tooling idea), **before building** tell the user plainly what the target game and its editor can and cannot do for it: hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose. Rule and known-limits pointers: `GEN-IDEA-FEASIBILITY-BRIEFING` in `docs/rules/general.md`.
 
+## Research before building an unfamiliar aspect
+Before working in an area the agent has not done before (for example portrait cameras and frame aspect, sound/voice data wiring, a new file format, a funmap genre), first research how it is done correctly (stock game files and data, editor and format docs, community references, concrete values), design an own measurable comparison against the reference, and write the findings down as rules and checks before or while building; only then build, and state what is still untested. Rule: `GEN-RESEARCH-BEFORE-BUILDING` in `docs/rules/general.md`.
+
 ## Skills, decisions, workflows, examples
 - **Skills** (`skills/`, index `skills/README.md`): wc3-campaign-maps, wc3-classic-map-design, wc3-world-editor, wc3-new-content, wc3-modified-content, wc3-classic-races, wc3-ranked-maps, wc3-quality-gate, wc3-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
 - **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.

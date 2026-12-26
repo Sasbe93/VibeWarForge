@@ -24,3 +24,5 @@ reusing a few general ideas is fine. See `examples/good-vs-bad/README.md`.
 The decision rules behind the skills are in `docs/decision-logic.md`, the step lists in `docs/workflows.md`.
 
 **Idea feasibility briefing (every skill):** when the user proposes an idea or approach, first tell them what the game and its editor can and cannot do for it (hard limits, what works, partial options with trade-offs, realistic alternatives) and let them choose before building (`GEN-IDEA-FEASIBILITY-BRIEFING`, `docs/rules/general.md`).
+
+**Research before building an unfamiliar aspect (every skill):** before working in an area not done before, research how it is done correctly (stock files and data, editor and format docs, community references), design an own comparison against the reference, and record the findings as rules and checks before or while building (`GEN-RESEARCH-BEFORE-BUILDING`, `docs/rules/general.md`).
