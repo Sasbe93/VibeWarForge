@@ -31,20 +31,28 @@ def check(f):
     yy,xx=np.mgrid[0:VH,0:VW]; wx=ox+xx*128; wy=oy+yy*128
     ok=[]; sc=os.path.splitext(f)[0]+'.highground_ok.json'
     if os.path.exists(sc): ok=json.load(open(sc)).get('bases',[])
-    out=[]; raised=[]; appr=[]
+    low_ok=bool(re.search(r'START_LOWERED_OK\s*::\s*\S',j))
+    for _np in [os.path.join(os.path.dirname(os.path.abspath(f)),fn) for fn in os.listdir(os.path.dirname(os.path.abspath(f)) or '.') if fn.startswith('Design_Note') and fn.endswith('.md')]:
+        try:
+            if re.search(r'START_LOWERED_OK\s*::\s*\S',open(_np,encoding='utf8',errors='replace').read()): low_ok=True
+        except OSError: pass
+    out=[]; raised=[]; appr=[]; lowered=[]
     for pl,t,x,y in bases(j):
         vx=int(round((x-ox)/128)); vy=int(round((y-oy)/128)); vx=min(max(vx,0),VW-1); vy=min(max(vy,0),VH-1)
         hl=int(np.median(L[max(vy-2,0):vy+3,max(vx-2,0):vx+3]))
         r=np.hypot(wx-x,wy-y); ring=(r>=1500)&(r<=3000)&~wat
         med=float(np.median(L[ring])) if ring.any() else hl
-        hi=hl>med; tag='RAISED' if hi else 'ok'
+        hi=hl>med; lo=hl<med; tag='RAISED' if hi else ('LOWERED' if lo else 'ok')
+        a=[o for o in ok if abs(o['pos'][0]-x)<600 and abs(o['pos'][1]-y)<600]
         if hi:
-            a=[o for o in ok if abs(o['pos'][0]-x)<600 and abs(o['pos'][1]-y)<600]
             if a: tag='RAISED-APPROVED (%s)'%a[0]['reason']; appr.append((x,y))
             else: raised.append((x,y))
+        elif lo:
+            if a or low_ok: tag='LOWERED-APPROVED (%s)'%(a[0]['reason'] if a else 'START_LOWERED_OK')
+            else: lowered.append((x,y)); tag='LOWERED-UNEXPLAINED (add cliff/ramp/shore reason or START_LOWERED_OK :: reason)'
         out.append('  P%d %-5s (%6.0f,%6.0f) hall level %d, ring median %.1f -> %s'%(pl,t,x,y,hl,med,tag))
-    st='FAIL' if len(raised)>1 else ('WARN' if raised else 'OK  ')
-    out.append('%s base elevation: %d raised unapproved, %d approved, %d bases'%(st,len(raised),len(appr),len(out)))
+    st='FAIL' if len(raised)>1 else ('WARN' if (raised or lowered) else 'OK  ')
+    out.append('%s base elevation: %d raised unapproved, %d approved, %d lowered unexplained, %d bases'%(st,len(raised),len(appr),len(lowered),len(out)))
     return st,bool(raised or appr),out
 if __name__=='__main__':
     rc=0; n=0; anyr=0

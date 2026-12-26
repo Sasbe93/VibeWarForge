@@ -181,3 +181,50 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A suburb, zoo and coast map read as a forested island: scattered pools and streams everywhere, dense tree groves, no street, no row of houses, no fenced enclosures, and a hotel without a building. Ruined arches and forest dominated, so the places were unrecognizable from above.
 - **Verify:** Manual review of the top-down preview and minimap: a player should be able to name each intended place from terrain, water, vegetation and structures, without relying on labels.
 - **Enforcement:** manual
+
+### WC3-URBAN-TERRAIN-GUIDE: Urban and suburban terrain composition checklist
+
+- **Rule:** When building a built environment (suburb, town, city, zoo, station or plaza), design it as a real built place rather than scattered buildings on forest ground:
+  1. **Street grid and frontage:** continuous readable road/cobble/paved street terrain with buildings aligned along the street frontage and clear setbacks.
+  2. **Sidewalks and borders:** curb or paving strips separating streets from lots, plus place-fitting fences, hedges, low walls or bollards (never ruined-arch walls across modern settings).
+  3. **Street furniture:** lamps/lanterns, benches, signs, mailboxes, hydrants, carts or crates placed where people use them.
+  4. **Plazas and variety:** small open squares/intersections, varied building doodads/models and roofs rather than repeating one structure, and pathing blockers inside hollow/facade building footprints so units cannot walk through walls.
+  5. **Restrained nature:** trees and water belong in parks, yards, rivers or enclosures only, so the minimap and top-down preview read as a built place instead of a forested island.
+- **Why:** A modern suburb and city map read as a forested island on the minimap (over one third water, hundreds of ruined-arch walls and trees, only four building units, no street frontage or sidewalks).
+- **Verify:** Manual review of the top-down preview, minimap and Design Note checklist: street terrain share, building frontage, sidewalks, thematic borders and lamps/signs are clearly visible.
+- **Enforcement:** manual
+
+### WC3-SUBURBAN-STREET-AND-INTERIOR: Named suburban streets and usable house interiors
+
+- **Rule:** A named suburban street must read unmistakably as a residential street: continuous paved/urban street surface, aligned house fronts, sidewalks, front-garden fences or hedges, driveways/flowerbeds and street lanterns spaced along the road. When domestic scenes matter to the story (talking indoors, searching rooms, opening mail or leaving a room), build a separate house-interior area reachable by door/teleport transition instead of staging domestic beats only in front of an exterior facade.
+- **Why:** A playtest found that a named suburban street still lacked an urban road surface and lanterns, and that the main house had no separate interior area for its domestic scenes.
+- **Verify:** Manual inspection of the top-down preview and playable street camera: road surface, house fronts, sidewalks, hedges/fences, street lanterns and (when domestic scenes exist) a separate interior region are all present.
+- **Enforcement:** manual
+
+### WC3-TEMPLATE-PLACE-REFERENCE-FIRST: Research template-based places before building
+
+- **Rule:** Before building a real-world or template-based place (zoo, suburb, coast, village, harbour, station), look up how that place type actually looks and list its defining visual elements in the Design Note. Apply species- or place-specific detail: for example, zoo enclosures tailored to each animal (cold/snow ground and pool for penguins, pool and den for bears, wooded den for wolves, signs and viewing paths), rocky islets around a sea hut, and suburban front gardens with hedges, flowerbeds and driveways. Deliberate stylization stays valid when justified in the Design Note.
+- **Why:** Generic filler enclosures and bare coastlines break immersion immediately; playtesters explicitly asked for species-appropriate habitats, rocky sea islets and real-world detail researched before building.
+- **Verify:** Manual review of the Design Note reference list against the top-down preview and in-game shots.
+- **Enforcement:** manual
+
+### WC3-MIXED-HABITAT-TILESET: Thematic foreign-tileset ground floors via declared custom mix
+
+- **Rule:** When a thematic sub-area needs ground tiles from another tileset (for example snow inside a summer zoo penguin enclosure, sand on a coast, or lava in a volcanic pit), use a declared custom tileset mix instead of substituting grey rock. Declare every foreign ground tile id as `MIXED_TILE_OK <TILE_ID> :: <reason>` in the Design Note or `war3map.j`, keep the total ground tile count within WC3's 16-tile hard limit, and keep all cliffs strictly within the main tileset's stock cliffs (foreign cliff ids can render black). Undeclared foreign ground tiles remain a `FAIL`.
+- **Why:** Strict single-tileset rejection blocked legitimate habitat floors like winter snow inside a summer map and forced ugly rock substitutes, even though the World Editor custom tileset supports up to 16 mixed stock ground tiles.
+- **Verify:** Checks: `check_map_loadable`. Rejects undeclared foreign ground tiles, validates declared `MIXED_TILE_OK` ids against stock `terrain.slk`, enforces the 16-tile cap, warns to verify the custom-tileset blend in game, and keeps foreign cliffs as `FAIL`.
+- **Enforcement:** automated
+
+### WC3-PHASE-VISIBLE-BOUNDARIES: Visible zone boundaries first; no leaking later-zone hostiles
+
+- **Rule:** Every gate between phased zones must have a visible, thematic boundary first (fence, hedge, wall, cliff, water, closed gate or building line). Pathing blockers may only supplement a visible barrier, never stand alone as an invisible wall across open ground. Later-zone hostiles must not be able to reach, aggro or attack the player's start area at mission start (keep them separated by terrain/distance, paused or hidden until their phase activates). Every terrain elevation change needs a readable visual reason (cliff, ramp, terrace or shore), never an unexplained sunken patch.
+- **Why:** A playtest immediately encountered attacking later-zone animals and keeper at mission start, ran into an invisible wall on an open field, and saw the start area inexplicably lowered.
+- **Verify:** Checks: `check_opening_review`, `check_base_elevation`, plus manual walk-through of every zone boundary and elevation step in the top-down preview and in game.
+- **Enforcement:** partial
+
+### WC3-LEVEL-SEPARATION-AND-REGRESSION-CHECK: Level separation in player view, justified terrain height, regression checklist
+
+- **Rule:** In a level-based map, level separation must hold in the player's view: units belonging to later levels stay hidden/paused and outside camera bounds or fog until their level starts, so no foreign-level unit appears in an earlier area. Start areas must not sit in an unexplained terrain depression; every height change between adjacent playable areas needs a visible reason (cliff, ramp, shore or `START_LOWERED_OK :: reason`). Before redelivering after playtest feedback, add every criticized point to a regression checklist and verify each item is actually fixed in the new build.
+- **Why:** In a redelivered level-based map, later-level zoo keepers were visible in the start street from t=0 and the previously criticized lowered start area reappeared unchanged.
+- **Verify:** Checks: `check_base_elevation`, `check_opening_review`. `check_base_elevation` warns on unexplained lowered start/base levels (`LOWERED-UNEXPLAINED`). Manual opening review lists every visible unit at t=0 with its assigned level and verifies the prior-feedback regression checklist.
+- **Enforcement:** partial

@@ -161,3 +161,37 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_end_dialogs`. Flags `CustomVictoryBJ`/`CustomDefeatBJ` in a slot loop or `ForForce` callback that lacks both guards. Selftest: `python3 tools/wc3/check_end_dialogs.py --selftest`.
 - **Enforcement:** automated
 
+### WC3-TESTMAP-HINTS-AND-STAGE-DRIVE: Always pass hints to the race test generator and cover every phase
+
+- **Rule:** Whenever generating a unit/ability test map with `tools/wc3/race_testmap/gen_testmap.py`, always pass `--hints <hints.json>` for custom abilities and inspect the printed `PLANNED TESTS` mode/order/metrics table before delivery so no active ability on a non-stock base silently falls back to `PASSIVE`. For staged or phase-chain missions, ship a complete `.ttdrive.j` stage drive walking every phase through the real mission tick functions before running delivery trigger tests.
+- **Why:** Running `gen_testmap.py` without an existing hints file planned active abilities on non-stock bases as `PASSIVE` (mode 6) so they were never cast; an incomplete stage drive left late phases, quests and victory unreached.
+- **Verify:** Checks: `check_quest_stage_drive`, plus `gen_testmap.py` warns when `--hints` is omitted (and names any sibling `*hints*.json`) and prints the full planned mode/order/metrics table; `plan.py` errors on silent active-as-PASSIVE bases (issue #50).
+- **Enforcement:** partial
+
+### WC3-TESTMAP-INSPECTABLE-UNITS: Auto and unit test maps allow selecting units for inspection
+
+- **Rule:** Generated auto trigger tests and unit/ability test maps must let the observer click and select units to inspect name, stats, abilities and buffs when the map is visible. Do not disable selection or wipe the observer's selection every tick in visible mode; in race test maps remove only the single checked unit (`SelectUnitRemoveForPlayer`) when ending a selection check rather than calling `ClearSelectionForPlayer`. Keep spoiler-protected black screens non-selectable while hidden. Note honestly that JASS cannot tell player orders from script orders on Player 0's own units without risking breaking mission triggers, so the visible-mode hint asks the observer to inspect without issuing orders.
+- **Why:** Repeated `EnableSelect(false)` and `ClearSelectionForPlayer` every 0.03 s prevented observers from inspecting any unit in trigger tests, and race tests wiped manual clicks after each check.
+- **Verify:** Manual check in game when running `-spoiler on` / visible unit test maps, plus static assertions in `tools/wc3/selftest_audit_fixes.py`.
+- **Enforcement:** manual
+
+### WC3-STAGE-DRIVE-BUDGET: Stage drive budget must cover the whole phase chain
+
+- **Rule:** In mission trigger tests with a `.ttdrive.j` stage drive, `TT_DRIVESTEPS` must be large enough to walk the entire phase chain (or each drive step must advance a complete phase). `gen_trigger_test.py` auto-sizes `TT_DRIVESTEPS` from the drive file (minimum 32, override with `--drive-steps N`). If the drive hits `TT_DRIVESTEPS` before reaching `gTTDriveDone`, victory or defeat, the harness must report a distinct `BUDGET EXHAUSTED` failure instead of silently stopping and letting late quests fail as broken mission logic.
+- **Why:** A hardcoded 12-step budget ran out partway through a long multi-phase mission, producing misleading failures on late quests, timers and victory that had never been reached.
+- **Verify:** Static assertions on `gen_trigger_test.py` (`estimate_drive_steps`, `--drive-steps`, `BUDGET EXHAUSTED`) in `tools/wc3/selftest_audit_fixes.py`.
+- **Enforcement:** manual
+
+### WC3-OBJ-BASE-ID-EXISTS: Every custom object orig/base id must exist in stock WC3 data
+
+- **Rule:** Every entry in `war3map.w3a`, `war3map.w3u`, `war3map.w3t`, `war3map.w3b`, `war3map.w3d`, `war3map.w3h` and `war3map.w3q` must reference an `orig`/base id that exists in the corresponding stock WC3 data table (`abilitydata.slk`, `unitdata.slk`, `itemdata.slk`, `destructabledata.slk`, `doodads.slk`, `abilitybuffdata.slk`, `upgradedata.slk`, plus `*abilityfunc.txt`/`*unitfunc.txt`). A nonexistent base id silently leaves custom abilities at level 0 in game so casts never fire.
+- **Why:** A custom ability built on a plausible-looking but nonexistent stock ability id passed delivery checks and failed in game with ability level 0 and rejected casts.
+- **Verify:** Checks: `check_obj_base_ids`. Fails on any unknown `orig` id (supports v1/v2/v3 object data; emits `WATCH` when stock data is unavailable). Exemption: `OBJ_BASE_OK <id> :: <reason>`. Selftest: `python3 tools/wc3/check_obj_base_ids.py --selftest`.
+- **Enforcement:** automated
+
+### WC3-TESTMAP-POST-VICTORY-NO-STALL: No post-victory stall FAIL, true step upper bound, repeat collapse
+
+- **Rule:** In generated mission trigger tests, reaching victory or defeat for the first time resets the watchdog clock, raises the limit for the outro/report phase and renames the active phase so the outro cannot falsely stall-fail as the previous hold step. Hold loops measure real elapsed game time via `gTTClock`, stage-drive waits exit immediately when victory fires, `TT_STEPS` is a true upper bound including stage-drive steps and final report checks, and consecutive identical `TT_Log` lines collapse with a repeat count so failures stay readable.
+- **Why:** A mission run reached victory and then stall-failed in the outro at step 49 against a stated maximum of 47 steps because victory did not reset the watchdog, hold loops counted fixed ticks instead of elapsed time and `TT_STEPS` excluded drive/report steps.
+- **Verify:** Static assertions on `gen_trigger_test.py` in `tools/wc3/selftest_audit_fixes.py`.
+- **Enforcement:** manual

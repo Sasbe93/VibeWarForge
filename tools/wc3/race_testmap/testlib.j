@@ -1020,8 +1020,8 @@ function RT_SelEnd takes unit u, string what returns boolean
     local boolean mdl = RT_ModelOk(GetUnitTypeId(u))
     local string c = ""
     call RT_Log("  SELECT " + what + ": selected=" + RT_B(sel) + " | " + RT_SelInfo(u) + " collision=" + R2S(BlzGetUnitCollisionSize(u)) + " modelFileExists=" + RT_B(mdl))
-    // parallel_lanes: selection stays enabled afterwards (the observer may click units); only the check selection is cleared
-    call ClearSelectionForPlayer(Player(0))
+    // observer_inspect (issue #53): keep selection enabled and remove only the test unit, never wipe the observer's own selection
+    call SelectUnitRemoveForPlayer(u, Player(0))
     if gSelLock == gAct then
         set gSelLock = -1
     endif

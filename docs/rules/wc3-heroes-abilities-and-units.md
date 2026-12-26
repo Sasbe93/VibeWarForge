@@ -244,3 +244,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** In a playtest, casting a hero summon whose tooltip described a wolf produced a lane-creep unit instead; players plan around the promised unit's role, stats and duration, and a check that only verifies the ability exists cannot catch the mismatch.
 - **Verify:** Checks: `check_summon_tooltip_unit`. Compares creature words in the tooltip with the names of the unit types the ability data or the spell trigger creates, and warns (`summon_tooltip_mismatch`) on a mismatch. Heuristic: tooltips that describe a summon without naming it, random summons and indirect script chains are not judged; confirm summons in game. Exemption: `SUMMON_TOOLTIP_OK <abilId> :: <reason>`.
 - **Enforcement:** partial
+
+### WC3-CHARACTER-MODEL-FIT: Choose character models by age, humanity, silhouette, clothing and held items
+
+- **Rule:** Select stock or custom models for named characters by matching their real traits: age (child vs adult), humanity (humanlike vs beast/ogre/monster), silhouette/build, clothing and held items/weapons, adjusting `modelScale` to fit height. Prefer child or apprentice models for a child protagonist (never a burly adult villager or generic monster) and a bulky, humanlike model without mismatched weapons/hoods for a large gentle guardian (for example a claw druid rather than an axe-wielding half-hood beastmaster). When no stock model fits without breaking the character's identity, import a fitting custom model within the file-size budget instead of settling for a poor substitute.
+- **Why:** Mismatched character models (an adult father model for a child protagonist, an ogre or axe-and-half-hood beastmaster for a large bearded guardian) break character identity immediately before a single line of dialogue plays.
+- **Verify:** Manual review of each named character's model assignment in the Design Note (age, humanity, build, clothing, held item, scale) and in-game/portrait preview inspection.
+- **Enforcement:** manual

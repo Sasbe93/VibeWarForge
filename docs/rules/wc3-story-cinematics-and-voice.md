@@ -139,3 +139,24 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Players ignore interactable objectives that give no visible cue that waiting or standing nearby makes progress.
 - **Verify:** Checks: `check_nonobvious_signals`. Known static limit: heuristic trigger detection; also answer Self-Review Q12.
 - **Enforcement:** partial
+
+### WC3-STORY-MUSIC-LOOPS: Original place-fitting music loops in story maps
+
+- **Rule:** Story and campaign maps with distinct places or phases should include a music step: compose short, seamless, original place-fitting loops (for example a gentle music-box-like theme for a quiet street or whimsical scene), never copyrighted or recognizable licensed melodies. Keep audio file size mindful (compressed, trimmed loops), mix music quietly beneath dialogue voices, and switch tracks cleanly with the story phase or area transition. Competitive/ranked maps may keep stock music, and deliberate silence is valid when justified in the Design Note.
+- **Why:** Playtesters asked for atmospheric, place-fitting music tailored to each story area without risking copyright infringement or bloated map archives.
+- **Verify:** Manual review of the Design Note music plan (original composition confirmed, loop length, file size, voice ducking/level and phase-switch triggers) and listening check before delivery.
+- **Enforcement:** manual
+
+### WC3-ADAPTATION-ORIGIN-BEAT-INTRO: Stage the defining origin beat and clear first destination
+
+- **Rule:** When adapting a story whose premise hinges on a defining origin event (for example an arrival, abandonment, catastrophe or call to action), stage that origin beat as the opening intro instead of dropping the player into an unexplained aftermath. Immediately after the intro ends, make the first playable destination unambiguous with visible guidance from the player's spawn (facing, sightline, ping, quest text or subtle path cue).
+- **Why:** An adaptation opened without its iconic premise scene, leaving players disoriented about both the story setup and where to go first.
+- **Verify:** Manual review of the opening sequence against the source premise and the first 30 seconds after player control begins (camera, destination visibility, quest hint and path cue).
+- **Enforcement:** manual
+
+### WC3-LEVEL-INTRO-REAL-CINEMATIC: Level-map intros must be real cinematics, not stub scenes
+
+- **Rule:** When a level-based adaptation opens with an iconic scene (arrival, departure or introduction), build it as a proper cinematic, never a bare skeleton or stub: enable letterbox mode and purposeful camera shots, include every named participant from the scene cast list with a fitting model, give every speaking figure voiced paraphrased lines, and use fitting prop models (for example a bundle or letter prop must not look like a generic treasure scroll). Transition from the intro into Level 1 with a deliberate fade, narration or quest announcement rather than an abrupt unexplained pull.
+- **Why:** A delivered level-based map opened with a minimal stub intro where a key figure stayed silent, an expected participant was missing, a central prop used a generic treasure scroll model and the player was abruptly pulled into Level 1.
+- **Verify:** Manual opening review comparing the intro scene against the Design Note cast list, verifying every speaking figure has voiced lines, checking each prop model fits its role, and confirming a narrated fade/quest transition into Level 1.
+- **Enforcement:** manual

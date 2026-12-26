@@ -663,13 +663,28 @@ function TT_Time takes nothing returns string
     endif
     return "[" + I2S(s / 60) + ":" + r + "]"
 endfunction
+function TT_LogFlushRepeat takes nothing returns nothing
+    if gTTPrevLogN > 1 then
+        call Preload(TT_Time() + " -- (previous line repeated " + I2S(gTTPrevLogN) + " times total)")
+    endif
+    set gTTPrevLogN = 0
+endfunction
 function TT_Log takes string s returns nothing
+    // collapse consecutive identical lines so FAILs stay visible (issue #58)
+    if s == gTTPrevLog and gTTPrevLogN > 0 then
+        set gTTPrevLogN = gTTPrevLogN + 1
+        return
+    endif
+    call TT_LogFlushRepeat()
+    set gTTPrevLog = s
+    set gTTPrevLogN = 1
     call Preload(TT_Time() + " -- " + s)
     if not gTTSpoiler then
         call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 6.0, "|cffffcc00[TT]|r " + s)
     endif
 endfunction
 function TT_Flush takes nothing returns nothing
+    call TT_LogFlushRepeat()
     call PreloadGenEnd(TT_FILE)
 endfunction
 
@@ -782,6 +797,7 @@ function TT_Watchdog takes nothing returns nothing
     endloop
     set gTTNotRun = n + IMaxBJ(0, TT_STEPS - gTTStep - n)
     call TT_Log("SUMMARY OK " + I2S(gTTOk) + " FAIL " + I2S(gTTFail) + " WATCH " + I2S(gTTWatch) + " NOT RUN " + I2S(gTTNotRun) + " -- RUN ABORTED: STALLED at step " + I2S(gTTStep) + ": " + gTTCurName)
+    call TT_LogFlushRepeat()
     call TT_WriteCheck("stalled")
     set gTTDone = true
     set msg = "|cffff3030TEST RUN STALLED at step " + I2S(gTTStep) + " / " + I2S(TT_STEPS) + "|r"
@@ -855,6 +871,12 @@ function TT_Victory takes player p, boolean dlg, boolean scores returns nothing
     if gTTOwner != null and p != gTTOwner and IsPlayerEnemy(p, gTTOwner) then
         set gTTVicLoss = gTTVicLoss + 1
     endif
+    // reset watchdog once on first victory so outro/report does not stall-fail at the prior step (issue #58)
+    if gTTVictory == 1 and not gTTStalled then
+        set gTTLastT = TimerGetElapsed(gTTClock)
+        set gTTCurName = "outro / report (after victory)"
+        set gTTLimit = RMaxBJ(gTTLimit, TT_SCENEMAX + TT_STALLGRACE)
+    endif
     set gTTEvents = gTTEvents + 1
     call TT_Log("event: VICTORY reached (CustomVictoryBJ intercepted, game goes on)")
     call TimerStart(CreateTimer(), 1.0, false, function TT_SceneRecoverLater)
@@ -863,6 +885,11 @@ function TT_Defeat takes player p, string msg returns nothing
     set gTTDefeat = gTTDefeat + 1
     if gTTOwner != null and p != gTTOwner and IsPlayerEnemy(p, gTTOwner) then
         set gTTDefWin = gTTDefWin + 1
+    endif
+    if gTTDefeat == 1 and not gTTStalled then
+        set gTTLastT = TimerGetElapsed(gTTClock)
+        set gTTCurName = "outro / report (after defeat)"
+        set gTTLimit = RMaxBJ(gTTLimit, TT_SCENEMAX + TT_STALLGRACE)
     endif
     set gTTEvents = gTTEvents + 1
     call TT_Log("event: DEFEAT reached (CustomDefeatBJ intercepted): " + msg)
@@ -1178,13 +1205,22 @@ function TT_KeepProbe takes nothing returns nothing
     endif
 endfunction
 function TT_NoControl takes nothing returns nothing
-    // the player controls nothing: selection is off and re-applied every 0.03 s (scenes may re-enable it); without a
-    // selection no order can be given. No EnableUserControl(false): it can block chat input (-spoiler). No order-event
-    // blocker: JASS cannot tell player orders from script orders (scenes, gate casts).
-    call EnableSelect(false, false)
-    call EnableDragSelect(false, false)
-    call EnablePreSelect(false, false)
-    call ClearSelectionForPlayer(Player(0))
+    // observer_inspect (issue #53): while spoiler protection hides the screen, keep selection off so stray clicks do nothing;
+    // when the map is visible (fullvis or -spoiler on), allow clicking/selecting units to inspect stats/abilities/buffs and
+    // do NOT clear the observer's selection every 0.03 s. No EnableUserControl(false): it can block chat input (-spoiler).
+    // No blanket order blocker: JASS cannot tell player orders from script orders (scenes, gate casts).
+    if gTTSpoiler then
+        call EnableSelect(false, false)
+        call EnableDragSelect(false, false)
+        call EnablePreSelect(false, false)
+        call ClearSelectionForPlayer(Player(0))
+        set gTTSelOn = false
+    elseif not gTTSelOn and not gTTCine then
+        call EnableSelect(true, true)
+        call EnableDragSelect(true, true)
+        call EnablePreSelect(true, true)
+        set gTTSelOn = true
+    endif
 endfunction
 function TT_Black takes nothing returns nothing
     call TT_KeepProbe()
@@ -1218,14 +1254,20 @@ function TT_Chat takes nothing returns nothing
         call FogMaskEnable(false)
         call MultiboardSuppressDisplay(false)
         call TT_MiniCover(false)
+        call EnableSelect(true, true)
+        call EnableDragSelect(true, true)
+        call EnablePreSelect(true, true)
+        set gTTSelOn = true
         call ClearTextMessages()
         call TT_ShowHint()
-        call TT_Log("spoilers visible (-spoiler on)")
+        call TT_Log("spoilers visible (-spoiler on; clicking units to inspect is enabled - do not issue orders)")
     elseif s == "-spoiler off" then
         call TT_Log("spoiler protection active again (-spoiler off)")
         set gTTSpoiler = true
         call FogEnable(true)
         call FogMaskEnable(true)
+        set gTTSelOn = false
+        call TT_NoControl()
         call TT_MiniCover(true)
         call ClearTextMessages()
         call TT_ShowHint()
@@ -1650,25 +1692,33 @@ function TT_StageDrive takes nothing returns nothing
                 call TT_KillSpawns()
             endif
             call ExecuteFunc("TestStageRead")
-            exitwhen gTTDriveStage != s0 or gTTDriveDone or t >= TT_STEPMAX or gTTDefeat > 0
+            exitwhen gTTDriveStage != s0 or gTTDriveDone or t >= TT_STEPMAX or gTTVictory > 0 or gTTDefeat > 0
         endloop
         set gTTBoost = 0
-        // a scene that started in this step gets the rest of the same 10 s budget (sleeps inside scenes are scaled)
-        call TT_WaitScenes(RMaxBJ(0.0, TT_STEPMAX - t))
-        if gTTDriveStage != s0 or gTTDriveDone then
+        // if victory already fired, TT_Report waits for the outro scene once (issue #58)
+        if gTTVictory == 0 then
+            call TT_WaitScenes(RMaxBJ(0.0, TT_STEPMAX - t))
+        endif
+        if gTTDriveStage != s0 or gTTDriveDone or gTTVictory > 0 then
             call TT_Res(1, "stage drive :: stage " + I2S(s0) + " -> " + I2S(gTTDriveStage) + " after " + R2SW(t, 1, 2) + " s")
         else
             call TT_Res(3, "stage drive :: stage " + I2S(s0) + " did not advance within " + R2SW(TT_STEPMAX, 1, 0) + " s (stage chain stuck)")
             exitwhen true
         endif
-        call TT_TargetPass(1)
+        if gTTVictory == 0 and gTTDefeat == 0 then
+            call TT_TargetPass(1)
+        endif
         set step = step + 1
     endloop
+    if step >= TT_DRIVESTEPS and not gTTDriveDone and gTTVictory == 0 and gTTDefeat == 0 then
+        call TT_Res(3, "stage drive :: BUDGET EXHAUSTED after " + I2S(step) + " steps (TT_DRIVESTEPS=" + I2S(TT_DRIVESTEPS) + ", last stage " + I2S(gTTDriveStage) + "; chain incomplete - increase --drive-steps or advance a full phase per step)")
+    endif
     set gTTDriveOn = false
 endfunction
 function TT_Run takes nothing returns nothing
     local integer i
     local real t
+    local real t0
     local integer ev
     call TriggerSleepAction(1.0)
     set gTTProbe = TT_PROBE()
@@ -1752,6 +1802,7 @@ function TT_Run takes nothing returns nothing
             call TT_Stage(gTTName[i] + " (hold)", 0.0)
             call TT_Res(1, gTTName[i] + " :: passed by the stage drive (chain reached its last stage)")
         elseif gTTHold[i] then
+            set t0 = TimerGetElapsed(gTTClock)
             set t = 0.0
             call TT_Stage(gTTName[i] + " (hold)", TT_HOLDMAX + TT_SCENEMAX)
             call TT_Move(gTTProbe, gTTX[i], gTTY[i])
@@ -1762,13 +1813,14 @@ function TT_Run takes nothing returns nothing
             loop
                 exitwhen gTTVictory > 0 or t >= TT_HOLDMAX
                 call TriggerSleepAction(0.5)
-                set t = t + 0.5
+                set t = TimerGetElapsed(gTTClock) - t0
                 call TT_FastForward()
                 call TT_KeepProbe()
                 call TT_KillSpawns()
                 if gTTCine then
                     call TT_SayWait("the scene to end (Esc skips)")
                     call TT_WaitScenes(TT_SCENEMAX)
+                    set t = TimerGetElapsed(gTTClock) - t0
                 endif
                 call SetUnitX(gTTProbe, gTTX[i])
                 call SetUnitY(gTTProbe, gTTY[i])
@@ -1990,7 +2042,14 @@ def instkill_jass(L):
                 '            endif', '        endif', '        set i = i + 1', '    endloop', '    call SetUnitInvulnerable(c, false)', '    set c = null', 'endfunction']
     out += ['function TT_InstKillAll takes nothing returns nothing'] + (calls or ['    // no objective group killed by a spell handler']) + ['endfunction']
     return out
-def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False):
+def estimate_drive_steps(drive_src):
+    if not drive_src:
+        return 12
+    nums = [int(m) for m in re.findall(r'gTTDriveStage\s*==\s*(\d+)', drive_src)]
+    branches = len(re.findall(r'\b(?:if|elseif)\b', drive_src))
+    return min(128, max(32, (max(nums) + 16 if nums else 0), branches * 2 + 8))
+
+def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False, drivesteps=0):
     J = J.replace('\r\n', '\n')
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
     # 0) difficulty dialog: answered automatically
@@ -2036,14 +2095,17 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     for k, v in HOOKS.items():
         J = re.sub(r'(?<![\w.])%s\s*\(' % k, v + '(', J)
     # 3) globals + lib after endglobals
-    T = A['targets']; D = A['deaths']; steps = len([t for t in T]) + len([d for d in D if (d['kind'] == 'defeat') == (variant == 'defeat')]) + 8 + len(timers) + (2 * len(A.get('guardobj', [])) + 1 if variant == 'main' else 0)
+    _ds = drivesteps if drivesteps > 0 else estimate_drive_steps(A.get('drive', ''))
+    T = A['targets']; D = A['deaths']
+    # true upper bound including stage drive budget and final report checks (issues #55, #58)
+    steps = len([t for t in T]) + len([d for d in D if (d['kind'] == 'defeat') == (variant == 'defeat')]) + 12 + len(timers) + (_ds if A.get('drive') else 0) + (2 * len(A.get('guardobj', [])) + 1 if variant == 'main' else 0)
     G = ['    // ---- trigger test', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
-         '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = 12', '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
+         '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = %d' % _ds, '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'),
          '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
          '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    constant boolean TT_PROBE_WAIT = %s' % ('true' if fullvis else 'false'), '    integer gTTDefWin = 0', '    integer gTTVicLoss = 0', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
-         '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
+         '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTSelOn = false', '    string gTTPrevLog = ""', '    integer gTTPrevLogN = 0', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
          '    boolean array gTTFired', '    string array gTTTName', '    real array gTTX', '    real array gTTY', '    integer array gTTKind', '    boolean gTTMuxOn = false', '    integer gTTMuxN = 0', '    integer array gTTMux', '    boolean array gTTMuxable', '    integer array gTTAb',
          '    string array gTTOrder', '    integer array gTTOType', '    string array gTTName', '    string array gTTPre', '    integer array gTTState', '    boolean array gTTHasGuard',
          '    boolean array gTTHold', '    integer gTTN = 0', '    real gTTLastSpawn = -10.0'] + ['    integer %s = 0' % v for v in
@@ -2289,6 +2351,7 @@ def main():
     ap.add_argument('--plan', help='write the analysis (targets, deaths, untestable) as JSON')
     ap.add_argument('--difficulty', type=int, default=1, choices=[0, 1, 2, 3], help='answer of the in-game difficulty dialog (DS_Show): 0 Easy .. 3 Brutal')
     ap.add_argument('--drive', help='JASS file with TestStageDrive/TestStageRead that fast-forwards the mission stage chain (default: <map>.ttdrive.j next to the map)')
+    ap.add_argument('--drive-steps', type=int, default=0, help='max stage-drive steps (0 = auto-size from the .ttdrive.j file, minimum 32)')
     ap.add_argument('--unit-covered', action='append', default=[], help='timer callback name prefix whose effect the unit test covers (e.g. FF_): not fired = info, not WATCH')
     ap.add_argument('--visibility', default='auto', choices=['auto', 'protected', 'full'], help='spoiler protection: protected (campaign default, -spoiler on/off), full (multiplayer custom map: visible from the start, no spoiler command), auto (full when the Design Note GAME_FORM is multiplayer)')
     a = ap.parse_args()
@@ -2357,7 +2420,7 @@ def main():
         sys.exit(0)
     res = []
     for variant in (['main', 'defeat'] if a.check else [a.variant]):
-        TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis)
+        TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis, drivesteps=a.drive_steps)
         TJ, _dlg = auto_dialogs(TJ)
         if _dlg: print('  auto test: dialogs closed automatically (no player choice):', ', '.join(_dlg))
         ok, msg = pjass(TJ)

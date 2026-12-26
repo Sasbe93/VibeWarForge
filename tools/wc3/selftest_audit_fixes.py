@@ -647,6 +647,125 @@ def test_active_never_silent_passive() -> None:
     RP.ERRORS.clear()
 
 
+
+
+def test_daily_issues_52_to_67() -> None:
+    import subprocess
+    import struct
+    import tempfile
+    import importlib
+    from pathlib import Path
+    root = Path(ROOT)
+    # Issue #52: gen_testmap warns when --hints omitted and prints PLANNED TESTS
+    gt_src = (root / "tools" / "wc3" / "race_testmap" / "gen_testmap.py").read_text(encoding="utf-8")
+    need("--hints not passed" in gt_src and "PLANNED TESTS" in gt_src,
+         "gen_testmap.py must warn on missing --hints and print PLANNED TESTS table (issue #52)")
+
+    # Issue #53: race_testmap preserves observer selection; trigger test allows inspection when visible
+    tl_src = (root / "tools" / "wc3" / "race_testmap" / "testlib.j").read_text(encoding="utf-8")
+    drv_src = (root / "tools" / "wc3" / "race_testmap" / "driver.j").read_text(encoding="utf-8")
+    sel_end = tl_src.split("function RT_SelEnd", 1)[1].split("endfunction", 1)[0]
+    need("SelectUnitRemoveForPlayer(u, Player(0))" in sel_end and "ClearSelectionForPlayer" not in sel_end,
+         "RT_SelEnd must remove only the test unit, not wipe observer selection (issue #53)")
+    rt_fin = drv_src.split("function RT_Finish takes", 1)[1].split("endfunction", 1)[0]
+    need("ClearSelectionForPlayer" not in rt_fin,
+         "RT_Finish must not clear observer selection (issue #53)")
+
+    gtt_src = (root / "tools" / "wc3" / "mission_testmap" / "gen_trigger_test.py").read_text(encoding="utf-8")
+    noc = gtt_src.split("function TT_NoControl", 1)[1].split("endfunction", 1)[0]
+    need("if gTTSpoiler then" in noc and "EnableSelect(true, true)" in noc,
+         "TT_NoControl must allow selection when visible (issue #53)")
+
+    # Issue #55: auto-sized drive budget and explicit BUDGET EXHAUSTED message
+    sys.path.insert(0, str(root / "tools" / "wc3" / "mission_testmap"))
+    import gen_trigger_test as GTT
+    need(GTT.estimate_drive_steps("") == 12, "empty drive keeps default 12")
+    big_drive = "\n".join(f"if gTTDriveStage == {i} then" for i in range(25))
+    ds = GTT.estimate_drive_steps(big_drive)
+    need(ds >= 40, f"expected >= 40 drive steps for 25 stages, got {ds}")
+    need("BUDGET EXHAUSTED" in gtt_src and "--drive-steps" in gtt_src,
+         "gen_trigger_test.py must report BUDGET EXHAUSTED and support --drive-steps (issue #55)")
+
+    # Issue #58: post-victory watchdog reset, elapsed hold clock, exit on victory, TT_STEPS upper bound, log repeat collapse
+    vic = gtt_src.split("function TT_Victory", 1)[1].split("endfunction", 1)[0]
+    need("gTTLastT = TimerGetElapsed(gTTClock)" in vic and "outro / report (after victory)" in vic,
+         "TT_Victory must reset watchdog and rename phase (issue #58)")
+    need("exitwhen gTTDriveStage != s0 or gTTDriveDone or t >= TT_STEPMAX or gTTVictory > 0 or gTTDefeat > 0" in gtt_src,
+         "TT_StageDrive wait loop must exit on victory (issue #58)")
+    need("set t = TimerGetElapsed(gTTClock) - t0" in gtt_src,
+         "Hold loop must count real elapsed time (issue #58)")
+    need("(_ds if A.get('drive') else 0)" in gtt_src,
+         "TT_STEPS must include stage-drive budget (issue #58)")
+    need("TT_LogFlushRepeat" in gtt_src and "gTTPrevLogN" in gtt_src,
+         "TT_Log must collapse consecutive identical lines (issue #58)")
+
+    # Issue #56: check_obj_base_ids selftest passes
+    r56 = subprocess.run([sys.executable, str(root / "tools" / "wc3" / "check_obj_base_ids.py"), "--selftest"],
+                         capture_output=True, text=True)
+    need(r56.returncode == 0, f"check_obj_base_ids --selftest failed: {r56.stdout} {r56.stderr}")
+
+    # Issue #57: check_map_loadable mixed tileset declaration check (logic via temp MPQ)
+    sys.path.insert(0, str(root / "tools" / "lib" / "wc3"))
+    sys.path.insert(0, str(root / "tools" / "wc3"))
+    from mpq import write_mpq
+    import check_map_loadable as CML
+    W, H = 8, 8
+    VW, VH = W + 1, H + 1
+    tiles = [b"Ldrt", b"Lgrs", b"Wsnw"]
+    w3e = bytearray(b"W3E!" + struct.pack("<i", 11) + b"L" + struct.pack("<ii", 1, len(tiles))) + b"".join(tiles)
+    w3e += struct.pack("<i", 1) + b"CLdi" + struct.pack("<iiff", VW, VH, 0.0, 0.0)
+    w3e += bytes([0, 0x20, 0, 0x20, 0, 0, 2]) * (VW * VH)
+    w3i = struct.pack("<iii", 25, 1, 6059) + b"T\0A\0D\0R\0" + bytes(32 + 16) + struct.pack("<iii", W, H, 0x0041) + b"L"
+    def mk_map(j_body, design_note=None, w3e_bytes=None, name="MixTest"):
+        td = tempfile.mkdtemp()
+        mp = os.path.join(td, "mix.w3x")
+        j_src = (
+            "function InitCustomPlayerSlots takes nothing returns nothing\nendfunction\n"
+            "function config takes nothing returns nothing\nendfunction\n"
+            f"function main takes nothing returns nothing\n{j_body}\nendfunction\n"
+        )
+        files = {
+            "war3map.w3i": w3i,
+            "war3map.w3e": w3e_bytes if w3e_bytes is not None else bytes(w3e),
+            "war3map.j": j_src.encode("utf-8"),
+            "war3mapMap.blp": b"BLP1" + bytes(16),
+            "war3mapPreview.tga": bytes(18),
+            "war3map.wts": f"STRING 1\n{{\n{name}\n}}\n".encode("utf-8"),
+            "_rolled": True,
+        }
+        hdr = b"HM3W" + struct.pack("<i", 0) + name.encode("utf-8") + b"\0" + struct.pack("<ii", 0x0041, 1)
+        hdr += bytes(512 - len(hdr))
+        write_mpq(mp, files, prefix=hdr)
+        if design_note is not None:
+            with open(os.path.join(td, "Design_Note_mix.md"), "w", encoding="utf-8") as nf:
+                nf.write(design_note)
+        return mp
+    # 1) Undeclared foreign tile -> FAIL
+    f1, _w1 = CML.check(mk_map("    // no mix declaration"))
+    need(any("foreign tilesets" in x and "Wsnw" in x for x in f1), f"undeclared foreign tile must FAIL, got {f1}")
+    # 2) Declared in sibling Design_Note*.md -> allowed with WARN
+    f2, w2 = CML.check(mk_map("", design_note="MIXED_TILE_OK Wsnw :: penguin enclosure snow floor\n"))
+    need(not any("foreign tilesets" in x or "MIXED_TILE_OK" in x for x in f2), f"declared stock mixed tile (Design_Note) must not FAIL, got {f2}")
+    need(any("custom tileset mix declared" in x and "Wsnw" in x for x in w2), f"declared mixed tile (Design_Note) should WARN, got {w2}")
+    # 3) Declared inside main() body (preserved by wegen.convert) -> allowed with WARN
+    f2b, w2b = CML.check(mk_map("    // MIXED_TILE_OK Wsnw :: coastal snow habitat"))
+    need(not any("foreign tilesets" in x or "MIXED_TILE_OK" in x for x in f2b), f"declared stock mixed tile (in main) must not FAIL, got {f2b}")
+    need(any("custom tileset mix declared" in x and "Wsnw" in x for x in w2b), f"declared mixed tile (in main) should WARN, got {w2b}")
+    # 4) Invalid declared tile id that IS in the map -> FAIL when stock data present
+    w3e_bad = bytearray(b"W3E!" + struct.pack("<i", 11) + b"L" + struct.pack("<ii", 1, 2)) + b"LdrtQzzz"
+    w3e_bad += struct.pack("<i", 1) + b"CLdi" + struct.pack("<iiff", VW, VH, 0.0, 0.0)
+    w3e_bad += bytes([0, 0x20, 0, 0x20, 0, 0, 2]) * (VW * VH)
+    f4, _w4 = CML.check(mk_map("", design_note="MIXED_TILE_OK Qzzz :: invalid\n", w3e_bytes=bytes(w3e_bad), name="MixBad"))
+    if any("not found in stock terrain" in x for x in f4) or os.environ.get("WC3_STOCK_DATA"):
+        need(any("not found in stock terrain" in x and "Qzzz" in x for x in f4), f"invalid declared tile must FAIL when stock data present, got {f4}")
+    importlib.reload(CML)
+
+    # Issue #67: check_base_elevation warns on unexplained lowered start
+    be_src = (root / "tools" / "wc3" / "check_base_elevation.py").read_text(encoding="utf-8")
+    need("LOWERED-UNEXPLAINED" in be_src and "START_LOWERED_OK" in be_src,
+         "check_base_elevation.py must warn on unexplained lowered start (issue #67)")
+
+
 def main() -> int:
     tests = [
         test_zero_items_never_silent_pass,
@@ -665,6 +784,7 @@ def main() -> int:
         test_detection_metric,
         test_concise_pass_log,
         test_active_never_silent_passive,
+        test_daily_issues_52_to_67,
     ]
     for fn in tests:
         fn()

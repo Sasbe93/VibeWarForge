@@ -20,3 +20,8 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Every custom hero has a distinct displayed name and an intentional weapon range/type (INT/caster melee heroes warn unless justified with `HERO_ARCHETYPE_OK`).
 - [ ] Enemy classes (air, invisible, heavy armor, casters) have reachable player counters planned before first contact.
 - [ ] Every claimed sacrifice or branching choice is checked for bypasses so dialogue, quest text, and difficulty agree.
+- [ ] Map structure evaluated explicitly (separated levels vs connected world vs campaign chapter vs multiplayer variant); asked the user if ambiguous (GEN-EVALUATE-MAP-TYPE-FIRST).
+- [ ] For real-world/template-based places (zoo, suburb, coast, village), reference traits are researched and listed in the Design Note; urban/suburban areas plan street grid, frontage, sidewalks, lamps, hedges/fences and interiors (WC3-TEMPLATE-PLACE-REFERENCE-FIRST, WC3-URBAN-TERRAIN-GUIDE, WC3-SUBURBAN-STREET-AND-INTERIOR).
+- [ ] Named character models match age, humanity, silhouette, clothing and held items; imports planned if stock models fail (WC3-CHARACTER-MODEL-FIT).
+- [ ] Story maps with distinct areas/phases plan original, seamless, size-mindful music loops ducked under voices (WC3-STORY-MUSIC-LOOPS).
+- [ ] Mixed habitat ground tiles (if any) are declared with `MIXED_TILE_OK <TILE_ID> :: <reason>` within the 16-tile cap; cliffs remain main-tileset stock (WC3-MIXED-HABITAT-TILESET).

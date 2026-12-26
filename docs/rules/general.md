@@ -447,3 +447,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A user asked whether a dummy spellcaster caused a constant effect. The agent answered yes and changed the dummy caster setup without checking; the next build had no viewable tooltips and no health bars. The explanation had only been the user's guess and was never verified. Agreeing with an unproven diagnosis misleads the user, spends a repair round on the wrong cause and risks regressions in unrelated systems.
 - **Verify:** The reply or fix report names the suggested cause, what was checked, and whether the evidence confirmed it, contradicted it or left it unverified; manual.
 - **Enforcement:** manual
+
+### GEN-EVALUATE-MAP-TYPE-FIRST: Explicitly evaluate which map structure fits before building
+
+- **Rule:** After a map request, explicitly evaluate which map type fits before creating terrain or triggers: strictly separated level-based areas (with teleport/fade transitions and optional area reuse), one connected world, a multi-chapter campaign, or a multiplayer variant. Record the choice and reason in the Design Note; if the request is ambiguous or two structures both fit, ask the user (including a "your choice" option) instead of silently picking one. Connected maps remain valid when they fit the request or the user chooses them.
+- **Why:** A story sequence with sequential locations needed strictly separated levels so later-area content could never appear early, but was silently built as one connected zoned map with invisible blockers. That single structural mismatch caused leaking later-zone hostiles, invisible walls on open fields and an unclear first objective that layout tweaks could not cure.
+- **Verify:** Manual review of the Design Note before building: the chosen map structure is stated explicitly with its reason (or confirmed with the user).
+- **Enforcement:** manual

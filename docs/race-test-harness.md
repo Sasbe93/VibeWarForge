@@ -128,3 +128,9 @@ Tests reported as NOT RUN after a stall also get the buffered detail of their la
 
 ## Results folder per project
 `gen_testmap.py --project X` writes `CustomMapData\X\unit_results.txt`, the same folder the mission trigger tests use (`trigger_main_results.txt`, `trigger_defeat_results.txt`, see docs/mission-trigger-test.md). Without `--project` the file is `CustomMapData\<logdir>\unit_results.txt` (`--logdir`, default `RaceTest`; `--resfile` overrides the file name). Check: `tools/wc3/check_test_results.py`.
+
+## Always pass `--hints` and review planned modes (issue #52)
+Pass `--hints <hints.json>` whenever generating a unit/ability test map for custom abilities. If `--hints` is omitted, `gen_testmap.py` prints a warning and lists any sibling `*hints*.json` files found next to `--race` or `--pack`. It also prints a `PLANNED TESTS` summary showing each test's ability id, planned `mode`, `order`, and `metrics` bitmask so you can verify every custom active ability is actually cast before delivery.
+
+## Observer unit inspection (issue #53)
+Selection stays enabled in race test maps so the observer can click units to read stats, abilities and buffs. When a selection check finishes, `RT_SelEnd` calls `SelectUnitRemoveForPlayer(u, Player(0))` for that test unit only and `RT_Finish` releases `gSelLock` without wiping the observer's selection with `ClearSelectionForPlayer`.

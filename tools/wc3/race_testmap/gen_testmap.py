@@ -28,11 +28,24 @@ def main():
     if a.no_imports:
         import noimport; dst=os.path.join(tempfile.mkdtemp(),os.path.basename(a.pack.rstrip('/')))
         noimport.main(a.pack,dst); a.inject=os.path.join(dst,os.path.basename(a.inject)); a.pack=dst
-    race=json.load(open(a.race)); hints=json.load(open(a.hints)) if a.hints else {}
+    race=json.load(open(a.race))
+    if not a.hints:
+        _cands=[]
+        for _d in {os.path.dirname(os.path.abspath(a.race)), os.path.abspath(a.pack)}:
+            if os.path.isdir(_d):
+                _cands += [os.path.join(_d,fn) for fn in sorted(os.listdir(_d)) if 'hint' in fn.lower() and fn.endswith('.json')]
+        if _cands:
+            print('WARN: --hints not passed, but candidate hints file(s) exist: %s (custom active abilities may be planned as PASSIVE!)'%', '.join(_cands))
+        else:
+            print('WARN: --hints not passed; verify planned mode/order for every custom ability below.')
+    hints=json.load(open(a.hints)) if a.hints else {}
     A=objread.read(os.path.join(a.pack,'war3map.w3a'),True); U=objread.read(os.path.join(a.pack,'war3map.w3u'),False)
     plan.WARN.clear(); plan.ERRORS.clear()
     T=plan.build(race,A,U,None,hints)
     T=[t for t in T if not hints.get('skip_'+t['label'])]
+    print('PLANNED TESTS (%d):'%len(T))
+    for _t in T:
+        print('  %-28s abil=%-4s mode=%-12s order=%-16s metrics=0x%x'%(_t['label'][:28],_t.get('abil') or '-',_t['mode'],_t.get('order') or '-',_t.get('metrics',0)))
     for w in plan.WARN: print(w)
     for e in plan.ERRORS: print('ERROR',e)
     if any(w.startswith('ORDER MISMATCH') for w in plan.WARN): sys.exit('order_check failed: fix the hint order strings')

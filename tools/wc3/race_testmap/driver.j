@@ -848,7 +848,7 @@ function RT_Finish takes integer i, integer res returns nothing
     local integer k = 0
     local integer r
     if gSelLock == gAct and gAct >= 0 then
-        call ClearSelectionForPlayer(Player(0))
+        // observer_inspect (issue #53): release the selection lock without clearing what the observer clicked
         set gSelLock = -1
     endif
     call RT_Finish1(i, res)
