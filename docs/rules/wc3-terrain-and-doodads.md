@@ -228,3 +228,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** In a redelivered level-based map, later-level zoo keepers were visible in the start street from t=0 and the previously criticized lowered start area reappeared unchanged.
 - **Verify:** Checks: `check_base_elevation`, `check_opening_review`. `check_base_elevation` warns on unexplained lowered start/base levels (`LOWERED-UNEXPLAINED`). Manual opening review lists every visible unit at t=0 with its assigned level and verifies the prior-feedback regression checklist.
 - **Enforcement:** partial
+
+### WC3-DISTINCT-LEVEL-BIOMES: Distinct ground, water, buildings and landmark silhouette per separated level
+
+- **Rule:** In strictly separated level-based singleplayer maps, every level must look unmistakably different and match its story place across ground tiles/textures, water shape and treatment, building/doodad palette, and a recognizable landmark silhouette (for example a coastal harbour with piers and a lighthouse tower versus a suburban street versus a dense woodland). Never build sequential levels as near-identical brown discs or uniform rock/forest pads. A passing static gate never proves place readability: review the whole-map top-down render and each level's camera framing before delivery.
+- **Why:** A whole-map screenshot of a level-based map showed uniform brown discs and look-alike rock/forest levels where neither the intended harbor nor the lighthouse landmark was readable, even though static gates passed.
+- **Verify:** Manual review of the whole-map top-down preview and one camera-angle screenshot per separated level, verifying distinct ground/water/building palettes and each level's defining landmark silhouette without relying on labels.
+- **Enforcement:** manual

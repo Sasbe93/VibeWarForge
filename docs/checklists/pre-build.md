@@ -25,3 +25,4 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Named character models match age, humanity, silhouette, clothing and held items; imports planned if stock models fail (WC3-CHARACTER-MODEL-FIT).
 - [ ] Story maps with distinct areas/phases plan original, seamless, size-mindful music loops ducked under voices (WC3-STORY-MUSIC-LOOPS).
 - [ ] Mixed habitat ground tiles (if any) are declared with `MIXED_TILE_OK <TILE_ID> :: <reason>` within the 16-tile cap; cliffs remain main-tileset stock (WC3-MIXED-HABITAT-TILESET).
+- [ ] For strictly separated level-based maps, each level defines distinct ground, water, buildings and a recognizable landmark silhouette matching its story place (no uniform brown discs) (WC3-DISTINCT-LEVEL-BIOMES).

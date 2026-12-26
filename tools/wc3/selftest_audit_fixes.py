@@ -481,6 +481,25 @@ endfunction
     f, w, n = CQSD.check_jass(ex_j)
     need(not f, f"STAGE_DRIVE_OK exemption must still apply: {(f, w, n)}")
 
+    # Issue #69: level task-chain required quests require a .ttdrive.j stage drive; hero level quests do not false-FAIL
+    lvl_j = (
+        'function InitQuests takes nothing returns nothing\n'
+        '    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Complete all levels", "Finish the task chain from Level 1 to the finale.", "icon.blp")\n'
+        'endfunction\n'
+    )
+    f, w, n = CQSD.check_jass(lvl_j)
+    need(len(f) == 1 and "quest_missing_stage_drive" in f[0], f"level task chain without drive must FAIL: {(f, w, n)}")
+    drv = "function TestStageRead takes nothing returns nothing\nendfunction\nfunction TestStageDrive takes nothing returns nothing\nendfunction\n"
+    f_ok, _w_ok, _n_ok = CQSD.check_jass(lvl_j, drive_text=drv)
+    need(not f_ok, f"level task chain with drive must PASS: {f_ok}")
+    hero_lvl_j = (
+        'function InitQuests takes nothing returns nothing\n'
+        '    call CreateQuestBJ(bj_QUESTTYPE_REQ_DISCOVERED, "Train Hero", "Reach hero level 5 to prove your strength.", "icon.blp")\n'
+        'endfunction\n'
+    )
+    f_hl, _w_hl, _n_hl = CQSD.check_jass(hero_lvl_j)
+    need(not f_hl, f"hero level quest must not false-FAIL as level task chain: {f_hl}")
+
 
 def test_phase_groups() -> None:
     bad_j = """

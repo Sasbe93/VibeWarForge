@@ -195,3 +195,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A mission run reached victory and then stall-failed in the outro at step 49 against a stated maximum of 47 steps because victory did not reset the watchdog, hold loops counted fixed ticks instead of elapsed time and `TT_STEPS` excluded drive/report steps.
 - **Verify:** Static assertions on `gen_trigger_test.py` in `tools/wc3/selftest_audit_fixes.py`.
 - **Enforcement:** manual
+
+### WC3-LEVEL-CHAIN-STAGE-DRIVE: Level task-chain maps must ship a stage drive to victory
+
+- **Rule:** Every level-based or staged mission whose required quest spans multiple levels, stages or a task chain must ship a sibling `<map>.ttdrive.j` stage drive (`TestStageDrive` + `TestStageRead`) that walks the hero through every level and real task tick function all the way to victory. Without it, MainRun cannot prove the victory path. (Complements `WC3-TESTMAP-HINTS-AND-STAGE-DRIVE` and `WC3-STAGE-DRIVE-BUDGET` from commit `d6bf47a`.)
+- **Why:** A level-based task-chain map shipped without a `.ttdrive.j` drive file; MainRun ended with `OK 8 FAIL 2` with the required quest incomplete and victory unreached.
+- **Verify:** Checks: `check_quest_stage_drive`. Fails (`quest_missing_stage_drive`) when a required wave-, phase-, stage- or level-chain quest lacks a valid sibling `.ttdrive.j` (bare "level" such as "Reach hero level 5" does not trigger FAIL). Exemption: `STAGE_DRIVE_OK <quest title or var> :: <reason>`.
+- **Enforcement:** automated

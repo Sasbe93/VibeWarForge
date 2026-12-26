@@ -2,8 +2,9 @@
 """check_quest_stage_drive: multi-step/capture/hold quests need a .ttdrive.j stage drive or honest WATCH.
 
 Checks every quest created with CreateQuestBJ / QuestSetTitle + QuestSetDescription:
-  - FAIL quest_missing_stage_drive: a REQUIRED quest that is a wave chain (timed wave defense) or phase chain has no
-    sibling <map>.ttdrive.j stage drive (optional quests and other multi-step quests stay WATCH).
+  - FAIL quest_missing_stage_drive: a REQUIRED quest that is a wave chain (timed wave defense), phase chain, or
+    level/stage task chain (e.g. "Level 1", "all levels", "task chain", "stage chain") has no sibling
+    <map>.ttdrive.j stage drive (optional quests and other multi-step quests stay WATCH; bare "level" as in hero level 5 does not trigger FAIL).
   - WATCH quest_missing_stage_drive: a multi-step, capture, hold, defend, or escort quest has no sibling
     <map>.ttdrive.j defining TestStageDrive and TestStageRead (so the automated trigger test cannot drive the chain).
   - WATCH quest_desc_missing_conditions: a multi-step/capture/hold quest description does not name clear completion
@@ -44,7 +45,7 @@ QUEST_CREATE_RE = re.compile(
 QUEST_TITLE_RE = re.compile(r'QuestSetTitle\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
 QUEST_DESC_RE = re.compile(r'QuestSetDescription\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
 QUEST_ITEM_RE = re.compile(r'(?:CreateQuestItem|QuestCreateItemBJ)\s*\(\s*(\w+(?:\[[^\]]+\])?)\s*,')
-CHAIN_RE = re.compile(r"\b(?:waves?|phases?)\b", re.I)
+CHAIN_RE = re.compile(r"\b(?:waves?|phases?|stages?|(?<!hero\s)(?<!unit\s)(?<!skill\s)(?<!ability\s)levels?\s+\d+|all\s+levels?|(?:level|task|stage)\s+chain)\b", re.I)
 SKIP_TT_RE = re.compile(r"^function TT_\w+ takes.*?^endfunction", re.M | re.S)
 
 
@@ -106,7 +107,7 @@ def check_jass(j: str, doc: str = "", drive_text: str = "") -> tuple[list[str], 
         chain = bool(CHAIN_RE.search(combined)) and bool(q.get("required", True))
         if not has_drive and not is_exempt and chain:
             fails.append(
-                f"quest_missing_stage_drive: required quest {title!r} is a wave/phase chain "
+                f"quest_missing_stage_drive: required quest {title!r} is a wave/phase/level task chain "
                 f"with no .ttdrive.j stage drive (TestStageDrive + TestStageRead); the auto test cannot advance it to victory"
             )
         elif not has_drive and not is_exempt:
