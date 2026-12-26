@@ -26,3 +26,4 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Story maps with distinct areas/phases plan original, seamless, size-mindful music loops ducked under voices (WC3-STORY-MUSIC-LOOPS).
 - [ ] Mixed habitat ground tiles (if any) are declared with `MIXED_TILE_OK <TILE_ID> :: <reason>` within the 16-tile cap; cliffs remain main-tileset stock (WC3-MIXED-HABITAT-TILESET).
 - [ ] For strictly separated level-based maps, each level defines distinct ground, water, buildings and a recognizable landmark silhouette matching its story place (no uniform brown discs) (WC3-DISTINCT-LEVEL-BIOMES).
+- [ ] Every idea or approach the user proposed got a feasibility briefing before building: hard limits, what works, partial options with trade-offs, realistic alternatives; the user chose when it was not fully supported (GEN-IDEA-FEASIBILITY-BRIEFING, "Known limits" pointers in `docs/rules/general.md`).

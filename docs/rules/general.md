@@ -454,3 +454,20 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A story sequence with sequential locations needed strictly separated levels so later-area content could never appear early, but was silently built as one connected zoned map with invisible blockers. That single structural mismatch caused leaking later-zone hostiles, invisible walls on open fields and an unclear first objective that layout tweaks could not cure.
 - **Verify:** Manual review of the Design Note before building: the chosen map structure is stated explicitly with its reason (or confirmed with the user).
 - **Enforcement:** manual
+
+### GEN-IDEA-FEASIBILITY-BRIEFING: Brief the user on what the game can and cannot do before building a proposed idea
+
+- **Rule:** Whenever the user proposes an idea or approach, in any area of this forge (for example "make the unit portrait from my video", "use a video as background", or any asset, portrait, terrain, trigger, model, sound, UI, campaign or tooling idea), tell the user plainly, **before building**, what the target game and its editor can and cannot do for that idea: the hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose how to proceed. If the idea works as proposed, say so briefly and continue. Do not turn ordinary implementation details into option menus (`GEN-DECIDE-AND-DEFEND`); this briefing is about engine and editor feasibility. Base the briefing on the known-limits pointers below and the linked docs; never invent limits or numbers, and say plainly when a limit is uncertain or untested.
+- **Why:** An idea can be impossible or only partly possible in the game engine. Building first, without stating the limits and the workable alternatives, wastes a build round and can drift away from what the user wanted.
+- **Verify:** Manual review before building: the reply to a proposed idea states the relevant hard limits, what works, partial options with trade-offs and realistic alternatives, and the user chose the direction when the idea was not fully supported.
+- **Enforcement:** manual
+
+#### Known limits in Warcraft III (pointers, not a complete list)
+
+Check these before briefing an idea that touches them, and link the doc instead of quoting numbers from memory:
+
+- **Map file size depends on the game version** (4 MB before 1.24b, 8 MB from 1.24b, 128 MB from 1.27b; Reforged limits are listed with their sources): `docs/wc3-custom-model-size-budget.md`, rule `WC3-MODEL-SIZE-BUDGET`. Tell users of their own models about this before the models are used.
+- **Imported video files are not a reliable way to show scenes**: custom movie files stayed black in a current Reforged build. Build intros and scenes as in-engine cinematics: `WC3-NO-IMPORTED-VIDEO-INTROS` (`docs/rules/wc3-editor-and-delivery.md`), "Campaign movies" in `docs/wc3-campaign-design.md`.
+- **Unit and hero portraits are 3D models** (`_portrait.mdx` imported with the model), not images or videos: `docs/wc3-new-units.md` (model import).
+- **Player slots are limited**: map format v25 has 12 player slots, which limits how many lanes or teams a multiplayer map can have: `docs/wc3-world-editor-technical.md`.
+- **Script limits**: some states cannot be read from JASS (for example the autocast state) and must be inferred: `docs/wc3-world-editor-technical.md`.

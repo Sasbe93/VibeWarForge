@@ -51,6 +51,9 @@ When the user writes `#warskillforgeinfo`, answer with the capability overview (
    Never switch the record off (`VIBEFORGE_PROVENANCE=0`) for a delivered map. The record must be honest: write
    "unknown" for anything you do not know, never a guess.
 
+## Idea feasibility briefing (every area)
+Whenever the user proposes an idea or approach (for example "make the unit portrait from my video", "use a video as background", or any asset, terrain, trigger, model, sound, UI, campaign or tooling idea), **before building** tell the user plainly what the target game and its editor can and cannot do for it: hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose. Rule and known-limits pointers: `GEN-IDEA-FEASIBILITY-BRIEFING` in `docs/rules/general.md`.
+
 ## Skills, decisions, workflows, examples
 - **Skills** (`skills/`, index `skills/README.md`): wc3-campaign-maps, wc3-classic-map-design, wc3-world-editor, wc3-new-content, wc3-modified-content, wc3-classic-races, wc3-ranked-maps, wc3-quality-gate, wc3-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
 - **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.

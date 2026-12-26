@@ -22,3 +22,5 @@ numbers or triggers from any example mission, design note or good/bad case. Take
 reusing a few general ideas is fine. See `examples/good-vs-bad/README.md`.
 
 The decision rules behind the skills are in `docs/decision-logic.md`, the step lists in `docs/workflows.md`.
+
+**Idea feasibility briefing (every skill):** when the user proposes an idea or approach, first tell them what the game and its editor can and cannot do for it (hard limits, what works, partial options with trade-offs, realistic alternatives) and let them choose before building (`GEN-IDEA-FEASIBILITY-BRIEFING`, `docs/rules/general.md`).
